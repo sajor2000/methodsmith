@@ -185,13 +185,21 @@ Restart Pi, open the project, and invoke `method-setup` using Pi's normal skill
 interface. `pi-subagents` is required for Methodsmith subagent workflows; `pi-ask-user`
 is recommended for the compact setup confirmation.
 
+The generated install includes `methodsmith-ask-user-guard.ts`. For batched
+questions, it removes only blank context, empty options and neutral top-level
+flags; each question's own content and flags stay unchanged. Meaningful
+conflicting fields are blocked, not discarded. Repeating the same failed call
+is blocked until a new user turn; the agent must correct the call or ask in chat
+and wait. Tool errors and cancellations never count as approval. Use `/reload`
+or restart Pi to load an updated guard.
+
 ### What the easy installer does
 
 | Target | Installer action | Required finish |
 |---|---|---|
 | Claude Code | Adds the GitHub marketplace (or this checkout with `--source`), installs `methodsmith`, turns on auto-update, and optionally creates managed bare `/method-*` aliases | Restart Claude Code, open the project or study directory, then run `/methodsmith:method-setup` or the optional `/method-setup` alias |
 | Codex | Adds the GitHub marketplace (or this checkout with `--source`) so `codex plugin marketplace upgrade` works and, when Bun is available, writes the generated agent bridge into the selected `CODEX_HOME` | Restart Codex, open `/plugins`, install **Methodsmith**, restart again, then start a new task in the target project |
-| Pi | Writes generated Methodsmith skills and agents under the selected Pi home, plus a managed block in that root's `AGENTS.md` | Install `pi-subagents`, restart Pi, open the target project, then invoke `method-setup` |
+| Pi | Writes generated Methodsmith skills, agents and the question-call guard under the selected Pi home, plus a managed block in that root's `AGENTS.md` | Install `pi-subagents`, restart Pi, open the target project, then invoke `method-setup` |
 
 The installer does not configure every research project globally. The
 `method-setup` skill creates project-local configuration after the plugin is loaded.

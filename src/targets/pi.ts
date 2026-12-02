@@ -34,6 +34,17 @@ const PI_AGENTS_BLOCK_BODY = `## Methodsmith (Pi compatibility)
 
 This block is managed by methodsmith.
 
+Send minimal \`ask_user\` arguments: omit unused optional fields rather than
+filling them with empty strings, arrays, or default flags. For multiple questions,
+put \`context\`, \`options\`, \`allowMultiple\`, and \`allowFreeform\` inside each question
+entry. Do not also pass those fields at the top level.
+
+If \`ask_user\` fails, correct the arguments once; never repeat the unchanged
+failed call. If it still fails, ask one focused question in chat and wait for the
+reply. A tool error or cancellation is not approval; keep all safeguards in place.
+The installed \`methodsmith-ask-user-guard.ts\` removes harmless batch padding
+and blocks unchanged failed-call loops without replacing the community UI.
+
 Pi extensions used by this plugin:
 - Required: \`pi-subagents\` (by nicobailon) provides the \`subagent\` tool used by skills that dispatch parallel agents
 - Recommended: \`pi-ask-user\` (by edlsh) provides the \`ask_user\` tool; skills fall back to numbered options in chat when it is missing
