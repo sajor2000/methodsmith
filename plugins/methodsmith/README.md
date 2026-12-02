@@ -247,7 +247,10 @@ bun run src/index.ts install ./plugins/methodsmith --to pi --pi-home "$HOME/.pi/
 
 Restart Pi, open the target project, and invoke `method-setup` using Pi's skill
 interface. `pi-subagents` is required for Methodsmith delegation; `pi-ask-user` enables
-the compact confirmation interaction.
+the compact confirmation interaction. Generated Pi installs include
+`methodsmith-ask-user-guard.ts` to remove empty/default batch padding and block
+unchanged failed-call loops. Question choices and approval safeguards remain
+intact. Use `/reload` or restart Pi after updating.
 
 ### Keep Methodsmith updated
 

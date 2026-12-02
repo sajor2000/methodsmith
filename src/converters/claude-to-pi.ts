@@ -8,6 +8,7 @@ import type {
 } from "../types/pi"
 import type { ClaudeToOpenCodeOptions } from "./claude-to-opencode"
 import { isReservedPathRoot } from "../utils/slash-command"
+import { piAskUserGuard } from "./pi-ask-user-guard"
 
 export type ClaudeToPiOptions = ClaudeToOpenCodeOptions
 
@@ -41,7 +42,7 @@ export function convertClaudeToPi(
     })),
     generatedSkills: [],
     agents,
-    extensions: [],
+    extensions: plugin.manifest.name === "methodsmith" ? [piAskUserGuard()] : [],
     mcporterConfig: plugin.mcpServers ? convertMcpToMcporter(plugin.mcpServers) : undefined,
   }
 }

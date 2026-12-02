@@ -8,7 +8,7 @@ import type { ClaudePlugin } from "../src/types/claude"
 const fixtureRoot = path.join(import.meta.dir, "fixtures", "sample-plugin")
 
 describe("convertClaudeToPi", () => {
-  test("converts commands, skills, agents, and MCP servers without shipping a Pi extension", async () => {
+  test("converts Methodsmith commands, skills, agents, and MCP servers with the question-call guard", async () => {
     const plugin = await loadClaudePlugin(fixtureRoot)
     const bundle = convertClaudeToPi(plugin, {
       agentMode: "subagent",
@@ -37,10 +37,11 @@ describe("convertClaudeToPi", () => {
     // commands-as-skills on other targets; Pi keeps it empty.
     expect(bundle.generatedSkills).toEqual([])
 
-    // Pi installs now depend on the community pi-subagents and pi-ask-user extensions,
-    // so the converter emits no bundled extension. Legacy cleanup in the Pi writer
-    // removes any prior compound-engineering-compat.ts on upgrade.
-    expect(bundle.extensions).toEqual([])
+    // Community extensions still own delegation and question UI. Methodsmith's
+    // narrow guard only normalizes harmless padding and stops failed-call loops;
+    // it does not revive the old tool-replacement compat extension.
+    expect(bundle.extensions.map((extension) => extension.name)).toEqual(["methodsmith-ask-user-guard.ts"])
+    expect(bundle.extensions[0].content).toContain("normalizeBatchPadding")
 
     // MCP servers declared in plugin.json are translated to Pi's mcporter.json
     // shape so plugins with MCP wiring keep their backends after conversion.
