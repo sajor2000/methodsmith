@@ -16,7 +16,7 @@ bun run plugin:validate   # claude plugin validate (needs claude CLI)
 bun run eval:validate     # behavioral eval case schema/digest checks
 ```
 
-Keep user-facing install and first-run instructions in sync across `docs/setup.md` (canonical), root `README.md`, and `plugins/methodsmith/README.md`.
+Keep user-facing install and first-run instructions in sync between `docs/setup.md` (canonical) and `plugins/methodsmith/README.md`. The root `README.md` is a landing page: it carries the short install table and links into `docs/setup.md`; do not copy setup sections back into it.
 
 ## Working Agreement
 

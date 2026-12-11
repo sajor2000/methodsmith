@@ -9,8 +9,9 @@ substantial change so its scope can be agreed before implementation.
   data, PHI, credentials, or private research material.
 - Keep reporting-guideline source documents out of the repository. Add their
   verified requirements to the appropriate checklist and registry instead.
-- Keep the root README, `docs/setup.md`, and plugin README aligned when changing
-  install or first-run behavior.
+- Keep `docs/setup.md` and the plugin README aligned when changing install or
+  first-run behavior. The root README stays a short landing page that links to
+  the setup guide.
 - Follow the repository's `AGENTS.md` instructions, including release and
   versioning policy. Do not hand-bump release-owned versions.
 
