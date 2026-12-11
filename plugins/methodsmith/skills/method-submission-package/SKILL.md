@@ -2,7 +2,6 @@
 name: method-submission-package
 description: "Assembles a journal submission package from the SAP, outputs, tables, figures, reporting checklist, and provenance. Use when the user needs a submission bundle."
 argument-hint: "[optional: --out-dir manuscript --format quarto]"
-disable-model-invocation: true
 ---
 
 # Manuscript Package Builder

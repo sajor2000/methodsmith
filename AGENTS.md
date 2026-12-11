@@ -12,6 +12,7 @@ bun install
 bun test                  # full test suite
 bun run typecheck         # tsc --noEmit
 bun run release:validate  # plugin/marketplace manifest parity
+bun run plugin:validate   # claude plugin validate (needs claude CLI)
 bun run eval:validate     # behavioral eval case schema/digest checks
 ```
 
@@ -35,7 +36,8 @@ Check which surfaces a change affects before finishing:
 - **Plugin (`plugins/methodsmith/`):** Follow `plugins/methodsmith/AGENTS.md` and [`docs/solutions/skill-design/predictable-skill-authoring.md`](docs/solutions/skill-design/predictable-skill-authoring.md) (maintainer guidance only — runtime skills must remain self-contained).
   - After editing any skill or agent `description:`, run `bun run legacy:fingerprints` and commit `src/data/shipped-description-fingerprints.json` (`tests/description-fingerprints.test.ts`).
   - When removing a skill, agent, or command, register it in both `STALE_*` (`src/utils/legacy-cleanup.ts`) and `EXTRA_LEGACY_ARTIFACTS_BY_PLUGIN["methodsmith"]` (`src/data/plugin-legacy-artifacts.ts`) (`tests/legacy-registry-coverage.test.ts`).
-  - **Reporting guidelines:** Never commit guideline source documents (PDFs/Word/supplements; enforced by `tests/source-document-guard.test.ts`). Encode rules in `plugins/methodsmith/skills/method-review/references/<name>-checklist.md` with official item IDs and source/licence header (verbatim only from CC BY/CC0; otherwise paraphrase) and verify in `guideline-registry.yaml`. Keep newest guideline version only (`tests/newest-guideline-version.test.ts`). Regenerate `docs/guideline-sources.md` (`bun run docs:guideline-sources`) and `THIRD-PARTY-NOTICES.md` (`bun run docs:third-party-notices`) — never hand-edit them.
+  - **Reporting guidelines:** Never commit guideline source documents (PDFs/Word/supplements; enforced by `tests/source-document-guard.test.ts`). Encode rules in `plugins/methodsmith/skills/method-review/references/<name>-checklist.md` with official item IDs and source/licence header (verbatim only from CC BY/CC0; otherwise paraphrase) and verify in `guideline-registry.yaml`. **Newest guideline version only:** replace the old checklist in the same PR (delete old `<name>-checklist.md` and registry entry, add old name as an alias of the successor, record `supersedes` note; enforced by `tests/newest-guideline-version.test.ts`). Regenerate `docs/guideline-sources.md` (`bun run docs:guideline-sources`) and `THIRD-PARTY-NOTICES.md` (`bun run docs:third-party-notices`) — never hand-edit them.
+  - **Style reference:** Consult [`multica-ai/andrej-karpathy-skills`](https://github.com/multica-ai/andrej-karpathy-skills) as external guidance for concise, surgical slash-command skills.
 - **Displayed inventory counts (`README.md`, `docs/`, `website/`, `docs/brand/`):** Enforced by `tests/displayed-counts.test.ts` and `bun run release:validate`.
 - **Behavioral & skill-creator evals (`evals/`):**
   - Material skill/agent behavior changes must update affected cases under `evals/methodsmith/cases/` and skill-creator sets under `evals/methodsmith/skill-creator/<skill>/` (`tests/skill-creator-evals.test.ts`).

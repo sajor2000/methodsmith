@@ -1,7 +1,6 @@
 ---
 name: method-worktree
 description: "Creates an isolated git worktree for a new branch or an existing branch, PR, or commit, after checking for existing isolation. Use when analysis code needs isolated work."
-disable-model-invocation: true
 ---
 
 # Worktree Isolation
