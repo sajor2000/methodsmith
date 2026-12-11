@@ -17,8 +17,8 @@ Code, Codex, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 > validated for clinical use and does not replace qualified clinical,
 > statistical, ethics, or institutional review.
 
-[Read the full setup guide](../../docs/setup.md) ·
-[Upgrade from ce-datascience](../../docs/setup.md#moving-from-ce-datascience) <!-- rebrand:keep -->
+[Read the full setup guide](https://sajor2000.github.io/methodsmith/docs/setup) ·
+[Upgrade from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) <!-- rebrand:keep -->
 
 From a terminal with Claude Code 2.1.292 or later:
 
@@ -29,7 +29,7 @@ claude plugin install methodsmith --marketplace sajor2000/methodsmith
 Open your study folder, start Claude Code, and run
 `/methodsmith:method-setup`, then `/methodsmith:method-workflow`.
 For Codex, other agents, Windows, or approved offline installs, use the
-[setup guide](../../docs/setup.md).
+[setup guide](https://sajor2000.github.io/methodsmith/docs/setup).
 
 ## How It Works
 
@@ -46,17 +46,17 @@ lessons make the next study stronger.
 
 ## Setup, safety, and updates
 
-The [setup guide](../../docs/setup.md) is the single detailed reference.
+The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the single detailed reference.
 
 | You need | Section |
 |---|---|
-| Every install route, per agent | [Choose your install route](../../docs/setup.md#choose-your-install-route) |
-| First run and the safety gates in current workflows | [First run in a project](../../docs/setup.md#7-first-run-in-a-project) |
-| Optional research add-ons (PubMed MCP, Paperclip) | [Optional research add-ons](../../docs/setup.md#8-optional-research-add-ons) |
-| How your data is protected, and what external tools receive | [Sensitive-data boundary](../../docs/setup.md#sensitive-data-boundary) |
-| Updating without losing your own skills | [Keep Methodsmith updated](../../docs/setup.md#keep-methodsmith-updated) and [Your own skills are safe](../../docs/setup.md#your-own-skills-are-safe) |
-| Moving from `ce-datascience` | [Moving from ce-datascience](../../docs/setup.md#moving-from-ce-datascience) <!-- rebrand:keep --> |
-| Something is not working | [Troubleshooting](../../docs/setup.md#troubleshooting) |
+| Every install route, per agent | [Choose your install route](https://sajor2000.github.io/methodsmith/docs/setup#choose-your-install-route) |
+| First run and the safety gates in current workflows | [First run in a project](https://sajor2000.github.io/methodsmith/docs/setup#7-first-run-in-a-project) |
+| Optional research add-ons (PubMed MCP, Paperclip) | [Optional research add-ons](https://sajor2000.github.io/methodsmith/docs/setup#8-optional-research-add-ons) |
+| How your data is protected, and what external tools receive | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) |
+| Updating without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) and [Your own skills are safe](https://sajor2000.github.io/methodsmith/docs/setup#your-own-skills-are-safe) |
+| Moving from `ce-datascience` | [Moving from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) <!-- rebrand:keep --> |
+| Something is not working | [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
 
 ## Components
 

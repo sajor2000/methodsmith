@@ -10,7 +10,8 @@ substantial change so its scope can be agreed before implementation.
 - Keep reporting-guideline source documents out of the repository. Add their
   verified requirements to the appropriate checklist and registry instead.
 - Change install or first-run behavior in `docs/setup.md` only. The root and
-  plugin READMEs stay short landing pages that link to the setup guide.
+  plugin READMEs stay short landing pages that link to the setup guide. When install command syntax changes, also update the short install
+  commands in the root and plugin READMEs so they keep matching `docs/setup.md`.
 - Follow the repository's `AGENTS.md` instructions, including release and
   versioning policy. Do not hand-bump release-owned versions.
 

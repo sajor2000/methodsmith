@@ -114,8 +114,9 @@ collide with same-named skills you own. And `--all` also picks up the sample
 skills from the repository's `tests/fixtures/`; prefer the single-skill form,
 or delete the extras afterwards.
 
-From a source checkout (also adds the optional bare `/method-*` aliases), on macOS,
-Linux, WSL, or Git Bash:
+#### Source checkout with bare aliases
+
+Also adds the optional bare `/method-*` aliases. On macOS, Linux, WSL, or Git Bash:
 
 ```bash
 git clone https://github.com/sajor2000/methodsmith.git ~/methodsmith
@@ -1037,7 +1038,7 @@ old names such as TRIPOD 2015 or QUADAS-2 resolve to the successor that
 replaced them. [Guideline sources](guideline-sources.md) lists each checklist's
 primary citation, PMID, DOI, verification status, and superseded versions.
 `/method-pubmed` keeps unindexed and non-English records unless
-you pass `--english-only`. The root README's "Statistical correctness" section
+you pass `--english-only`. The [Statistical correctness](#statistical-correctness) worked example
 lists the rest.
 
 Each public skill starts with a `Skill Value` block that names the problem it
@@ -1180,6 +1181,156 @@ The build writes:
 - `dist/corporate/methodsmith.zip`
 - `dist/corporate/methodsmith-claude-aliases.zip`
 - `dist/corporate/methodsmith-codex-local.zip`
+
+## Worked Examples
+
+The examples below use bare `/method-*` commands for readability. In native Claude
+plugin installs, use `/methodsmith:method-*` unless local aliases are installed.
+
+### Run an observational study
+
+```
+/method-grill "sepsis bundles and 30-day mortality in ICU, target Critical Care Medicine"
+/method-question "sepsis bundles and 30-day mortality in ICU"
+/method-pubmed
+/method-evidence-map
+/method-extract
+/method-checklist
+/method-meta-analysis
+/method-power
+/method-cohort
+/method-data-qa
+/method-model-choice
+/method-plan
+/method-sap-workbook
+/method-sprint
+/method-work
+/method-verify
+/method-review
+/method-compound
+```
+
+### Keep analysis decisions explicit
+
+The lifecycle now makes the most consequential analytical assumptions visible
+before code is written or trusted:
+
+- `/method-data-qa` reconciles row counts and joins, checks keys and type stability,
+  records missing-data handling, and returns GO, WARN, or NO-GO rather than
+  silently substituting fallback data.
+- `/method-model-choice` resolves nontrivial model, estimand, dependence, and
+  diagnostic choices after QA and before SAP finalization.
+- `/method-plan` owns the canonical versioned SAP. Add
+  `/method-sap` only when a complex clinical or observational
+  design needs a claim-to-dataset schema, explicit estimands, and decision evidence; use
+  `/method-sap-workbook` for the workbook rather than creating a competing plan.
+- `/method-work` fails loudly at missing or corrupt inputs. `/method-review`
+  checks integrity and causal timing, and requires censoring-aware,
+  decision-aligned time-dependent AUC for dynamic survival models.
+
+For an administrative claims study, use the claims-oriented SAP workflow when
+the canonical SAP needs linked claims, datasets, variables, analyses,
+diagnostics, outputs, and decision evidence:
+
+```text
+/method-sap
+```
+
+### Statistical correctness
+
+The statistical methods behind the skills and reviewers were audited against
+primary sources. What that means in practice:
+
+- **Estimands first.** SAPs from `/method-plan` and `/method-sap`
+  state ICH E9(R1) estimands (population, treatment, endpoint, intercurrent
+  events, summary measure), and `method-sap-drift-detector` flags estimand,
+  missing-data, and inference drift in code.
+- **Sample size and pooling.** `/method-power` covers two-proportion,
+  non-inferiority (one-sided 0.025), survival, cluster, and Riley-criteria
+  `pmsampsize` designs. `/method-meta-analysis` pools with REML, a Hartung-Knapp CI,
+  and a k-1 df prediction interval. `/method-trial-design` computes type I error
+  under non-binding futility without the futility bound.
+- **Tables and registration.** `/method-table1 --design rct|observational|descriptive`
+  adds an SMD column for observational comparisons and never shows baseline
+  p-values for randomized trials. `/method-prereg` blocks a draft SAP, unblinded
+  data, and late PROSPERO registration.
+- **Reporting routes.** All prediction models route to TRIPOD+AI (it supersedes
+  TRIPOD 2015), target trial emulation to the standalone 21-item TARGET
+  checklist, and protocols to SPIRIT 2025 or PRISMA-P.
+- **Reviewers.** Calibration, causal-inference, multiplicity, fairness,
+  data-leakage, and methods reviewers follow current guidance (for example,
+  the calibration hierarchy, M-bias, co-primary endpoints needing no alpha
+  correction, and random splits not being leakage by themselves).
+- **Data and validation.** `/method-phenotype` reweights sensitivity and
+  specificity for verification bias under algorithm-stratified chart review;
+  `/method-data-qa` drops mean imputation and LOCF advice; `/method-pubmed` keeps
+  unindexed and non-English records by default.
+
+### Prepare a manuscript for handoff
+
+```text
+/method-journal-select
+/method-submission-package
+/method-citations
+/method-write
+/method-presubmit
+/method-signoff
+```
+
+Pick the target journal with `/method-journal-select` before packaging: its
+per-journal next-step list (article type, word limits, required checklist)
+sets what the package must satisfy.
+
+Use `/method-voice`, `/method-section-check`, or
+`/method-anti-slop` directly only for a focused prose pass. The combined
+pre-submission audit is the final editing gate; required Methods rationale is
+preserved, while retrospective interpretation remains in Discussion.
+
+### Build a prediction model
+
+```
+/method-question
+/method-checklist
+/method-cohort
+/method-plan
+/method-ml-track
+/method-optimize
+/method-work
+/method-model-card
+/method-review
+```
+
+### Analyze omics data
+
+```
+/method-omics-qc
+/method-genome-build
+/method-plan
+/method-work
+/method-review
+```
+
+### Ship a software fix
+
+```
+/method-brainstorm
+/method-plan
+/method-work
+/method-review
+```
+
+### Maintain the plugin professionally
+
+```
+/method-sessions
+/method-resolve-feedback
+/method-release-notes
+/method-report-bug
+```
+
+These workflow utilities are adapted from the original compound-engineering plugin so the public plugin can support release questions, bug reports, cross-session debugging, and statistical-methodology PR feedback without pulling in unrelated Rails, frontend, Xcode, Slack, product-pulse, dogfood, LFG, or agent-native workflows.
+
+Repository maintenance is reported weekly through [Weekly Branch Maintenance](https://github.com/sajor2000/methodsmith/blob/main/.github/workflows/branch-maintenance.yml). It identifies remote candidates only; inspect local worktrees and confirm any deletion with `/method-clean-branches`.
 
 ## Troubleshooting
 

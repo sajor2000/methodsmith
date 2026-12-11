@@ -33,7 +33,7 @@ claude plugin install methodsmith --marketplace sajor2000/methodsmith
 ```
 
 Then open your study folder and run `/methodsmith:method-setup`. Other agents and
-offline installs: [see every install route](docs/setup.md#choose-your-install-route) or the
+offline installs: [see every install route](https://sajor2000.github.io/methodsmith/docs/setup#choose-your-install-route) or the
 [setup guide](https://sajor2000.github.io/methodsmith/docs/setup).
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
@@ -50,11 +50,11 @@ offline installs: [see every install route](docs/setup.md#choose-your-install-ro
 | Understand the plan -> work -> review -> compound loop | [You decide. Methodsmith does the legwork.](#you-decide-methodsmith-does-the-legwork) |
 | Find the skills for your study type | [Built for three kinds of study](#built-for-three-kinds-of-study) |
 | Install it | [Install](#install) |
-| See worked examples, command by command | [First run in a project](docs/setup.md#7-first-run-in-a-project) |
-| Know how your data is protected | [Sensitive-data boundary](docs/setup.md#sensitive-data-boundary) |
-| Check a specific claim or limitation | [FAQ](#faq) and [Troubleshooting](docs/setup.md#troubleshooting) |
-| Update it safely, without losing your own skills | [Keep Methodsmith updated](docs/setup.md#keep-methodsmith-updated) |
-| Install on a locked-down or offline laptop | [Locked-down laptop or team demo](docs/setup.md#locked-down-laptop-or-team-demo) |
+| See worked examples, command by command | [Worked examples](https://sajor2000.github.io/methodsmith/docs/setup#worked-examples) |
+| Know how your data is protected | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) |
+| Check a specific claim or limitation | [FAQ](#faq) and [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
+| Update it safely, without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) |
+| Install on a locked-down or offline laptop | [Locked-down laptop or team demo](https://sajor2000.github.io/methodsmith/docs/setup#locked-down-laptop-or-team-demo) |
 
 ## What Methodsmith can do
 
@@ -69,8 +69,8 @@ offline installs: [see every install route](docs/setup.md#choose-your-install-ro
 You choose the research question, approve the analysis plan, resolve review
 findings, and sign off the conclusions. Methodsmith drafts, runs, and checks
 the work; it does not make the scientific decisions for you. See the
-[worked examples](docs/setup.md#7-first-run-in-a-project) and the
-[sensitive-data boundary and its limits](docs/setup.md#sensitive-data-boundary).
+[worked examples](https://sajor2000.github.io/methodsmith/docs/setup#worked-examples) and the
+[sensitive-data boundary and its limits](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary).
 
 ## Install
 
@@ -79,11 +79,11 @@ the work; it does not make the scientific decisions for you. See the
 | **Claude Code**, 2.1.292 or later | `claude plugin install methodsmith --marketplace sajor2000/methodsmith` |
 | **Claude Code**, inside a running session (2.1.275+) | `/plugin install methodsmith --marketplace sajor2000/methodsmith` |
 | **Codex** | `git clone https://github.com/sajor2000/methodsmith.git ~/methodsmith` then `bash ~/methodsmith/install.sh codex` |
-| **Pi** | [Pi](docs/setup.md#pi) |
-| **Gemini CLI, OpenCode, Kiro, Qwen Code** | [Pick your agent](docs/setup.md#6-pick-your-agent) |
-| **Locked-down or offline laptop** | [Locked-down laptop or team demo](docs/setup.md#locked-down-laptop-or-team-demo) |
-| **Source checkout**, with bare `/method-*` aliases | [Claude Code](docs/setup.md#claude-code) |
-| **Windows PowerShell** | [Claude Code](docs/setup.md#claude-code) |
+| **Pi** | [Pi](https://sajor2000.github.io/methodsmith/docs/setup#pi) |
+| **Gemini CLI, OpenCode, Kiro, Qwen Code** | [Pick your agent](https://sajor2000.github.io/methodsmith/docs/setup#6-pick-your-agent) |
+| **Locked-down or offline laptop** | [Locked-down laptop or team demo](https://sajor2000.github.io/methodsmith/docs/setup#locked-down-laptop-or-team-demo) |
+| **Source checkout**, with bare `/method-*` aliases | [Source checkout](https://sajor2000.github.io/methodsmith/docs/setup#source-checkout-with-bare-aliases) |
+| **Windows PowerShell** | [Source checkout, PowerShell block](https://sajor2000.github.io/methodsmith/docs/setup#source-checkout-with-bare-aliases) |
 
 Installation makes Methodsmith available to your agent; then open your study
 folder and run `/methodsmith:method-setup` (in Codex, ask it to use the
@@ -138,7 +138,7 @@ next safe step.
 - **A PHI guard.** A pre-tool hook keeps data values out of the model in
   schema-only projects and checks identifiers in supported web, MCP, and shell
   egress calls in every mode. Outputs are aggregate, with small cells
-  suppressed. Details in [Sensitive-data boundary](docs/setup.md#sensitive-data-boundary).
+  suppressed. Details in [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary).
 - **53 specialist reviewers**: methods, causal inference, multiplicity, leakage,
   calibration, fairness, reproducibility, PHI and more, run in parallel and
   deduplicated before you see them.
@@ -183,17 +183,18 @@ to make before we analyze any data.
 
 ## Setup, safety, and updates
 
-The [setup guide](docs/setup.md) is the single detailed reference.
+The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the single detailed reference.
 
 | You need | Section |
 |---|---|
-| Every install route, per agent | [Choose your install route](docs/setup.md#choose-your-install-route) and [Pick your agent](docs/setup.md#6-pick-your-agent) |
-| A locked-down, offline, or demo laptop | [Locked-down laptop or team demo](docs/setup.md#locked-down-laptop-or-team-demo) |
-| First run and worked examples, command by command | [First run in a project](docs/setup.md#7-first-run-in-a-project) |
-| How your data is protected, and its limits | [Sensitive-data boundary](docs/setup.md#sensitive-data-boundary) and [What external tools receive](docs/setup.md#what-external-tools-receive) |
-| Updating without losing your own skills | [Keep Methodsmith updated](docs/setup.md#keep-methodsmith-updated) and [Your own skills are safe](docs/setup.md#your-own-skills-are-safe) |
-| Moving from `ce-datascience` | [Moving from ce-datascience](docs/setup.md#moving-from-ce-datascience) | <!-- rebrand:keep -->
-| Something is not working | [Troubleshooting](docs/setup.md#troubleshooting) |
+| Every install route, per agent | [Choose your install route](https://sajor2000.github.io/methodsmith/docs/setup#choose-your-install-route) and [Pick your agent](https://sajor2000.github.io/methodsmith/docs/setup#6-pick-your-agent) |
+| A locked-down, offline, or demo laptop | [Locked-down laptop or team demo](https://sajor2000.github.io/methodsmith/docs/setup#locked-down-laptop-or-team-demo) |
+| First run, command by command | [First run in a project](https://sajor2000.github.io/methodsmith/docs/setup#7-first-run-in-a-project) |
+| Worked examples: observational study, prediction model, omics, statistical correctness | [Worked examples](https://sajor2000.github.io/methodsmith/docs/setup#worked-examples) |
+| How your data is protected, and its limits | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) and [What external tools receive](https://sajor2000.github.io/methodsmith/docs/setup#what-external-tools-receive) |
+| Updating without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) and [Your own skills are safe](https://sajor2000.github.io/methodsmith/docs/setup#your-own-skills-are-safe) |
+| Moving from `ce-datascience` | [Moving from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) | <!-- rebrand:keep -->
+| Something is not working | [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
 
 ---
 
@@ -283,15 +284,15 @@ expect.
 inside your coding agent. Literature skills query public services such as
 PubMed when you ask them to, and your agent's model provider sees what the agent
 reads. That is why the PHI guard keeps data values out of the model in
-schema-only projects and keeps identifiers out of MCP tools. See [Sensitive-data boundary](docs/setup.md#sensitive-data-boundary)
-and [What external tools receive](docs/setup.md#what-external-tools-receive).
+schema-only projects and keeps identifiers out of MCP tools. See [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary)
+and [What external tools receive](https://sajor2000.github.io/methodsmith/docs/setup#what-external-tools-receive).
 
 **R or Python?** Either. Setup detects the language, notebook format and data
 layer from the project and only asks about what it cannot infer.
 
 **Which agents does it run on?** Claude Code and Codex natively, Pi through a
 generated install, and others through the converter CLI. See
-[Pick your agent](docs/setup.md#6-pick-your-agent).
+[Pick your agent](https://sajor2000.github.io/methodsmith/docs/setup#6-pick-your-agent).
 
 **How is it related to Compound Engineering?** It is an MIT-licensed fork. The
 loop, the review architecture and much of the engineering workflow come from
