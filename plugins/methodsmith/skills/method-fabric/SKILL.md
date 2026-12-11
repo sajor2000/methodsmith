@@ -1,6 +1,6 @@
 ---
 name: method-fabric
-description: "Routes Fabric and Azure AI Foundry work (OneLake, Lakehouse, Data Factory, Direct Lake, Fabric ML, KQL, Foundry models) with research guardrails. Use when a project uses Fabric or Foundry."
+description: "Routes Fabric and Azure Foundry work (OneLake, Lakehouse, Data Factory, Direct Lake, Fabric ML, KQL) with research guardrails. Use when a project uses Fabric or Foundry."
 argument-hint: "[coding|pipelines|semantic-models|ml|kql]"
 ---
 
