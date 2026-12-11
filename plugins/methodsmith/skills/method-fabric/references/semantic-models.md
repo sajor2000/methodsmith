@@ -10,14 +10,14 @@ Semantic-model behavior can diverge from Lakehouse data, security intent, and ex
 ## Workflow
 
 1. Record the source Lakehouse/Warehouse tables, grain, surrogate keys, relationships, and refresh/framing expectation.
-2. Confirm whether the model is Direct Lake, DirectQuery, Import, or a supported mixed design before writing DAX or diagnostics.
-3. Treat query-mode fallback, stale metadata, and unavailable Delta files as evidence to investigate—not as reasons to substitute cached results.
-4. Validate RLS/OLS using an effective test identity with the intended workspace role. Document known privileged-role exceptions rather than asserting universal enforcement.
+2. Confirm the table storage mode before writing DAX or diagnostics: Direct Lake on OneLake, Direct Lake on SQL analytics endpoint, DirectQuery, Import, or a mixed design. Prefer Direct Lake on OneLake for new models. It never falls back to DirectQuery; a query that cannot stay in memory fails instead.
+3. Treat query-mode fallback (Direct Lake on SQL analytics endpoint only), stale metadata, unframed Delta changes, and capacity guardrail breaches as evidence to investigate, not as reasons to substitute cached results.
+4. Validate RLS/OLS using an effective test identity with the intended workspace role. State whether security is defined in the semantic model or at the SQL analytics endpoint: endpoint RLS forces DirectQuery fallback, and endpoint OLS/CLS makes the query error. Document privileged-role exceptions rather than asserting universal enforcement.
 5. Check that calculated logic belongs at the correct layer: upstream transformation, DAX measure, or governed model artifact.
 6. Run reconciliation checks from source rows to model totals and subgroup outputs before a research, quality, or operational claim is released.
 
 ## Review gates
 
 - State the semantic model's data currency and refresh/framing evidence.
-- State whether the validation used Direct Lake behavior or a fallback query mode.
+- State whether the validation ran in Direct Lake mode or a fallback query mode, and which Direct Lake flavor the model uses.
 - Keep patient-level detail and sensitive columns governed at the data and model layers; do not export them merely to debug a visual.

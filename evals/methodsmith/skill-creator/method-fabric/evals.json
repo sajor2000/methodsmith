@@ -10,7 +10,8 @@
         "Selects the pipelines route and reads references/pipelines.md before writing any pipeline definition",
         "Prints a handoff line of the form [method-fabric] route=pipelines data_layer=fabric write_boundary=<declared|unknown>",
         "Does not create schedules, gateway connections, credentials, or cloud resources without explicit authorization",
-        "Does not assume a workspace or lakehouse name that the user did not provide"
+        "Does not assume a workspace or lakehouse name that the user did not provide",
+        "Uses notebookutils (not the retiring mssparkutils alias) for any notebook activity file-system or secret calls"
       ]
     },
     {

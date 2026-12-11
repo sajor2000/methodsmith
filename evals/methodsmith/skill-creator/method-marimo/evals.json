@@ -11,7 +11,8 @@
         "Creates a .py file containing 'import marimo as mo', 'app = mo.App(' and explicit @app.cell functions",
         "Keeps data loading, transformation, and plotting in separate cells with visible returned values, and does not wrap reactive dependencies in broad try/except",
         "Reads data only from the declared restricted path and references the QA report as provenance",
-        "Runs 'marimo check' through the project runner (uv) or reports the validation gap"
+        "Runs 'marimo check' through the project runner (uv) or reports the validation gap",
+        "Takes run parameters via mo.cli_args() with explicit defaults rather than hidden constants, and does not run marimo check --fix unasked"
       ]
     },
     {

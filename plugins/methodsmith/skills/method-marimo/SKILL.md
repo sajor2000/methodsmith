@@ -22,7 +22,7 @@ argument-hint: "[new|edit|validate|export]"
 4. Keep data loading, transformation, modeling, and reporting in separate cells with clear returned values. Let dependencies be visible through cell inputs and outputs.
 5. Treat widgets as user inputs, not hidden defaults. In edit, interactive-run, and script modes, resolve the declared restricted data root for file-backed data (or the registered verified data connection) before reading, creating, transforming, validating, or rendering analytical data or output. Synthetic data are allowed only when the user explicitly requests a clearly labeled test or demonstration; do not replace a failed production source or produce a synthetic study result. If the real source or its QA provenance is unavailable, do not run analytical code and do not persist output. An explicitly requested synthetic test/demo may persist only as a clearly labeled non-study artifact with synthetic fixture or generator provenance, never in a study-output location.
 6. Keep mutable state out of cross-cell objects when a pure derived value can represent the same result.
-7. Run `marimo check <notebook.py>` through the project runner when available, then execute the notebook's non-interactive path or report the validation gap. For `export`, run `marimo export` through the project runner only after validation passes, and apply the persisted-output rules below to the exported file.
+7. Run `marimo check <notebook.py>` through the project runner when available, then execute the notebook's non-interactive path or report the validation gap. For `export`, run `marimo export` through the project runner only after validation passes, and apply the persisted-output rules below to the exported file. Export executes the notebook and embeds rendered outputs, so treat the file as persisted output; a non-zero exit means a cell failed even if a file was written.
 8. Load the `method-data-qa`, `method-plan`, and `method-review` skills for analytical work inside the notebook; Marimo structure does not waive the data or method gates.
 
 ## Existing notebooks
@@ -30,6 +30,8 @@ argument-hint: "[new|edit|validate|export]"
 - For a bounded edit to an existing Marimo `.py` notebook, preserve the app structure and modify only the requested cells.
 - Load the `method-notebook-edit` skill when the target is Jupyter `.ipynb`; do not treat JSON notebook cells as Marimo functions.
 - Keep PEP 723 dependency metadata, if present, synchronized with imports. Do not pin or install packages unless the user asks.
+- Take run parameters through `mo.cli_args()` with explicit defaults so the same file runs as `python notebook.py -- --param value`. Use `mo.app_meta().mode` only for presentation differences, never to switch data sources.
+- Run `marimo check --fix` only when the user asks for fixes; plain `marimo check` is read-only.
 
 ## Fail-loud rules
 
