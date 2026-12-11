@@ -143,8 +143,8 @@ When invoked from an automated workflow (LFG-style, headless `method-work`, or a
 
 ## References
 
-@./references/qa-checks.md
+Read on demand at the step that needs them:
 
-@./references/report-template.md
-
-@./references/missingness-patterns.md
+- `references/qa-checks.md` — check catalog (generic and causal QA-17..QA-23) for Step 3
+- `references/report-template.md` — QA report layout for Step 4
+- `references/missingness-patterns.md` — missingness classification and reporting rules for Step 3–4

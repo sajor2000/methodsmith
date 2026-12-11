@@ -12,7 +12,7 @@ import { existsSync, readFileSync, readdirSync } from "fs"
 import { mkdir, mkdtemp, rm, writeFile } from "fs/promises"
 import os from "os"
 import path from "path"
-import rebrandMap from "../scripts/rebrand/mapping.json"
+import rebrandMap from "../src/data/rebrand-mapping.json"
 
 const repoRoot = path.join(import.meta.dir, "..")
 const pluginDir = path.join(repoRoot, "plugins", "methodsmith")

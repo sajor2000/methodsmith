@@ -4,15 +4,9 @@ import os from "os"
 import path from "path"
 import { fileURLToPath } from "url"
 import { loadClaudePlugin } from "../parsers/claude"
-import { formatUnknownTargetError, targets, validateScope } from "../targets"
 import { pathExists } from "../utils/files"
-import type { ClaudeToOpenCodeOptions, PermissionMode } from "../converters/claude-to-opencode"
-import { ensureCodexAgentsFile } from "../utils/codex-agents"
-import { expandHome, resolveCodexHome, resolveTargetHome } from "../utils/resolve-home"
-import { resolveOpenCodeWriteScope, resolveTargetOutputRoot } from "../utils/resolve-output"
-import { detectInstalledTools } from "../utils/detect-tools"
-
-const permissionModes: PermissionMode[] = ["none", "broad", "from-commands"]
+import { expandHome } from "../utils/resolve-home"
+import { parsePermissionMode, runTargets } from "./run-targets"
 
 export default defineCommand({
   meta: {
@@ -56,7 +50,7 @@ export default defineCommand({
     permissions: {
       type: "string",
       default: "none", // Default is "none" -- writing global permissions to opencode.json pollutes user config. See ADR-003.
-      description: "Permission mapping written to opencode.json: none (default) | broad | from-command",
+      description: "Permission mapping written to opencode.json: none (default) | broad | from-commands",
     },
     agentMode: {
       type: "string",
@@ -80,153 +74,28 @@ export default defineCommand({
     },
   },
   async run({ args }) {
-    const targetName = String(args.to)
-
-    const permissions = String(args.permissions)
-    if (!permissionModes.includes(permissions as PermissionMode)) {
-      throw new Error(`Unknown permissions mode: ${permissions}`)
-    }
-
+    const permissions = parsePermissionMode(args.permissions)
     const branch = args.branch ? String(args.branch) : undefined
     const resolvedPlugin = await resolvePluginPath(String(args.plugin), branch)
 
     try {
       const plugin = await loadClaudePlugin(resolvedPlugin.path)
-      const outputRoot = resolveOutputRoot(args.output)
-      const codexHome = resolveCodexHome(args.codexHome)
-      const piHome = resolveTargetHome(args.piHome, path.join(os.homedir(), ".pi", "agent"))
-      const hasExplicitOutput = Boolean(args.output && String(args.output).trim())
-
-      const options: ClaudeToOpenCodeOptions = {
-        agentMode: String(args.agentMode) === "primary" ? "primary" : "subagent",
-        inferTemperature: Boolean(args.inferTemperature),
-        permissions: permissions as PermissionMode,
-        codexIncludeSkills: Boolean(args.includeSkills),
-      }
-
-      if (targetName === "all") {
-        const detected = await detectInstalledTools()
-        const activeTargets = detected.filter((t) => t.detected && targets[t.name]?.implemented)
-
-        if (activeTargets.length === 0) {
-          console.log("No installable AI coding tools detected. Use native plugin install for Claude Code, Cursor, Copilot, Droid, and Qwen.")
-          return
-        }
-
-        console.log(`Detected ${activeTargets.length} installable tool(s):`)
-        for (const tool of detected) {
-          if (tool.detected && !targets[tool.name]?.implemented) {
-            console.log(`  - ${tool.name} — native plugin install; skipped`)
-            continue
-          }
-          console.log(`  ${tool.detected ? "✓" : "✗"} ${tool.name} — ${tool.reason}`)
-        }
-
-        for (const tool of activeTargets) {
-          const handler = targets[tool.name]
-          if (!handler || !handler.implemented) {
-            console.warn(`Skipping ${tool.name}: not implemented.`)
-            continue
-          }
-          const bundle = handler.convert(plugin, options)
-          if (!bundle) {
-            console.warn(`Skipping ${tool.name}: no output returned.`)
-            continue
-          }
-          const root = resolveTargetOutputRoot({
-            targetName: tool.name,
-            outputRoot,
-            codexHome,
-            piHome,
-            pluginName: plugin.manifest.name,
-            hasExplicitOutput,
-          })
-          const writeScope =
-            tool.name === "opencode" ? resolveOpenCodeWriteScope(hasExplicitOutput, undefined) : undefined
-          await handler.write(root, bundle, writeScope)
-          console.log(`Installed ${plugin.manifest.name} to ${tool.name} at ${root}`)
-        }
-
-        if (activeTargets.some((t) => t.name === "codex")) {
-          await ensureCodexAgentsFile(codexHome)
-        }
-        if (activeTargets.some((t) => t.name === "codex") && plugin.mcpServers && Object.keys(plugin.mcpServers).length > 0) {
-          console.log(`Note: ${plugin.manifest.name} includes MCP server tools. Run with --include-skills to install them for Codex, or set up MCP manually via .codex/config.toml.`)
-        }
-        return
-      }
-
-      const target = targets[targetName]
-      if (!target) {
-        throw new Error(formatUnknownTargetError(targetName))
-      }
-      if (!target.implemented) {
-        throw new Error(`Target ${targetName} is registered but not implemented yet.`)
-      }
-
-      const resolvedScope = validateScope(targetName, target, args.scope ? String(args.scope) : undefined)
-
-      const bundle = target.convert(plugin, options)
-      if (!bundle) {
-        throw new Error(`Target ${targetName} did not return a bundle.`)
-      }
-      const primaryOutputRoot = resolveTargetOutputRoot({
-        targetName,
-        outputRoot,
-        codexHome,
-        piHome,
-        pluginName: plugin.manifest.name,
-        hasExplicitOutput,
-        scope: resolvedScope,
+      await runTargets({
+        plugin,
+        mode: "install",
+        targetName: String(args.to),
+        output: args.output,
+        codexHome: args.codexHome,
+        piHome: args.piHome,
+        scope: args.scope,
+        also: args.also,
+        options: {
+          agentMode: String(args.agentMode) === "primary" ? "primary" : "subagent",
+          inferTemperature: Boolean(args.inferTemperature),
+          permissions,
+          codexIncludeSkills: Boolean(args.includeSkills),
+        },
       })
-      const effectiveScope =
-        targetName === "opencode" ? resolveOpenCodeWriteScope(hasExplicitOutput, resolvedScope) : resolvedScope
-      await target.write(primaryOutputRoot, bundle, effectiveScope)
-      console.log(`Installed ${plugin.manifest.name} to ${primaryOutputRoot}`)
-
-      // When installing to Codex in agents-only mode (default) and the plugin
-      // has MCP servers, remind the user that MCP tools require --include-skills.
-      if (targetName === "codex" && !options.codexIncludeSkills && plugin.mcpServers && Object.keys(plugin.mcpServers).length > 0) {
-        console.log(`Note: ${plugin.manifest.name} includes MCP server tools. Run with --include-skills to install them for Codex, or set up MCP manually via .codex/config.toml.`)
-      }
-
-      const extraTargets = parseExtraTargets(args.also)
-      const allTargets = [targetName, ...extraTargets]
-      for (const extra of extraTargets) {
-        const handler = targets[extra]
-        if (!handler) {
-          console.warn(`Skipping unknown target: ${extra}`)
-          continue
-        }
-        if (!handler.implemented) {
-          console.warn(`Skipping ${extra}: not implemented yet.`)
-          continue
-        }
-        const extraBundle = handler.convert(plugin, options)
-        if (!extraBundle) {
-          console.warn(`Skipping ${extra}: no output returned.`)
-          continue
-        }
-        const extraRoot = resolveTargetOutputRoot({
-          targetName: extra,
-          outputRoot,
-          codexHome,
-          piHome,
-          pluginName: plugin.manifest.name,
-          hasExplicitOutput,
-          scope: handler.defaultScope,
-        })
-        const extraScope =
-          extra === "opencode"
-            ? resolveOpenCodeWriteScope(hasExplicitOutput, handler.defaultScope)
-            : handler.defaultScope
-        await handler.write(extraRoot, extraBundle, extraScope)
-        console.log(`Installed ${plugin.manifest.name} to ${extraRoot}`)
-      }
-
-      if (allTargets.includes("codex")) {
-        await ensureCodexAgentsFile(codexHome)
-      }
     } finally {
       if (resolvedPlugin.cleanup) {
         await resolvedPlugin.cleanup()
@@ -259,27 +128,6 @@ async function resolvePluginPath(input: string, branch?: string): Promise<Resolv
 
   // Otherwise, fetch from GitHub (optionally from a specific branch)
   return await resolveGitHubPluginPath(input, branch)
-}
-
-function parseExtraTargets(value: unknown): string[] {
-  if (!value) return []
-  return String(value)
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter(Boolean)
-}
-
-function resolveOutputRoot(value: unknown): string {
-  if (value && String(value).trim()) {
-    const expanded = expandHome(String(value).trim())
-    return path.resolve(expanded)
-  }
-  // Per-target defaults are applied in `resolveTargetOutputRoot` -- e.g.,
-  // OpenCode falls back to `OPENCODE_CONFIG_DIR` / `~/.config/opencode`,
-  // Codex falls back to `~/.codex`. Falling through to `process.cwd()` keeps
-  // workspace-rooted targets (gemini, kiro) using the user's project root
-  // when neither `--output` nor a target-specific home flag was supplied.
-  return process.cwd()
 }
 
 async function resolveBundledPluginPath(pluginName: string): Promise<string | null> {

@@ -3,16 +3,14 @@ import path from "path"
 import { formatFrontmatter } from "../utils/frontmatter"
 import { type ClaudeAgent, type ClaudeCommand, type ClaudePlugin, filterSkillsByPlatform } from "../types/claude"
 import type { CodexAgent, CodexBundle, CodexGeneratedSkill, CodexGeneratedSkillSidecarDir } from "../types/codex"
-import type { ClaudeToOpenCodeOptions } from "./claude-to-opencode"
+import { sanitizeDescription, uniqueName, type ConvertOptions } from "./shared"
 import {
   normalizeCodexName,
   transformContentForCodex,
   type CodexInvocationTargets,
 } from "../utils/codex-content"
 
-export type ClaudeToCodexOptions = ClaudeToOpenCodeOptions
-
-const CODEX_DESCRIPTION_MAX_LENGTH = 1024
+export type ClaudeToCodexOptions = ConvertOptions
 
 export function convertClaudeToCodex(
   plugin: ClaudePlugin,
@@ -263,27 +261,6 @@ function getAgentCategory(agent: ClaudeAgent): string | null {
   const next = parts[agentsIndex + 1]
   if (!next || next.endsWith(".md")) return null
   return next
-}
-
-function sanitizeDescription(value: string, maxLength = CODEX_DESCRIPTION_MAX_LENGTH): string {
-  const normalized = value.replace(/\s+/g, " ").trim()
-  if (normalized.length <= maxLength) return normalized
-  const ellipsis = "..."
-  return normalized.slice(0, Math.max(0, maxLength - ellipsis.length)).trimEnd() + ellipsis
-}
-
-function uniqueName(base: string, used: Set<string>): string {
-  if (!used.has(base)) {
-    used.add(base)
-    return base
-  }
-  let index = 2
-  while (used.has(`${base}-${index}`)) {
-    index += 1
-  }
-  const name = `${base}-${index}`
-  used.add(name)
-  return name
 }
 
 function collectReferencedSidecarDirs(agent: ClaudeAgent): CodexGeneratedSkillSidecarDir[] {

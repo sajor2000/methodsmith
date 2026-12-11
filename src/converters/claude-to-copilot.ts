@@ -8,9 +8,9 @@ import type {
   CopilotGeneratedSkill,
   CopilotMcpServer,
 } from "../types/copilot"
-import type { ClaudeToOpenCodeOptions } from "./claude-to-opencode"
+import { normalizeName, uniqueName, type ConvertOptions } from "./shared"
 
-export type ClaudeToCopilotOptions = ClaudeToOpenCodeOptions
+export type ClaudeToCopilotOptions = ConvertOptions
 
 const COPILOT_BODY_CHAR_LIMIT = 30_000
 
@@ -191,31 +191,4 @@ function prefixEnvVars(env: Record<string, string>): Record<string, string> {
 
 function flattenCommandName(name: string): string {
   return normalizeName(name)
-}
-
-function normalizeName(value: string): string {
-  const trimmed = value.trim()
-  if (!trimmed) return "item"
-  const normalized = trimmed
-    .toLowerCase()
-    .replace(/[\\/]+/g, "-")
-    .replace(/[:\s]+/g, "-")
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "")
-  return normalized || "item"
-}
-
-function uniqueName(base: string, used: Set<string>): string {
-  if (!used.has(base)) {
-    used.add(base)
-    return base
-  }
-  let index = 2
-  while (used.has(`${base}-${index}`)) {
-    index += 1
-  }
-  const name = `${base}-${index}`
-  used.add(name)
-  return name
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { existsSync, readFileSync } from "node:fs"
-import { dirname, resolve } from "node:path"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { dirname, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -54,6 +54,37 @@ describe("npm publish readiness", () => {
     for (const dir of required) {
       expect(files).toContain(dir)
     }
+  })
+
+  test("no src/ module imports files outside package.json's shipped files list", () => {
+    const allowedRoots = new Set(["package.json", ...(pkg.files ?? [])])
+    const violations: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = resolve(dir, entry.name)
+        if (entry.isDirectory()) {
+          walk(full)
+          continue
+        }
+        if (!entry.name.endsWith(".ts")) continue
+        const content = readFileSync(full, "utf8")
+        for (const match of content.matchAll(/(?:from|import)\s+["'](\.[^"']+)["']/g)) {
+          const target = resolve(dirname(full), match[1]!)
+          const topSegment = relative(root, target).split(/[/\\]/)[0]!
+          if (!allowedRoots.has(topSegment)) {
+            violations.push(`${relative(root, full)} -> ${match[1]}`)
+          }
+        }
+      }
+    }
+    walk(resolve(root, "src"))
+    expect(violations).toEqual([])
+  })
+
+  test("package.json files excludes Python bytecode caches under plugins/", () => {
+    const files = pkg.files ?? []
+    expect(files).toContain("!**/__pycache__/**")
+    expect(files).toContain("!**/*.pyc")
   })
 
   test("the publish job keeps OIDC and uses an npm new enough for trusted publishing", () => {

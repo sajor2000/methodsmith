@@ -160,12 +160,10 @@ The validator writes `registry-validation-report.md` into the package directory 
 
 ## References
 
-@./references/templates/osf-standard.md
+Read on demand for the chosen registry — do not bulk-load unused templates:
 
-@./references/templates/clinicaltrials.md
-
-@./references/templates/prospero.md
-
-@./references/templates/aspredicted.md
-
-@./references/registry-package-schema.yaml
+- `references/templates/osf-standard.md` — OSF Standard pre-registration template
+- `references/templates/clinicaltrials.md` — ClinicalTrials.gov template
+- `references/templates/prospero.md` — PROSPERO systematic-review template
+- `references/templates/aspredicted.md` — AsPredicted template
+- `references/registry-package-schema.yaml` — required `payload.json` schema for Step 3
