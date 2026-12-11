@@ -2,7 +2,7 @@ import os from "os"
 import path from "path"
 import type { ClaudePlugin } from "../types/claude"
 import { PERMISSION_MODES, type ConvertOptions, type PermissionMode } from "../converters/shared"
-import { formatUnknownTargetError, targets, validateScope } from "../targets"
+import { formatUnknownTargetError, targets, validateScope, type TargetHandler, type TargetScope } from "../targets"
 import { ensureCodexAgentsFile } from "../utils/codex-agents"
 import { detectInstalledTools } from "../utils/detect-tools"
 import { expandHome, resolveCodexHome, resolveTargetHome } from "../utils/resolve-home"
@@ -19,6 +19,15 @@ export type RunTargetsInput = {
   piHome?: unknown
   scope?: unknown
   also?: unknown
+  options: ConvertOptions
+}
+
+type WriteContext = {
+  plugin: ClaudePlugin
+  outputRoot: string
+  hasExplicitOutput: boolean
+  codexHome: string
+  piHome: string
   options: ConvertOptions
 }
 
@@ -51,12 +60,39 @@ export function resolveOutputRoot(value: unknown): string {
   return process.cwd()
 }
 
+async function writeTargetBundle(
+  targetName: string,
+  handler: TargetHandler,
+  ctx: WriteContext,
+  scope: TargetScope | undefined,
+): Promise<string | null> {
+  const bundle = handler.convert(ctx.plugin, ctx.options)
+  if (!bundle) return null
+  const root = resolveTargetOutputRoot({
+    targetName,
+    outputRoot: ctx.outputRoot,
+    codexHome: ctx.codexHome,
+    piHome: ctx.piHome,
+    pluginName: ctx.plugin.manifest.name,
+    hasExplicitOutput: ctx.hasExplicitOutput,
+    scope,
+  })
+  const writeScope =
+    targetName === "opencode" ? resolveOpenCodeWriteScope(ctx.hasExplicitOutput, scope) : scope
+  await handler.write(root, bundle, writeScope)
+  return root
+}
+
 export async function runTargets(input: RunTargetsInput): Promise<void> {
   const { plugin, mode, targetName, options } = input
-  const outputRoot = resolveOutputRoot(input.output)
-  const hasExplicitOutput = Boolean(input.output && String(input.output).trim())
-  const codexHome = resolveCodexHome(input.codexHome as string | undefined)
-  const piHome = resolveTargetHome(input.piHome as string | undefined, path.join(os.homedir(), ".pi", "agent"))
+  const ctx: WriteContext = {
+    plugin,
+    outputRoot: resolveOutputRoot(input.output),
+    hasExplicitOutput: Boolean(input.output && String(input.output).trim()),
+    codexHome: resolveCodexHome(input.codexHome as string | undefined),
+    piHome: resolveTargetHome(input.piHome as string | undefined, path.join(os.homedir(), ".pi", "agent")),
+    options,
+  }
   const verb = mode === "install" ? "Installed" : "Converted"
   const hasMcpServers = Boolean(plugin.mcpServers && Object.keys(plugin.mcpServers).length > 0)
 
@@ -84,28 +120,17 @@ export async function runTargets(input: RunTargetsInput): Promise<void> {
         console.warn(`Skipping ${tool.name}: not implemented.`)
         continue
       }
-      const bundle = handler.convert(plugin, options)
-      if (!bundle) {
+      const root = await writeTargetBundle(tool.name, handler, ctx, undefined)
+      if (!root) {
         console.warn(`Skipping ${tool.name}: no output returned.`)
         continue
       }
-      const root = resolveTargetOutputRoot({
-        targetName: tool.name,
-        outputRoot,
-        codexHome,
-        piHome,
-        pluginName: plugin.manifest.name,
-        hasExplicitOutput,
-      })
-      const writeScope =
-        tool.name === "opencode" ? resolveOpenCodeWriteScope(hasExplicitOutput, undefined) : undefined
-      await handler.write(root, bundle, writeScope)
       console.log(`${verb} ${plugin.manifest.name} to ${tool.name} at ${root}`)
     }
 
     const wroteCodex = activeTargets.some((t) => t.name === "codex")
     if (wroteCodex) {
-      await ensureCodexAgentsFile(codexHome)
+      await ensureCodexAgentsFile(ctx.codexHome)
     }
     if (mode === "install" && wroteCodex && !options.codexIncludeSkills && hasMcpServers) {
       console.log(`Note: ${plugin.manifest.name} includes MCP server tools. Run with --include-skills to install them for Codex, or set up MCP manually via .codex/config.toml.`)
@@ -122,23 +147,10 @@ export async function runTargets(input: RunTargetsInput): Promise<void> {
   }
 
   const resolvedScope = validateScope(targetName, target, input.scope ? String(input.scope) : undefined)
-  const bundle = target.convert(plugin, options)
-  if (!bundle) {
+  const primaryOutputRoot = await writeTargetBundle(targetName, target, ctx, resolvedScope)
+  if (!primaryOutputRoot) {
     throw new Error(`Target ${targetName} did not return a bundle.`)
   }
-
-  const primaryOutputRoot = resolveTargetOutputRoot({
-    targetName,
-    outputRoot,
-    codexHome,
-    piHome,
-    pluginName: plugin.manifest.name,
-    hasExplicitOutput,
-    scope: resolvedScope,
-  })
-  const effectiveScope =
-    targetName === "opencode" ? resolveOpenCodeWriteScope(hasExplicitOutput, resolvedScope) : resolvedScope
-  await target.write(primaryOutputRoot, bundle, effectiveScope)
   console.log(
     mode === "install"
       ? `Installed ${plugin.manifest.name} to ${primaryOutputRoot}`
@@ -161,25 +173,11 @@ export async function runTargets(input: RunTargetsInput): Promise<void> {
       console.warn(`Skipping ${extra}: not implemented yet.`)
       continue
     }
-    const extraBundle = handler.convert(plugin, options)
-    if (!extraBundle) {
+    const extraRoot = await writeTargetBundle(extra, handler, ctx, handler.defaultScope)
+    if (!extraRoot) {
       console.warn(`Skipping ${extra}: no output returned.`)
       continue
     }
-    const extraRoot = resolveTargetOutputRoot({
-      targetName: extra,
-      outputRoot,
-      codexHome,
-      piHome,
-      pluginName: plugin.manifest.name,
-      hasExplicitOutput,
-      scope: handler.defaultScope,
-    })
-    const extraScope =
-      extra === "opencode"
-        ? resolveOpenCodeWriteScope(hasExplicitOutput, handler.defaultScope)
-        : handler.defaultScope
-    await handler.write(extraRoot, extraBundle, extraScope)
     console.log(
       mode === "install"
         ? `Installed ${plugin.manifest.name} to ${extraRoot}`
@@ -188,6 +186,6 @@ export async function runTargets(input: RunTargetsInput): Promise<void> {
   }
 
   if (allTargets.includes("codex")) {
-    await ensureCodexAgentsFile(codexHome)
+    await ensureCodexAgentsFile(ctx.codexHome)
   }
 }

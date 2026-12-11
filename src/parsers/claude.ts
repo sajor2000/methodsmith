@@ -18,10 +18,14 @@ export async function loadClaudePlugin(inputPath: string): Promise<ClaudePlugin>
   const manifestPath = path.join(root, PLUGIN_MANIFEST)
   const manifest = await readJson<ClaudeManifest>(manifestPath)
 
+  const agentDirs = resolveComponentDirs(root, "agents", manifest.agents)
+  const commandDirs = resolveComponentDirs(root, "commands", manifest.commands)
+  const skillDirs = resolveComponentDirs(root, "skills", manifest.skills)
+
   const [agents, commands, skills, hooks, mcpServers] = await Promise.all([
-    loadAgents(resolveComponentDirs(root, "agents", manifest.agents)),
-    loadCommands(resolveComponentDirs(root, "commands", manifest.commands)),
-    loadSkills(resolveComponentDirs(root, "skills", manifest.skills)),
+    loadAgents(agentDirs),
+    loadCommands(commandDirs),
+    loadSkills(skillDirs),
     loadHooks(root, manifest.hooks),
     loadMcpServers(root, manifest),
   ])

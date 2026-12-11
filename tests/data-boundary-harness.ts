@@ -1,7 +1,7 @@
 // Shared harness for the data-boundary guard tests: synthetic projects, hook runners, verdict helpers.
 import { afterAll, expect } from "bun:test"
 import { execFileSync, spawn, type ChildProcess } from "child_process"
-import { closeSync, mkdirSync, mkdtempSync, openSync, readSync, rmSync, writeFileSync, writeSync } from "fs"
+import { closeSync, constants as fsConstants, mkdirSync, mkdtempSync, openSync, readSync, rmSync, writeFileSync, writeSync } from "fs"
 import os from "os"
 import path from "path"
 
@@ -93,42 +93,53 @@ export function runGuard(cwd: string, tool: string, toolInput: unknown) {
   }
 }
 
-// In-process unit tests of resolve_mode(context) and classify(call, mode), batched in one interpreter.
-export const DRIVER = `
-import importlib.util, json, sys
-spec = importlib.util.spec_from_file_location("guard", sys.argv[1])
-g = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(g)
-out = []
-for case in json.load(sys.stdin):
-    mode = g.resolve_mode(case["call"])
-    if case["fn"] == "resolve":
-        out.append({"mode": mode["mode"], "why": mode.get("why")})
-    else:
-        out.append(g.classify(case["call"], mode))
-print(json.dumps(out))
-`
-
-const WORKER_DRIVER = `
+const DISPATCH_HELPER = `
 import importlib.util, json, sys, traceback
 spec = importlib.util.spec_from_file_location("guard", sys.argv[1])
 g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)
+def run_cases(cases):
+    out = []
+    for case in cases:
+        mode = g.resolve_mode(case["call"])
+        if case["fn"] == "resolve":
+            out.append({"mode": mode["mode"], "why": mode.get("why")})
+        else:
+            out.append(g.classify(case["call"], mode))
+    return out
+`
+
+// In-process unit tests of resolve_mode(context) and classify(call, mode), batched in one interpreter.
+export const DRIVER = `${DISPATCH_HELPER}
+print(json.dumps(run_cases(json.load(sys.stdin))))
+`
+
+const WORKER_DRIVER = `${DISPATCH_HELPER}
 with open(sys.argv[2], "r", encoding="utf-8") as fin, open(sys.argv[3], "w", encoding="utf-8", buffering=1) as fout:
     for line in fin:
         try:
-            cases = json.loads(line)
-            out = []
-            for case in cases:
-                mode = g.resolve_mode(case["call"])
-                if case["fn"] == "resolve":
-                    out.append({"mode": mode["mode"], "why": mode.get("why")})
-                else:
-                    out.append(g.classify(case["call"], mode))
-            fout.write(json.dumps({"ok": True, "out": out}) + "\\n")
+            fout.write(json.dumps({"ok": True, "out": run_cases(json.loads(line))}) + "\\n")
         except Exception:
             fout.write(json.dumps({"ok": False, "err": traceback.format_exc()}) + "\\n")
 `
+
+function openWriteFifoBounded(fifoPath: string, proc: ChildProcess, timeoutMs = 5000): number {
+  const deadline = Date.now() + timeoutMs
+  const flags = fsConstants.O_WRONLY | fsConstants.O_NONBLOCK
+  while (Date.now() < deadline) {
+    if (proc.exitCode !== null || proc.signalCode !== null) {
+      throw new Error(`data-boundary worker exited during startup (code=${proc.exitCode})`)
+    }
+    try {
+      return openSync(fifoPath, flags)
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code
+      if (code !== "ENXIO" && code !== "EINTR") throw err
+      Bun.sleepSync(10)
+    }
+  }
+  throw new Error("timed out waiting for data-boundary worker to open request FIFO")
+}
 
 function getWorker(): PersistentWorker | null {
   if (worker) return worker
@@ -136,17 +147,23 @@ function getWorker(): PersistentWorker | null {
   const fifoDir = mkdtempSync(path.join(os.tmpdir(), "method-boundary-worker-"))
   const reqFifo = path.join(fifoDir, "req")
   const resFifo = path.join(fifoDir, "res")
+  let proc: ChildProcess | null = null
+  let wfd: number | null = null
+  let rfd: number | null = null
   try {
     execFileSync("mkfifo", [reqFifo, resFifo])
-    const proc = spawn("python3", ["-I", "-S", "-c", WORKER_DRIVER, guard, reqFifo, resFifo], {
+    proc = spawn("python3", ["-I", "-S", "-c", WORKER_DRIVER, guard, reqFifo, resFifo], {
       stdio: ["ignore", "ignore", "inherit"],
     })
-    const wfd = openSync(reqFifo, "w")
-    const rfd = openSync(resFifo, "r")
+    wfd = openWriteFifoBounded(reqFifo, proc)
+    rfd = openSync(resFifo, "r")
     worker = { proc, wfd, rfd, fifoDir }
     return worker
   } catch {
     workerUnavailable = true
+    if (wfd !== null) try { closeSync(wfd) } catch {}
+    if (rfd !== null) try { closeSync(rfd) } catch {}
+    if (proc !== null) try { proc.kill() } catch {}
     rmSync(fifoDir, { recursive: true, force: true })
     return null
   }
@@ -169,8 +186,14 @@ export type Call = { cwd: string; tool_name: string; tool_input: Record<string, 
 export function py(cases: Array<{ fn: "resolve" | "classify"; call: Call }>) {
   const w = getWorker()
   if (w) {
-    writeSync(w.wfd, JSON.stringify(cases) + "\n")
-    const reply = JSON.parse(readJsonLine(w.rfd)) as { ok: boolean; out?: Array<any>; err?: string }
+    let reply: { ok: boolean; out?: Array<any>; err?: string }
+    try {
+      writeSync(w.wfd, JSON.stringify(cases) + "\n")
+      reply = JSON.parse(readJsonLine(w.rfd)) as { ok: boolean; out?: Array<any>; err?: string }
+    } catch (err) {
+      shutdownWorker()
+      throw err
+    }
     if (!reply.ok) throw new Error(reply.err ?? "data-boundary worker error")
     return reply.out!
   }

@@ -68,11 +68,18 @@ describe("npm publish readiness", () => {
         }
         if (!entry.name.endsWith(".ts")) continue
         const content = readFileSync(full, "utf8")
-        for (const match of content.matchAll(/(?:from|import)\s+["'](\.[^"']+)["']/g)) {
-          const target = resolve(dirname(full), match[1]!)
-          const topSegment = relative(root, target).split(/[/\\]/)[0]!
-          if (!allowedRoots.has(topSegment)) {
-            violations.push(`${relative(root, full)} -> ${match[1]}`)
+        const patterns = [
+          /(?:from|import)\s+["'](\.[^"']+)["']/g,
+          /\b(?:import|require)\(\s*["'](\.[^"']+)["']\s*\)/g,
+          /new URL\(\s*["'](\.[^"']+)["']\s*,\s*import\.meta\.url\s*\)/g,
+        ]
+        for (const pattern of patterns) {
+          for (const match of content.matchAll(pattern)) {
+            const target = resolve(dirname(full), match[1]!)
+            const topSegment = relative(root, target).split(/[/\\]/)[0]!
+            if (!allowedRoots.has(topSegment)) {
+              violations.push(`${relative(root, full)} -> ${match[1]}`)
+            }
           }
         }
       }
