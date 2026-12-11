@@ -25,7 +25,7 @@ papers, and meta-analysis; R or Python.
 approve the plan and judge the findings. Methodsmith does the drafting, running
 and checking that make the work reproducible and grounded: pre-specified SAPs,
 reviewed code, reporting checklists and numbers traced to the analysis.
-**70 skills, 53 specialist agents, and 49 reporting standards.**
+**71 skills, 53 specialist agents, and 49 reporting standards.**
 
 ```bash
 # Install in Claude Code (2.1.292 or later), then set up a project
@@ -264,7 +264,7 @@ The checklist registry records publication evidence, current versus legacy versi
 
 | | Count |
 |---|---|
-| Skills | 70 |
+| Skills | 71 |
 | Agents | 53 |
 | Reporting checklists | 49 |
 
