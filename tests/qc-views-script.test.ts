@@ -9,6 +9,18 @@ const script = path.join(process.cwd(), "plugins/methodsmith/skills/method-qc-vi
 let dir = ""
 let csv = ""
 
+// The script needs pandas (all views) and matplotlib (figures only). CI and a
+// fresh checkout may lack them, so skip instead of failing the whole file.
+function hasPython(modules: string[]) {
+  const probe = Bun.spawnSync(["python3", "-c", modules.map((m) => `import ${m}`).join(";")], {
+    stdout: "ignore",
+    stderr: "ignore",
+  })
+  return probe.exitCode === 0
+}
+const withPandas = hasPython(["pandas"]) ? test : test.skip
+const withFigures = hasPython(["pandas", "matplotlib"]) ? test : test.skip
+
 async function run(args: string[]) {
   const proc = Bun.spawn(["python3", script, ...args], { stdout: "pipe", stderr: "pipe" })
   const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
@@ -37,13 +49,13 @@ afterAll(async () => {
 })
 
 describe("qc_views.py", () => {
-  test("refuses to run without an explicit data-boundary mode", async () => {
+  withPandas("refuses to run without an explicit data-boundary mode", async () => {
     const result = await run(["missingness", csv])
     expect(result.code).not.toBe(0)
     expect(result.stderr).toContain("--mode")
   })
 
-  test("missingness reports nulls per column and suppresses small cells in schema-only mode", async () => {
+  withPandas("missingness reports nulls per column and suppresses small cells in schema-only mode", async () => {
     const result = await run(["missingness", csv, "--mode", "schema-only"])
     expect(result.code).toBe(0)
     expect(result.stdout).toContain("| creat | 30 | 14.9% |")
@@ -51,7 +63,7 @@ describe("qc_views.py", () => {
     expect(result.stdout).toContain("| age | 0 | 0.0% |")
   })
 
-  test("missingness suppresses a null count below the floor", async () => {
+  withPandas("missingness suppresses a null count below the floor", async () => {
     const small = path.join(dir, "small-null.csv")
     await fs.writeFile(small, "a,b\n" + Array.from({ length: 40 }, (_, i) => `${i},${i < 3 ? "" : "x"}`).join("\n") + "\n")
     const schemaOnly = await run(["missingness", small, "--mode", "schema-only"])
@@ -60,7 +72,7 @@ describe("qc_views.py", () => {
     expect(approved.stdout).toContain("| b | 3 | 7.5% |")
   })
 
-  test("a figure option writes a PNG and prints its absolute path", async () => {
+  withFigures("a figure option writes a PNG and prints its absolute path", async () => {
     const fig = path.join(dir, "missingness.png")
     const result = await run(["missingness", csv, "--mode", "schema-only", "--figure", fig])
     expect(result.code).toBe(0)
@@ -69,20 +81,20 @@ describe("qc_views.py", () => {
     expect(bytes.subarray(1, 4).toString()).toBe("PNG")
   })
 
-  test("values groups small categories and never prints them in schema-only mode", async () => {
-    const result = await run(["values", csv, "--col", "sex", "--mode", "schema-only"])
+  withPandas("values groups small categories and never prints them in schema-only mode", async () => {
+    const result = await run(["values", csv, "--col", "sex", "--col-class", "categorical", "--mode", "schema-only"])
     expect(result.code).toBe(0)
     expect(result.stdout).toContain("| M | 121 |")
     expect(result.stdout).toContain("other (suppressed)")
     expect(result.stdout).not.toContain("RAREMARKER")
   })
 
-  test("values shows small categories in approved mode", async () => {
+  withPandas("values shows small categories in approved mode", async () => {
     const result = await run(["values", csv, "--col", "sex", "--mode", "approved"])
     expect(result.stdout).toContain("RAREMARKER")
   })
 
-  test("values refuses identifier-like and free-text columns in every mode", async () => {
+  withPandas("values refuses identifier-like and free-text columns in every mode", async () => {
     for (const mode of ["schema-only", "approved"]) {
       for (const col of ["pid", "note"]) {
         const result = await run(["values", csv, "--col", col, "--mode", mode])
@@ -94,7 +106,7 @@ describe("qc_views.py", () => {
     }
   })
 
-  test("range omits the minimum and maximum in schema-only mode and shows them when approved", async () => {
+  withPandas("range omits the minimum and maximum in schema-only mode and shows them when approved", async () => {
     const hidden = await run(["range", csv, "--col", "age", "--min", "0", "--max", "120", "--mode", "schema-only"])
     expect(hidden.code).toBe(0)
     expect(hidden.stdout).not.toContain("| min |")
@@ -108,7 +120,7 @@ describe("qc_views.py", () => {
     expect(shown.stdout).toContain("| above 120 | 3 |")
   })
 
-  test("duplicates counts repeated keys without printing the keys", async () => {
+  withPandas("duplicates counts repeated keys without printing the keys", async () => {
     const result = await run(["duplicates", csv, "--key", "pid", "--mode", "schema-only"])
     expect(result.code).toBe(0)
     expect(result.stdout).toContain("| rows | 201 |")
@@ -117,21 +129,100 @@ describe("qc_views.py", () => {
     expect(result.stdout).not.toContain("P0001")
   })
 
-  test("sentinels count common placeholder values only", async () => {
+  withPandas("sentinels count common placeholder values only", async () => {
     const result = await run(["sentinels", csv, "--col", "age", "--mode", "approved"])
     expect(result.code).toBe(0)
     expect(result.stdout).toContain("| 999 | 3 |")
     expect(result.stdout).toContain("| -1 | 2 |")
   })
 
-  test("dates counts end-before-start rows and shows monthly volume", async () => {
+  withPandas("dates counts end-before-start rows and shows monthly volume", async () => {
     const result = await run(["dates", csv, "--start", "adm", "--end", "dis", "--mode", "approved"])
     expect(result.code).toBe(0)
     expect(result.stdout).toContain("| end before start | 4 |")
     expect(result.stdout).toContain("| 2026-01 |")
   })
 
-  test("an unknown column is a clear error, not a traceback", async () => {
+  withPandas("values in schema-only mode needs an explicit categorical classification", async () => {
+    const result = await run(["values", csv, "--col", "sex", "--mode", "schema-only"])
+    expect(result.code).toBe(0)
+    expect(result.stdout).toContain("not displayed")
+    expect(result.stdout).not.toContain("| M |")
+  })
+
+  withPandas("a repeated identifier is hidden even when its cardinality is low", async () => {
+    const repeated = path.join(dir, "repeated-ids.csv")
+    const rows = ["subject,site"]
+    for (let i = 0; i < 24; i++) rows.push(`${i % 2 ? "4417829" : "5520931"},${i % 2 ? "north" : "south"}`)
+    await fs.writeFile(repeated, rows.join("\n") + "\n")
+    for (const mode of ["schema-only", "approved"]) {
+      const result = await run(["values", repeated, "--col", "subject", "--col-class", "categorical", "--mode", mode])
+      expect(result.code).toBe(0)
+      expect(result.stdout).toContain("not displayed")
+      expect(result.stdout).not.toContain("4417829")
+      expect(result.stdout).not.toContain("5520931")
+    }
+    // identifier-like values are caught even under an innocuous column name
+    await fs.writeFile(repeated, ["label,site", ...Array.from({ length: 24 }, (_, i) => `${i % 2 ? "4417829" : "5520931"},x`)].join("\n") + "\n")
+    const byValue = await run(["values", repeated, "--col", "label", "--col-class", "categorical", "--mode", "approved"])
+    expect(byValue.stdout).toContain("not displayed")
+    expect(byValue.stdout).not.toContain("4417829")
+    const ordinary = await run(["values", repeated, "--col", "site", "--col-class", "categorical", "--mode", "approved"])
+    expect(ordinary.stdout).toContain("| x |")
+  })
+
+  withPandas("an identifier classification from the data dictionary always hides the column", async () => {
+    const result = await run(["values", csv, "--col", "sex", "--col-class", "identifier", "--mode", "approved"])
+    expect(result.stdout).toContain("not displayed")
+    expect(result.stdout).not.toContain("| M |")
+  })
+
+  withPandas("schema-only totals below the floor are suppressed everywhere they print", async () => {
+    const tiny = path.join(dir, "tiny.csv")
+    await fs.writeFile(tiny, "k,v,d\n1,5,2026-01-01\n1,6,2026-01-02\n1,7,2026-03-01\n1,8,2026-03-02\n1,9,2026-03-03\n")
+    const dup = await run(["duplicates", tiny, "--key", "k", "--mode", "schema-only"])
+    expect(dup.stdout).toContain("| rows | <11 |")
+    expect(dup.stdout).toContain("| distinct keys | <11 |")
+    const miss = await run(["missingness", tiny, "--mode", "schema-only"])
+    expect(miss.stdout).toContain("(<11 rows)")
+    const range = await run(["range", tiny, "--col", "v", "--mode", "schema-only"])
+    expect(range.stdout).toContain("(<11 non-missing numeric values)")
+    const dates = await run(["dates", tiny, "--start", "d", "--mode", "schema-only"])
+    expect(dates.stdout).toContain("Months with no rows between first and last: <11")
+    const exact = await run(["duplicates", tiny, "--key", "k", "--mode", "approved"])
+    expect(exact.stdout).toContain("| rows | 5 |")
+  })
+
+  withPandas("sentinels counts text placeholders that CSV parsing would turn into nulls", async () => {
+    const tokens = path.join(dir, "tokens.csv")
+    await fs.writeFile(tokens, "lab\nN/A\nNULL\nok\nok\nunknown\n")
+    const result = await run(["sentinels", tokens, "--col", "lab", "--mode", "approved"])
+    expect(result.code).toBe(0)
+    expect(result.stdout).toContain("| n/a | 1 |")
+    expect(result.stdout).toContain("| null | 1 |")
+    expect(result.stdout).toContain("| unknown | 1 |")
+    const mixed = path.join(dir, "mixed.csv")
+    await fs.writeFile(mixed, "lab\n999\n999\n4.2\nN/A\n5.1\n")
+    const both = await run(["sentinels", mixed, "--col", "lab", "--mode", "approved"])
+    expect(both.stdout).toContain("| 999 | 2 |")
+    expect(both.stdout).toContain("| n/a | 1 |")
+  })
+
+  withPandas("dates handles offset-aware UTC timestamps and plain dates", async () => {
+    const aware = path.join(dir, "aware.csv")
+    await fs.writeFile(
+      aware,
+      "adm,dis\n2026-01-01T00:00:00Z,2026-01-02T00:00:00Z\n2026-02-01T08:30:00+00:00,2026-01-30T00:00:00Z\n1850-05-05T00:00:00Z,2026-01-01T00:00:00Z\n",
+    )
+    const result = await run(["dates", aware, "--start", "adm", "--end", "dis", "--mode", "approved"])
+    expect(result.code).toBe(0)
+    expect(result.stderr).not.toContain("Traceback")
+    expect(result.stdout).toContain("| before 1900 | 1 |")
+    expect(result.stdout).toContain("| end before start | 1 |")
+    expect(result.stdout).toContain("| 2026-01 |")
+  })
+
+  withPandas("an unknown column is a clear error, not a traceback", async () => {
     const result = await run(["values", csv, "--col", "nope", "--mode", "approved"])
     expect(result.code).not.toBe(0)
     expect(result.stderr).toContain("nope")

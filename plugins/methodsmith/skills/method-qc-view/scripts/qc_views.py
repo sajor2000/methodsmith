@@ -8,17 +8,28 @@ required, so a caller must resolve it before any data is read:
                never shown, and rare categories are pooled
   approved     no suppression; minimum, maximum, and rare categories are shown
 
-Identifier-like and free-text columns are never listed in either mode.
+Identifier-like and free-text columns are never listed in either mode: a column
+is hidden when its name looks like an identifier, when its values look like
+identifiers (long digit-bearing codes), when the caller classifies it as an
+identifier or free text, or when it has too many distinct values. In schema-only
+mode `values` also requires --col-class categorical, an explicit statement from
+the data dictionary that the column is a low-cardinality category, so a repeated
+identifier cannot pass on low cardinality alone.
 Requires pandas (and pyarrow for Parquet); matplotlib only for --figure.
 """
 import argparse
-import math
 import os
+import re
 import sys
 
 SCHEMA_ONLY_FLOOR = 11
 MAX_LEVELS = 50
 NUMERIC_SENTINELS = [-9999, -999, -99, -9, -1, 0, 99, 999, 9999, 99999]
+IDENTIFIER_NAME = re.compile(
+    r"(^|[^a-z])(id|mrn|ssn|npi|pid|uuid|guid|name|address|phone|email|dob|zip|zipcode|accession|account|"
+    r"patient|person|subject|encounter|visit|hospitalization)($|[^a-z])|_id$|id$",
+    re.IGNORECASE,
+)
 TEXT_SENTINELS = ["", "na", "n/a", "nan", "null", "none", "unknown", "missing", "?", "-", "."]
 
 
@@ -53,7 +64,10 @@ def table(headers, rows):
     return "\n".join(lines)
 
 
-def load(path):
+def load(path, raw=False):
+    """Read a table. raw=True keeps text tokens such as N/A and NULL as strings
+    (CSV/TSV only) so the sentinel view can count them; every other view uses
+    the default null parsing."""
     import pandas as pd
 
     if not os.path.isfile(path):
@@ -63,9 +77,10 @@ def load(path):
         if lower.endswith((".parquet", ".pq")):
             return pd.read_parquet(path)
         if lower.endswith((".csv", ".csv.gz")):
-            return pd.read_csv(path, low_memory=False)
+            return pd.read_csv(path, low_memory=False, **({"dtype": str, "keep_default_na": False} if raw else {}))
         if lower.endswith((".tsv", ".txt")):
-            return pd.read_csv(path, sep="\t", low_memory=False)
+            return pd.read_csv(path, sep="\t", low_memory=False,
+                               **({"dtype": str, "keep_default_na": False} if raw else {}))
     except ImportError as error:
         die("could not read %s: %s" % (path, error))
     die("unsupported file type (use CSV, TSV, or Parquet): " + path)
@@ -112,7 +127,7 @@ def view_missingness(frame, args, floor):
         rows.append((name, nulls))
         plot.append((str(name), 0 if 0 < nulls < floor else 100.0 * nulls / max(total, 1), 0 < nulls < floor))
     rows.sort(key=lambda r: (-r[1], str(r[0])))
-    print("## Missingness (%d rows)\n" % total)
+    print("## Missingness (%s rows)\n" % fmt_count(total, floor))
     print(table(["column", "nulls", "%"], [(n, fmt_count(c, floor), fmt_pct(c, total, floor)) for n, c in rows]))
     if args.figure:
         figure, axis = new_figure(7, max(2.5, 0.28 * len(plot) + 1))
@@ -124,18 +139,39 @@ def view_missingness(frame, args, floor):
                     axis.text(0.5, index, "<%d (suppressed)" % floor, va="center", fontsize=7)
             axis.set_xlabel("% missing")
             axis.set_xlim(0, 100)
-            axis.set_title("Missingness by column (n=%d rows)" % total)
+            axis.set_title("Missingness by column (n=%s rows)" % fmt_count(total, floor))
             save_figure(figure, args.figure)
 
 
-def view_values(frame, args, floor):
+def looks_like_identifier(name, present):
+    """True when the column name or its values look like record identifiers."""
+    if IDENTIFIER_NAME.search(str(name)):
+        return True
+    if len(present) == 0:
+        return False
+    text = present.astype(str).str.strip()
+    longest_digits = text.str.replace(r"\D", "", regex=True).str.len()
+    # long digit-bearing codes without spaces (MRNs, accession numbers, UUID-like tokens)
+    coded = (text.str.len() >= 6) & (longest_digits >= 4) & ~text.str.contains(r"\s", regex=True)
+    return bool(coded.mean() >= 0.9)
+
+
+def view_values(frame, args, floor, schema_only):
     series = need_column(frame, args.col)
     present = series[~is_blank(series)]
     distinct = int(present.nunique())
-    if distinct > MAX_LEVELS or distinct > 0.5 * max(len(present), 1):
+    reason = None
+    if args.col_class in ("identifier", "free-text"):
+        reason = "classified as %s" % args.col_class
+    elif schema_only and args.col_class != "categorical":
+        reason = "schema-only mode needs --col-class categorical from the data dictionary"
+    elif looks_like_identifier(args.col, present):
+        reason = "identifier-like name or values"
+    elif distinct > MAX_LEVELS or distinct > 0.5 * max(len(present), 1):
+        reason = "too many distinct values (identifier-like or free text)"
+    if reason:
         print("## Values: %s\n" % args.col)
-        print("Column '%s' has %d distinct values in %d rows; not displayed (identifier-like or free text)."
-              % (args.col, distinct, len(present)))
+        print("Column '%s' is not displayed (%s)." % (args.col, reason))
         return
     counts = present.astype(str).value_counts()
     missing = int(is_blank(series).sum())
@@ -150,14 +186,14 @@ def view_values(frame, args, floor):
     if pooled:
         rows.append(("other (suppressed)", fmt_count(pooled, floor), fmt_pct(pooled, total, floor)))
     rows.append(("(missing)", fmt_count(missing, floor), fmt_pct(missing, total, floor)))
-    print("## Values: %s (%d distinct, %d rows)\n" % (args.col, distinct, total))
+    print("## Values: %s (%s distinct, %s rows)\n" % (args.col, fmt_count(distinct, floor), fmt_count(total, floor)))
     print(table(["value", "n", "%"], rows))
     if args.figure and plot:
         figure, axis = new_figure(7, max(2.5, 0.3 * len(plot) + 1))
         if figure:
             axis.barh([p[0] for p in plot][::-1], [p[1] for p in plot][::-1], color="#0072B2")
             axis.set_xlabel("rows")
-            axis.set_title("%s (n=%d rows)" % (args.col, total))
+            axis.set_title("%s (n=%s rows)" % (args.col, fmt_count(total, floor)))
             save_figure(figure, args.figure)
 
 
@@ -166,7 +202,7 @@ def view_range(frame, args, floor, schema_only):
 
     series = pd.to_numeric(need_column(frame, args.col), errors="coerce").dropna()
     n = len(series)
-    print("## Range: %s (%d non-missing numeric values)\n" % (args.col, n))
+    print("## Range: %s (%s non-missing numeric values)\n" % (args.col, fmt_count(n, floor)))
     if n == 0:
         print("No numeric values.")
         return
@@ -216,8 +252,8 @@ def view_duplicates(frame, args, floor):
     rows_total = len(frame)
     print("## Duplicates on key (%s)\n" % ", ".join(keys))
     print(table(["measure", "n"], [
-        ("rows", rows_total),
-        ("distinct keys", len(sizes)),
+        ("rows", fmt_count(rows_total, floor)),
+        ("distinct keys", fmt_count(len(sizes), floor)),
         ("repeated keys", fmt_count(len(repeated), floor)),
         ("rows in repeated keys", fmt_count(repeated.sum(), floor)),
     ]))
@@ -239,12 +275,14 @@ def view_sentinels(frame, args, floor):
 
     series = need_column(frame, args.col)
     rows = []
-    if pd.api.types.is_numeric_dtype(series):
+    numeric = pd.to_numeric(series, errors="coerce")
+    nonblank = int((~is_blank(series)).sum())
+    if nonblank and int(numeric.notna().sum()) >= 0.5 * nonblank:
         for value in NUMERIC_SENTINELS:
-            n = int((series == value).sum())
+            n = int((numeric == value).sum())
             if n:
                 rows.append((fmt_num(value) + (" (may be valid)" if value == 0 else ""), fmt_count(n, floor)))
-    else:
+    if not pd.api.types.is_numeric_dtype(series):
         text = series.dropna().astype(str).str.strip().str.lower()
         for value in TEXT_SENTINELS:
             n = int((text == value).sum())
@@ -258,20 +296,22 @@ def view_dates(frame, args, floor):
     import pandas as pd
 
     raw = need_column(frame, args.start)
-    start = pd.to_datetime(raw, errors="coerce")
+    # Parse everything as UTC so offset-aware timestamps and plain dates compare with the same bounds.
+    start = pd.to_datetime(raw, errors="coerce", utc=True)
+    floor_date = pd.Timestamp("1900-01-01", tz="UTC")
     rows = [
         ("missing start", fmt_count(raw.isna().sum(), floor)),
         ("unparseable start", fmt_count((raw.notna() & start.isna()).sum(), floor)),
-        ("before 1900", fmt_count((start < pd.Timestamp("1900-01-01")).sum(), floor)),
-        ("more than a year in the future", fmt_count((start > pd.Timestamp.now() + pd.Timedelta(days=366)).sum(), floor)),
+        ("before 1900", fmt_count((start < floor_date).sum(), floor)),
+        ("more than a year in the future", fmt_count((start > pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=366)).sum(), floor)),
     ]
     if args.end:
-        end = pd.to_datetime(need_column(frame, args.end), errors="coerce")
+        end = pd.to_datetime(need_column(frame, args.end), errors="coerce", utc=True)
         rows.append(("end before start", fmt_count((end < start).sum(), floor)))
     print("## Dates: %s%s\n" % (args.start, " -> " + args.end if args.end else ""))
     print(table(["check", "rows"], rows))
     valid = start.dropna()
-    valid = valid[(valid >= pd.Timestamp("1900-01-01"))]
+    valid = valid[valid >= floor_date].dt.tz_localize(None)
     if valid.empty:
         return
     monthly = valid.dt.to_period("M").value_counts().sort_index()
@@ -280,7 +320,7 @@ def view_dates(frame, args, floor):
     gaps = int((monthly == 0).sum())
     shown = monthly.tail(120)
     print("\n" + table(["month", "rows"], [(str(p), fmt_count(n, floor)) for p, n in shown.items()]))
-    print("\nMonths with no rows between first and last: %d%s" % (gaps, " (last 120 months shown)" if len(monthly) > 120 else ""))
+    print("\nMonths with no rows between first and last: %s%s" % (fmt_count(gaps, floor), " (last 120 months shown)" if len(monthly) > 120 else ""))
     if args.figure:
         figure, axis = new_figure(8, 3.5)
         if figure:
@@ -300,6 +340,8 @@ def main():
     parser.add_argument("--mode", required=True, choices=["schema-only", "approved"],
                         help="resolved data-boundary mode; schema-only suppresses small cells and extremes")
     parser.add_argument("--col")
+    parser.add_argument("--col-class", choices=["categorical", "identifier", "free-text"],
+                        help="classification of --col from the data dictionary; required for values in schema-only mode")
     parser.add_argument("--key", help="comma-separated key columns (duplicates)")
     parser.add_argument("--start")
     parser.add_argument("--end")
@@ -340,11 +382,11 @@ def main():
 
 def run(args, floor, schema_only):
     print("mode: %s%s\n" % (args.mode, " (counts below %d suppressed, extremes hidden)" % floor if schema_only else ""))
-    frame = load(args.path)
+    frame = load(args.path, raw=args.view == "sentinels")
     if args.view == "missingness":
         view_missingness(frame, args, floor)
     elif args.view == "values":
-        view_values(frame, args, floor)
+        view_values(frame, args, floor, schema_only)
     elif args.view == "range":
         view_range(frame, args, floor, schema_only)
     elif args.view == "duplicates":

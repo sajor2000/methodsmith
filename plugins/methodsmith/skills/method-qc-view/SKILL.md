@@ -28,7 +28,7 @@ Turn each data-QC finding into something a person can see, understand, and decid
    python3 "$SKILL_DIR/scripts/qc_views.py" missingness data/extract.parquet --mode schema-only --figure reports/data-qa/figures/<extract_id>/missingness.png
    ```
 
-   Views: `missingness`, `values`, `range`, `duplicates`, `sentinels`, `dates` (options in `--help`). Use the first interpreter found among `python3`, `python`, `py`. If pandas is missing or no view fits, build the display in the project's own stack from the recipe in `references/issue-displays.md`. In `schema-only` mode with the guard active, run it as `method-safe-run -- <command>` (path in the guard's deny message), or hand the command to the user to run in their own terminal and read their pasted output.
+   Views: `missingness`, `values`, `range`, `duplicates`, `sentinels`, `dates` (options in `--help`). For `values`, pass `--col-class categorical|identifier|free-text` from the data dictionary; in `schema-only` mode only `categorical` is displayed, and identifier-like names or values are hidden in every mode. Use the first interpreter found among `python3`, `python`, `py`. If pandas is missing or no view fits, build the display in the project's own stack from the recipe in `references/issue-displays.md`. In `schema-only` mode with the guard active, run it as `method-safe-run -- <command>` (path in the guard's deny message), or hand the command to the user to run in their own terminal and read their pasted output.
    - **Terminal:** paste the markdown table from stdout into the reply. In `approved` mode only, a short row-level data frame (at most 10 rows, identifier and free-text columns masked) may be printed in the terminal to show an issue; never write rows into a saved file.
    - **IDE:** save each figure under `reports/data-qa/figures/<extract_id>/` and embed it in the reply with markdown image syntax and its absolute path so the IDE renders it. Link the report and decision file by absolute path.
    - *Done when* each issue has one table or figure on screen. A suppressed cell (`<11`) is stated as suppressed, never estimated.
@@ -50,6 +50,5 @@ Turn each data-QC finding into something a person can see, understand, and decid
 
 ## References
 
-@./references/issue-displays.md
-
-@./references/decision-record.md
+- `references/issue-displays.md`: the display to use for each QA check (read at step 3).
+- `references/decision-record.md`: decision options and the decisions-file template (read at steps 5 and 6).
