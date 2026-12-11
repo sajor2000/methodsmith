@@ -286,6 +286,7 @@ run `bash install.sh claude --aliases`.
 | `/ce-pre-submission-audit` | `/method-presubmit` |
 | `/ce-prereg` | `/method-prereg` |
 | `/ce-pubmed` | `/method-pubmed` |
+| `/ce-qc-view` | `/method-qc-view` |
 | `/ce-release-notes` | `/method-release-notes` |
 | `/ce-report-bug` | `/method-report-bug` |
 | `/ce-research-question` | `/method-question` |
