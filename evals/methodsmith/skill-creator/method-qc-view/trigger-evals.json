@@ -1,0 +1,22 @@
+[
+  {"query": "Show me the missingness from the QA report as a chart so I can decide what to do.", "should_trigger": true},
+  {"query": "The data QA flagged duplicate keys; can you display them so I understand the problem?", "should_trigger": true},
+  {"query": "Walk me through each data-quality issue with a table or figure and let me choose how to handle it.", "should_trigger": true},
+  {"query": "I don't understand the QA warning about creatinine 999. Show me the distribution and explain.", "should_trigger": true},
+  {"query": "Plot rows per month for the extract so I can see if a month is missing, then record what we decide.", "should_trigger": true},
+  {"query": "Make a decision log for each blocker in the data QA report, with the evidence next to each one.", "should_trigger": true},
+  {"query": "Let me see the date problems (end before start) as counts so the PI can decide to exclude or re-extract.", "should_trigger": true},
+  {"query": "Display the QA findings in the terminal and as figures in the IDE, aggregate only.", "should_trigger": true},
+  {"query": "Which of these QC issues should we fix at source versus exclude? Show the evidence for each.", "should_trigger": true},
+  {"query": "Visualize the placeholder codes in the age column so we can decide whether to recode them.", "should_trigger": true},
+  {"query": "Run the data-quality gate on this new extract and tell me GO or NO-GO.", "should_trigger": false},
+  {"query": "Clean the extract: recode 999 to missing and drop duplicate encounters.", "should_trigger": false},
+  {"query": "Make a publication-ready Kaplan-Meier figure for the manuscript.", "should_trigger": false},
+  {"query": "Fit a logistic regression for 30-day readmission.", "should_trigger": false},
+  {"query": "Check the FASTQ files and batch effects before differential expression.", "should_trigger": false},
+  {"query": "Write the statistical analysis plan for the readmission study.", "should_trigger": false},
+  {"query": "Lock the data wave and record the content hash.", "should_trigger": false},
+  {"query": "Build Table 1 of baseline characteristics from the cohort.", "should_trigger": false},
+  {"query": "Review this pull request for statistical errors.", "should_trigger": false},
+  {"query": "Convert my Jupyter notebook to marimo.", "should_trigger": false}
+]

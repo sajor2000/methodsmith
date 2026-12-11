@@ -5,7 +5,7 @@ import { ensureDir, isSafeManagedPath, pathExists, writeJson } from "../utils/fi
 import { isKnownPluginArtifact } from "../utils/legacy-cleanup"
 import { retirePreRenameInstall } from "./pre-rename-install"
 
-export const OWNERSHIP_LEDGER_FILE = "owned-files.json"
+const OWNERSHIP_LEDGER_FILE = "owned-files.json"
 
 /**
  * Install ledger: every file the plugin wrote into a target, keyed by its

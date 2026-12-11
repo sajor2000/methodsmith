@@ -1,4 +1,4 @@
-export const SENSITIVE_PATTERN = /key|token|secret|password|credential|api_key/i
+const SENSITIVE_PATTERN = /key|token|secret|password|credential|api_key/i
 
 type ServerWithEnv = { env?: Record<string, string>; environment?: Record<string, string> }
 
@@ -6,15 +6,8 @@ function envKeys(server: ServerWithEnv): string[] {
   return [...Object.keys(server.env ?? {}), ...Object.keys(server.environment ?? {})]
 }
 
-/** Check if any MCP servers have env vars that might contain secrets */
-export function hasPotentialSecrets(servers: Record<string, ServerWithEnv>): boolean {
-  return Object.values(servers).some((server) =>
-    envKeys(server).some((key) => SENSITIVE_PATTERN.test(key)),
-  )
-}
-
 /** Return names of MCP servers whose env vars may contain secrets */
-export function findServersWithPotentialSecrets(
+function findServersWithPotentialSecrets(
   servers: Record<string, ServerWithEnv>,
 ): string[] {
   return Object.entries(servers)

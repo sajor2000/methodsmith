@@ -1,6 +1,6 @@
 ---
 name: method-r
-description: "Routes R work: analysis design, tidyverse, event-study DiD, packages, testthat, CRAN, profiling, targets. Use when a project is R-first or the user needs R help; diffs and PRs go to method-review."
+description: "Routes R work: design, tidyverse, event-study DiD, packages, testthat, CRAN, profiling, targets. Use when a project is R-first or the user needs R help; diffs and PRs go to method-review."
 argument-hint: "[analysis|review|tidyverse|event-studies|package|testing|cran|performance|targets]"
 ---
 
