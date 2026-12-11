@@ -25,7 +25,7 @@ papers, and meta-analysis; R or Python.
 approve the plan and judge the findings. Methodsmith does the drafting, running
 and checking that make the work reproducible and grounded: pre-specified SAPs,
 reviewed code, reporting checklists and numbers traced to the analysis.
-**70 skills, 55 specialist agents, and 49 reporting standards.**
+**70 skills, 53 specialist agents, and 49 reporting standards.**
 
 ```bash
 # Install in Claude Code (2.1.292 or later), then set up a project
@@ -140,7 +140,7 @@ next safe step.
   schema-only projects and checks identifiers in supported web, MCP, and shell
   egress calls in every mode. Outputs are aggregate, with small cells
   suppressed. Details in [Sensitive-data boundary](#sensitive-data-boundary).
-- **55 specialist reviewers**: methods, causal inference, multiplicity, leakage,
+- **53 specialist reviewers**: methods, causal inference, multiplicity, leakage,
   calibration, fairness, reproducibility, PHI and more, run in parallel and
   deduplicated before you see them.
 - **Numbers locked to raw data.** `/method-numbers` has manuscripts, tables,
@@ -174,7 +174,7 @@ Use Methodsmith to set up this project, then help me plan a study of
 to make before we analyze any data.
 ```
 
-![Skill map: 30 key skills across six phases (Frame, Design, Data, Plan, Execute, Review), with guardrails for ICH E9(R1) estimands, 49 reporting checklists, 55 specialist reviewers, and PHI-safe outputs](docs/workflow-diagram.png)
+![Skill map: 30 key skills across six phases (Frame, Design, Data, Plan, Execute, Review), with guardrails for ICH E9(R1) estimands, 49 reporting checklists, 53 specialist reviewers, and PHI-safe outputs](docs/workflow-diagram.png)
 
 ## How the package works
 
@@ -1222,7 +1222,7 @@ bun run package:corporate
 | | Count |
 |---|---|
 | Skills | 67 |
-| Agents | 55 |
+| Agents | 53 |
 | Reporting checklists | 49 |
 
 [See every skill and agent](plugins/methodsmith/README.md)

@@ -482,7 +482,16 @@ export const EXTRA_LEGACY_ARTIFACTS_BY_PLUGIN: Record<string, LegacyPluginArtifa
 const preRebrandArtifacts = EXTRA_LEGACY_ARTIFACTS_BY_PLUGIN[PRE_REBRAND_PLUGIN_NAME]
 EXTRA_LEGACY_ARTIFACTS_BY_PLUGIN[PLUGIN_NAME] = {
   skills: [...new Set([...(preRebrandArtifacts.skills ?? []), ...PRE_REBRAND_SKILL_NAMES])],
-  agents: [...new Set([...(preRebrandArtifacts.agents ?? []), ...PRE_REBRAND_AGENT_NAMES])],
+  agents: [
+    ...new Set([
+      ...(preRebrandArtifacts.agents ?? []),
+      ...PRE_REBRAND_AGENT_NAMES,
+      "ce-performance-oracle", // rebrand:keep
+      "ce-security-sentinel", // rebrand:keep
+      "method-performance-oracle",
+      "method-security-sentinel",
+    ]),
+  ],
   commands: preRebrandArtifacts.commands,
 }
 

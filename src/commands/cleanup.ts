@@ -190,7 +190,7 @@ async function cleanupTarget(
         return [await cleanupOpenCode(plugin, roots.opencodeHome)]
       }
       if (roots.hasExplicitOutput) {
-        return [await cleanupOpenCode(plugin, resolveOpenCodeWorkspaceRoot(roots.workspaceRoot))]
+        return [await cleanupOpenCode(plugin, resolveWorkspaceDir(roots.workspaceRoot, ".opencode"))]
       }
       return [await cleanupOpenCode(plugin, roots.opencodeHome)]
     }
@@ -205,7 +205,7 @@ async function cleanupTarget(
       if (roots.hasExplicitGeminiHome) {
         return [await cleanupGemini(plugin, roots.geminiHome)]
       }
-      const workspaceGemini = resolveGeminiWorkspaceRoot(roots.workspaceRoot)
+      const workspaceGemini = resolveWorkspaceDir(roots.workspaceRoot, ".gemini")
       if (roots.hasExplicitOutput) {
         return [await cleanupGemini(plugin, workspaceGemini)]
       }
@@ -213,7 +213,7 @@ async function cleanupTarget(
       // `<cwd>/.gemini` and `~/.gemini` resolve to the same directory and two
       // concurrent passes would race on renames into legacy-backup, producing
       // intermittent ENOENT failures. `process.cwd()` and `os.homedir()` are
-      // already absolute, and `path.join` (inside `resolveGeminiWorkspaceRoot`
+      // already absolute, and `path.join` (inside `resolveWorkspaceDir`
       // and `resolveTargetHome`) normalizes the result, so string equality on
       // the post-resolve paths is sufficient.
       const rootsToClean = await dedupeRoots([workspaceGemini, roots.geminiHome])
@@ -227,22 +227,24 @@ async function cleanupTarget(
       // passes collide on renames. Default values are distinct so the dedup
       // is mostly defensive, but keep the shape consistent across targets
       // that fan out with `Promise.all`.
+      const workspaceCopilot = resolveWorkspaceDir(roots.workspaceRoot, ".github")
       const rootsToClean = roots.hasExplicitOutput
-        ? [resolveCopilotWorkspaceRoot(roots.workspaceRoot)]
-        : await dedupeRoots([roots.copilotHome, resolveCopilotWorkspaceRoot(roots.workspaceRoot), roots.agentsHome])
+        ? [workspaceCopilot]
+        : await dedupeRoots([roots.copilotHome, workspaceCopilot, roots.agentsHome])
       return await Promise.all(rootsToClean.map((root) => cleanupCopilot(plugin, root)))
     }
     case "droid":
-      return [await cleanupDroid(plugin, roots.hasExplicitOutput ? resolveDroidWorkspaceRoot(roots.workspaceRoot) : roots.droidHome)]
+      return [await cleanupDroid(plugin, roots.hasExplicitOutput ? resolveWorkspaceDir(roots.workspaceRoot, ".factory") : roots.droidHome)]
     case "qwen":
       return [await cleanupQwen(plugin, roots.qwenHome)]
     case "windsurf": {
       // Same race-prevention as Gemini/Copilot: dedup after path resolution
       // so overlapping overrides can't produce concurrent renames on the
       // same directory.
+      const workspaceWindsurf = resolveWorkspaceDir(roots.workspaceRoot, ".windsurf")
       const rootsToClean = roots.hasExplicitOutput
-        ? [resolveWindsurfWorkspaceRoot(roots.workspaceRoot)]
-        : await dedupeRoots([roots.windsurfHome, resolveWindsurfWorkspaceRoot(roots.workspaceRoot)])
+        ? [workspaceWindsurf]
+        : await dedupeRoots([roots.windsurfHome, workspaceWindsurf])
       return await Promise.all(rootsToClean.map((root) => cleanupWindsurf(plugin, root)))
     }
   }
@@ -676,16 +678,8 @@ function resolveWorkspaceRoot(value: unknown): string {
   return process.cwd()
 }
 
-function resolveCopilotWorkspaceRoot(outputRoot: string): string {
-  return path.basename(outputRoot) === ".github" ? outputRoot : path.join(outputRoot, ".github")
-}
-
-function resolveGeminiWorkspaceRoot(outputRoot: string): string {
-  return path.basename(outputRoot) === ".gemini" ? outputRoot : path.join(outputRoot, ".gemini")
-}
-
-function resolveOpenCodeWorkspaceRoot(outputRoot: string): string {
-  return path.basename(outputRoot) === ".opencode" ? outputRoot : path.join(outputRoot, ".opencode")
+function resolveWorkspaceDir(outputRoot: string, dirName: string): string {
+  return path.basename(outputRoot) === dirName ? outputRoot : path.join(outputRoot, dirName)
 }
 
 function hasExplicitValue(value: unknown): boolean {
@@ -721,12 +715,4 @@ async function resolveCanonicalPath(target: string): Promise<string> {
     // against.
     return normalized
   }
-}
-
-function resolveDroidWorkspaceRoot(outputRoot: string): string {
-  return path.basename(outputRoot) === ".factory" ? outputRoot : path.join(outputRoot, ".factory")
-}
-
-function resolveWindsurfWorkspaceRoot(outputRoot: string): string {
-  return path.basename(outputRoot) === ".windsurf" ? outputRoot : path.join(outputRoot, ".windsurf")
 }

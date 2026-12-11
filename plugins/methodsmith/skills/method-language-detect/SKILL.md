@@ -71,4 +71,4 @@ If no reliable signals are found:
 
 ## References
 
-@./references/detection-rules.md — Signal weights, thresholds, and tie-break rules
+- `references/detection-rules.md` — Signal weights, thresholds, and tie-break rules; read on every classification run.
