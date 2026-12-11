@@ -6,6 +6,43 @@ requests. For the current release status and notes, use the repository's
 open release PRs; do not hand-add release entries from feature or documentation
 work.
 
+## [5.5.0](https://github.com/sajor2000/methodsmith/compare/cli-v5.4.1...cli-v5.5.0) (2026-12-11)
+
+
+### Features
+
+* **marimo:** adopt official marimo patterns and Foundry boundary into skills ([276d303](https://github.com/sajor2000/methodsmith/commit/276d3032f09921d13ffbf5b7d62dcd531962113b))
+* **qc-view:** add data-QC viewer skill for tables, figures, and decisions ([913e284](https://github.com/sajor2000/methodsmith/commit/913e284dfac95191dbb8af2a48fa2be856d9e99b))
+* **qc-view:** add data-QC viewer skill with aggregate-only tables, figures, and decision records ([f3ca697](https://github.com/sajor2000/methodsmith/commit/f3ca697442fce0eda55b5cb56b03546ff1b94b25))
+
+
+### Bug Fixes
+
+* **boundary:** close remaining schema-only leak paths ([5912331](https://github.com/sajor2000/methodsmith/commit/5912331814a747824776bbf60208e6633e53d7e2))
+* **boundary:** compare outputs.txt's stamp, not the margined run start ([255b178](https://github.com/sajor2000/methodsmith/commit/255b178d540a3f307bd072eec022806bdf03b172))
+* **boundary:** deny scripts that run a file the guard cannot resolve ([4a8ba4f](https://github.com/sajor2000/methodsmith/commit/4a8ba4f9c5645b6857081b7653e0a80f0eaf4e73))
+* **boundary:** fail closed while a live run's outputs list is untrusted ([6f18444](https://github.com/sajor2000/methodsmith/commit/6f184446d57965184eb0ad6c7d6c5f922a7cddfb))
+* **boundary:** keep outputs other runs record during a run ([213b3af](https://github.com/sajor2000/methodsmith/commit/213b3afac1885ece37be591bb8236f521e3f259f))
+* **boundary:** protect outputs.txt and report signal exits as 128+N ([28276c7](https://github.com/sajor2000/methodsmith/commit/28276c736c875e659a2f469f24feaa04ac3cd29c))
+* **boundary:** restore run-state lists a run's own code erases ([2481422](https://github.com/sajor2000/methodsmith/commit/2481422b041c39580cfdb11c7c2097a3c6729dac))
+* **cli:** fix npm packaging, deepen target/converter modules, and tighten skill disclosure ([08192b3](https://github.com/sajor2000/methodsmith/commit/08192b384c99a9a5d5807acbac5feb4a9e3b9476))
+* **cli:** fix npm packaging, deepen target/converter modules, and tighten skill disclosure ([be82edb](https://github.com/sajor2000/methodsmith/commit/be82edb53b557b68ff1425a29c931c69b16c9518))
+* **cli:** harden parser ordering, FIFO worker setup, and target dispatch ([af14e16](https://github.com/sajor2000/methodsmith/commit/af14e161b66c13e60fd7caf9a24c6f64c42e2e48))
+* **docs:** untrack node_modules symlink, use public setup URLs, move worked examples into setup guide ([8593c27](https://github.com/sajor2000/methodsmith/commit/8593c27957e3cab0d46c8133e9360e35b121bba4))
+* **fabric:** address review on Direct Lake security scope, Foundry gates, marimo export and run guidance ([e442950](https://github.com/sajor2000/methodsmith/commit/e442950af3e294cd0b51265257da9ce69320a3f3))
+* **fabric:** align semantic-model, pipeline, and notebook guidance with current Fabric; fix(marimo): export and parameter rules ([c4b749d](https://github.com/sajor2000/methodsmith/commit/c4b749d2547ef42a60b2bf6a7456cbfce921645f))
+* **fabric:** refresh Fabric and marimo skills; adopt upstream marimo and Foundry guidance ([1d21db9](https://github.com/sajor2000/methodsmith/commit/1d21db9f4cac373f99c90a815ef6fa8245fae6ad))
+* **hooks:** route Write through the data-boundary guard so run-state protection applies ([2742f47](https://github.com/sajor2000/methodsmith/commit/2742f477262358c50bc0d5acb00da6d3a77a9fe8))
+* **hooks:** route Write through the data-boundary guard, tidy repo hygiene ([3beebc2](https://github.com/sajor2000/methodsmith/commit/3beebc281073141308977a21794479e8ccb6eef0))
+* **plan:** clarify research decisions before planning ([#175](https://github.com/sajor2000/methodsmith/issues/175)) ([893bccb](https://github.com/sajor2000/methodsmith/commit/893bccb980e4dce1345919e9f675f5a9dcbed364))
+* **qc-view:** gate identifier columns on classification, suppress small totals, keep text sentinels, UTC-safe dates, skip without pandas ([c8cb1d6](https://github.com/sajor2000/methodsmith/commit/c8cb1d664f2936f8677e843e467730998527cf82))
+* **qc-view:** list the new command in the migration tables ([820f842](https://github.com/sajor2000/methodsmith/commit/820f842b5f82981841367c016388a7a9a46c7173))
+* **qc-view:** map the new skill in the rebrand table ([46d4e29](https://github.com/sajor2000/methodsmith/commit/46d4e29e7c7a4e2c54b4978f4a06d84842038e3f))
+* **research:** correct eight scientific rigor defects ([15550e2](https://github.com/sajor2000/methodsmith/commit/15550e25f94e1b38dc9d392d2f3a101bd6e0cc31))
+* **review:** apply review findings ([9b7ae91](https://github.com/sajor2000/methodsmith/commit/9b7ae911a1a02016da78c79979f31ec66496999f))
+* **review:** resolve scientific feedback and bind advice evidence ([#173](https://github.com/sajor2000/methodsmith/issues/173)) ([e20ee1f](https://github.com/sajor2000/methodsmith/commit/e20ee1f1591f52e51e6b241736d5ed92e2a4f984))
+* **skills:** restore cross-skill model invocation, fix stale prose, and sync visual counts ([913e40f](https://github.com/sajor2000/methodsmith/commit/913e40f4f7749494067e3080e21e7cea88bac3c5))
+
 ## [5.4.1](https://github.com/sajor2000/methodsmith/compare/cli-v5.4.0...cli-v5.4.1) (2026-10-22)
 
 
