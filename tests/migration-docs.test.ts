@@ -6,8 +6,8 @@ import { renamedCommandsTable } from "../scripts/rebrand/rename"
 const repoRoot = path.join(import.meta.dir, "..")
 const read = (relativePath: string) => readFileSync(path.join(repoRoot, relativePath), "utf8")
 const docs = ["README.md", "plugins/methodsmith/README.md", "docs/setup.md"]
-// The root README links to the migration guide instead of repeating it.
-const migrationDocs = ["plugins/methodsmith/README.md", "docs/setup.md"]
+// The root and plugin READMEs link to the migration guide instead of repeating it.
+const migrationDocs = ["docs/setup.md"]
 const TAGLINE =
   "Rigorous methods for statistics, machine learning, and meta-analysis, from question to paper. Every study compounds."
 

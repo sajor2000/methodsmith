@@ -58,14 +58,12 @@ describe("numbers locked to the registry across skills", () => {
 })
 
 describe("number registry docs", () => {
-  test("plugin README and setup guide carry the same section with a worked example", async () => {
+  test("setup guide carries the section with a worked example", async () => {
     const section = (text: string) => text.slice(text.indexOf("### Numbers locked to raw data"), text.indexOf("It does not read numbers inside images"))
-    const plugin = await readFile(path.join(process.cwd(), "plugins", "methodsmith", "README.md"), "utf8")
     const setup = await readFile(path.join(process.cwd(), "docs", "setup.md"), "utf8")
     expect(section(setup)).toContain("Word manuscripts")
     expect(section(setup)).toContain("{{num:primary.hr}}")
     expect(section(setup)).toContain("rigor signal")
-    expect(section(plugin)).toBe(section(setup))
   })
 })
 

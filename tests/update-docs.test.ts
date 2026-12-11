@@ -3,8 +3,8 @@ import { promises as fs } from "fs"
 import path from "path"
 
 const repoRoot = path.join(import.meta.dir, "..")
-// The root README is a landing page; the detailed install guide is docs/setup.md.
-const docs = ["docs/setup.md", "plugins/methodsmith/README.md"]
+// The root and plugin READMEs are landing pages; the detailed guide is docs/setup.md.
+const docs = ["docs/setup.md"]
 
 describe("update model and user-skill safety are documented in every install doc", () => {
   for (const doc of docs) {

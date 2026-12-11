@@ -137,7 +137,7 @@ describe("corporate install artifacts", () => {
     const setupDocs = await fs.readFile(path.join(repoRoot, "docs", "setup.md"), "utf8")
     const pluginReadme = await fs.readFile(path.join(pluginRoot, "README.md"), "utf8")
 
-    for (const doc of [setupDocs, pluginReadme]) {
+    for (const doc of [setupDocs]) {
       expect(doc).toContain("bash install.sh claude --aliases")
       expect(doc).toContain("bash install.sh codex")
       expect(doc).toContain(".\\install.ps1 claude -Aliases")
@@ -473,10 +473,6 @@ describe("corporate install artifacts", () => {
         install: setupDocs.match(/## 1\. Easiest Install Path[\s\S]*?(?=\n## 2\.)/)?.[0],
         firstUse: setupDocs.match(/## 7\. First Run In A Project[\s\S]*?(?=\n## 8\.)/)?.[0],
       },
-      {
-        install: pluginReadme.match(/## Getting Started[\s\S]*?(?=\n### Use the plugin after installation)/)?.[0],
-        firstUse: pluginReadme.match(/### Use the plugin after installation[\s\S]*?(?=\nLocked-down laptops)/)?.[0],
-      },
     ]
 
     for (const contract of markdownContracts) {
@@ -533,7 +529,6 @@ describe("corporate install artifacts", () => {
     const pluginReadme = await fs.readFile(path.join(pluginRoot, "README.md"), "utf8")
     const sections = [
       setupDocs.match(/## 8\. Optional Research Add-ons[\s\S]*?(?=\n## 9\.)/)?.[0],
-      pluginReadme.match(/### Recommended research add-ons[\s\S]*?(?=\n## Components)/)?.[0],
     ]
 
     for (const section of sections) {
@@ -564,13 +559,13 @@ describe("corporate install artifacts", () => {
     const setupDocs = await fs.readFile(path.join(repoRoot, "docs", "setup.md"), "utf8")
     const pluginReadme = await fs.readFile(path.join(pluginRoot, "README.md"), "utf8")
 
-    for (const doc of [setupDocs, pluginReadme]) {
+    for (const doc of [setupDocs]) {
       expect(doc).toContain("--version 2.1.0")
       expect(doc).toContain("--version 3.0.0")
       expect(doc).toMatch(/time-dependent AUC/i)
     }
 
-    for (const doc of [setupDocs, pluginReadme]) {
+    for (const doc of [setupDocs]) {
       expect(doc).toMatch(/estimand/i)
       expect(doc).toMatch(/missing-data/i)
       expect(doc).toMatch(/synthetic\/fallback|fallback data|fabricating fallbacks/i)
