@@ -100,7 +100,7 @@ plugin machinery. Install every skill, pinned to the latest release tag:
 gh skill install sajor2000/methodsmith --all --agent claude-code --scope user
 ```
 
-Or one skill by name (add `--pin methodsmith-v5.1.1` to hold a fixed version,
+Or one skill by name (add `--pin methodsmith-v<version>` to hold a fixed release,
 for example for a paper that cites the version it used):
 
 ```bash
@@ -428,6 +428,9 @@ denies:
   `.csv.bak`), plus anything under the configured `data_root` and the safe
   runner's logs. A notebook with saved outputs also counts; clear its outputs
   first.
+- `Write`, `Edit`, `MultiEdit`, and `NotebookEdit` aimed at the safe runner's
+  state files under `.methodsmith/runs/`; `Edit`, `MultiEdit`, and
+  `NotebookEdit` on data files, because they echo a snippet of the file.
 - Any shell command (`Bash`, `Monitor`, `PowerShell`) whose text names a data
   path, an extension glob, or `data_root`, whatever the program, unless it only
   lists metadata (`ls`, `wc`, `du`, `find`, `git status`/`log`) or runs the
