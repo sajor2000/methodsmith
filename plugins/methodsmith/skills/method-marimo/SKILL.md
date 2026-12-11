@@ -33,6 +33,19 @@ argument-hint: "[new|edit|validate|export]"
 - Take run parameters through `mo.cli_args()` with explicit defaults so the same file runs as `python notebook.py -- --param value`. Use `mo.app_meta().mode` only for presentation differences, never to switch data sources.
 - Run `marimo check --fix` only when the user asks for fixes; plain `marimo check` is read-only.
 
+## References
+
+Read the matching file before writing that kind of cell or command; they adapt the official marimo agent skills to Methodsmith's data gates:
+
+| Need | File |
+|---|---|
+| Dependency graph, state, rendering, SQL cells | `references/cell-patterns.md` |
+| Run modes, expensive cells, caching, pytest cells | `references/run-and-test.md` |
+| Jupyter conversion, parameterized or scheduled runs | `references/convert-and-batch.md` |
+| `marimo export`, `marimo run`, hosting | `references/export-and-deploy.md` |
+
+If the upstream `marimo-team/skills` are also installed, they may supply marimo mechanics, but this skill's data gates and the rules above win. In particular, never use their script-mode synthetic-data pattern for study work.
+
 ## Fail-loud rules
 
 - Do not wrap ordinary reactive dependencies in broad `try/except` blocks.

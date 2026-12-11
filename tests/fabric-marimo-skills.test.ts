@@ -52,6 +52,18 @@ describe("Fabric and Marimo workflow skills", () => {
     expect(marimo).toContain("Do not wrap ordinary reactive dependencies in broad")
   })
 
+  test("ships marimo references that keep the data gates over upstream patterns", async () => {
+    const marimo = await readSkill("method-marimo")
+    for (const ref of ["cell-patterns", "run-and-test", "convert-and-batch", "export-and-deploy"]) {
+      expect(marimo).toContain(`references/${ref}.md`)
+      const body = await readReference("method-marimo", ref)
+      expect(body).toContain("Apache-2.0")
+    }
+    expect(marimo).toContain("never use their script-mode synthetic-data pattern")
+    expect(await readReference("method-marimo", "convert-and-batch")).toContain("never delete or overwrite the source")
+    expect(await readReference("method-fabric", "ml")).toContain("Azure AI Foundry boundary")
+  })
+
   test("routes notebook-capable workflows through shared notebook standards", async () => {
     const names = [
       "method-marimo",

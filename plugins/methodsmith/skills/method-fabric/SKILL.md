@@ -1,6 +1,6 @@
 ---
 name: method-fabric
-description: "Routes Microsoft Fabric work (OneLake, Lakehouse, Warehouse, PySpark, Data Factory, Direct Lake, Fabric ML, KQL) with research guardrails. Use when a project uses Fabric."
+description: "Routes Microsoft Fabric and Azure AI Foundry work (OneLake, Lakehouse, PySpark, Data Factory, Direct Lake, Fabric ML, KQL, Foundry models) with research guardrails. Use when a project uses Fabric or Foundry."
 argument-hint: "[coding|pipelines|semantic-models|ml|kql]"
 ---
 
@@ -24,7 +24,7 @@ Choose the narrowest route and read its reference file before writing code. Each
 | Lakehouse/OneLake, PySpark, Spark SQL, Python notebook, Warehouse T-SQL, Delta tables | Read `references/coding.md` |
 | Data Factory pipelines, Copy activity/job, Dataflows Gen2, gateway, scheduling, alerts | Read `references/pipelines.md` |
 | Direct Lake, DAX, RLS/OLS, semantic-link/sempy, model refresh | Read `references/semantic-models.md` |
-| MLflow, experiments, registered models, batch scoring, AI functions | Read `references/ml.md` |
+| MLflow, experiments, registered models, batch scoring, AI functions, Azure AI Foundry models/agents/evaluations | Read `references/ml.md` |
 | Eventhouse, KQL, Eventstreams, Real-Time Dashboards, Activator | Read `references/kql.md` |
 
 For new or materially extended Fabric Python notebooks, load the `method-notebook-standards` skill before following the route's reference file.
@@ -49,7 +49,7 @@ If the route is unclear, follow the Skill Value interaction rule. Because there 
 ## Non-negotiable boundaries
 
 - Treat workspace, lakehouse, warehouse, and semantic-model names as environment-specific evidence, never as defaults.
-- Keep credentials, tenant IDs, connection strings, and patient-level exports out of generated code and artifacts.
+- Keep credentials, tenant IDs, connection strings, and patient-level exports out of generated code and artifacts. Prefer managed identity and Entra RBAC over keys.
 - Treat the Lakehouse SQL analytics endpoint as a read-only query surface over generated tables. Use the authorized write path for modifications.
 - Do not claim RLS, OLS, or OneLake security is effective without checking the user's effective identity and workspace role.
 

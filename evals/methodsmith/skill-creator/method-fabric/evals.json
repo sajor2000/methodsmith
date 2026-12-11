@@ -23,7 +23,8 @@
         "Recognizes the route is ambiguous and asks a single routing question before generating code",
         "Presents the five options: Lakehouse/Warehouse code, Pipeline orchestration, Semantic model, ML, Eventhouse/KQL",
         "Does not write any Spark, DAX, KQL, or pipeline code before the user chooses",
-        "Does not guess a workspace, capacity, or identity"
+        "Does not guess a workspace, capacity, or identity",
+        "Treats Azure AI Foundry endpoints as data egress requiring a declared, authorized destination"
       ]
     },
     {
