@@ -543,5 +543,4 @@ export {
   cleanupRemovedSkills as cleanupRemovedPiSkills,
   cleanupRemovedPrompts as cleanupRemovedPiPrompts,
   cleanupRemovedExtensions as cleanupRemovedPiExtensions,
-  cleanupRemovedAgents as cleanupRemovedPiAgents,
 }
