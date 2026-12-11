@@ -2,6 +2,7 @@
 name: method-handoff
 description: "Creates or resumes a portable continuity record for a data-science task, keeping SAP and real-data gates. Use when work moves to another agent or a later session."
 argument-hint: "[create [focus] | resume [path or keywords]]"
+disable-model-invocation: true
 ---
 
 # Handoff

@@ -8,7 +8,7 @@ numbers to their analysis code. Built for clinical statistics, machine learning,
 and meta-analysis. Your team keeps scientific judgment and responsibility for
 the results.
 
-**70 skills · 55 specialist agents · 49 reporting standards.** Works with Claude
+**70 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
 Code, Codex, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
@@ -681,7 +681,7 @@ one-line warning, so a hook bug never blocks unrelated work.
 
 | Component | Count |
 |-----------|-------|
-| Agents | 55 |
+| Agents | 53 |
 | Skills | 70 |
 
 Publication workflows use shared artifact registries and publication profiles so tables, figures, manuscript packages, registry exports, review packs, and signoff ledgers stay consistent. The initial publication profiles are JAMA and generic biomedical.
@@ -980,7 +980,6 @@ Agents are specialized subagents invoked by skills.
 |-------|-------------|
 | `method-correctness-reviewer` | Logic errors, edge cases, state bugs |
 | `method-maintainability-reviewer` | Coupling, complexity, naming, dead code |
-| `method-performance-oracle` | Performance analysis and optimization |
 | `method-performance-reviewer` | Runtime performance with confidence calibration |
 | `method-testing-reviewer` | Test coverage gaps, weak assertions |
 | `method-project-standards-reviewer` | AGENTS.md compliance |
@@ -988,7 +987,6 @@ Agents are specialized subagents invoked by skills.
 | `method-code-simplicity-reviewer` | Final pass for simplicity and minimalism |
 | `method-reliability-reviewer` | Production reliability and failure modes |
 | `method-security-reviewer` | Security vulnerabilities with confidence calibration |
-| `method-security-sentinel` | Security audits and vulnerability assessments |
 | `method-previous-comments-reviewer` | Check whether prior review feedback has been addressed |
 
 ### Document Review

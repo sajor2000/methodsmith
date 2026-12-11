@@ -2,6 +2,7 @@
 name: method-sprint
 description: "Opens, closes, and reports scoped analysis sprints with a named reviewer, planned SAP outputs, and data-lock checks. Use when the user opens, closes, or checks a sprint."
 argument-hint: "<start|close|status>, optional name and reviewer, e.g. start sprint-01 reviewer=jcr scope=SAP-5.1,SAP-5.2"
+disable-model-invocation: true
 ---
 
 # Sprint Cadence with Human Audit Gates

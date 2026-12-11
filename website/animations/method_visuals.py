@@ -118,7 +118,7 @@ PHASES = (
         "check it, then publish",
         "#2F6B3B",
         (
-            ("method-review", "55 specialist reviewers"),
+            ("method-review", "53 specialist reviewers"),
             ("method-table1", "Table 1 by study design"),
             ("method-figure", "publication figures"),
             ("method-model-card", "calibration, fairness, limits"),

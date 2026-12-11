@@ -1,6 +1,7 @@
 ---
 name: method-clean-branches
 description: "Deletes local git branches whose upstream is gone, and their worktrees, after confirmation. Use when the user asks to clean or prune gone branches."
+disable-model-invocation: true
 ---
 
 # Clean Gone Branches

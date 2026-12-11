@@ -115,6 +115,7 @@ The script already prints `__CE_PUBMED_RESULTS__ csv=<path> n=<count> query=<...
 
 ## References
 
-@./references/mesh-expansion.md — When NCBI's MeSH expansion goes wrong and how to detect it
+Read on demand when troubleshooting or tuning queries:
 
-@./references/eutils-endpoints.md — E-utilities reference, batch limits, error handling
+- `references/mesh-expansion.md` — When NCBI's MeSH expansion goes wrong and how to detect it
+- `references/eutils-endpoints.md` — E-utilities reference, batch limits, error handling

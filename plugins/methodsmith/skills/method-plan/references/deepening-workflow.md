@@ -134,16 +134,16 @@ Use fully-qualified agent names inside Task calls.
 **System-Wide Impact**
 - `method-architecture-strategist` for cross-boundary effects, interface surfaces, and architectural knock-on impact
 - Add the specific specialist that matches the risk:
-  - `method-performance-oracle` for scalability, latency, throughput, and resource-risk analysis
-  - `method-security-sentinel` for auth, validation, exploit surfaces, and security boundary review
+  - `method-performance-reviewer` for scalability, latency, throughput, and resource-risk analysis
+  - `method-security-reviewer` for auth, validation, exploit surfaces, and security boundary review
   - `method-data-mapping-reviewer` for persistent data mappings, consistency, and data lifecycle risks
 
 **Risks & Dependencies / Operational Notes**
 - Use the specialist that matches the actual risk:
-  - `method-security-sentinel` for security, auth, privacy, and exploit risk
+  - `method-security-reviewer` for security, auth, privacy, and exploit risk
   - `method-data-mapping-reviewer` for persistent data safety, mappings, constraints, and transformation risk
   - `method-reliability-reviewer` for rollout checks, rollback planning, and operational verification
-  - `method-performance-oracle` for capacity, latency, and scaling concerns
+  - `method-performance-reviewer` for capacity, latency, and scaling concerns
 
 **Agent Prompt Shape:**
 

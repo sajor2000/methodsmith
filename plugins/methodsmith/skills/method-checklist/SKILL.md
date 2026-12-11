@@ -135,4 +135,4 @@ Completion check: the signal, `stack_profile.reporting_checklist`, and the `anal
 
 ## References
 
-@./references/routing-map.md
+- `references/routing-map.md` — design-to-EQUATOR guideline routing table; read when selecting checklists.

@@ -3,6 +3,7 @@ name: method-resolve-feedback
 description: "Resolves review feedback on analysis or code PRs, methodology comments included: triages, fixes, validates, replies. Use when the user asks to address PR comments."
 argument-hint: "[PR number, comment URL, or blank for current branch's PR]"
 allowed-tools: Bash(gh *), Bash(git *), Read
+disable-model-invocation: true
 ---
 
 # Resolve PR Review Feedback

@@ -7,6 +7,7 @@ import { transformContentForCodex } from "../utils/codex-content"
 import { getLegacyCodexArtifacts } from "../data/plugin-legacy-artifacts"
 import { classifyCodexLegacyPromptOwnership, cleanupStaleSkillDirs, isKnownPluginArtifact, noticeKeptUserArtifact } from "../utils/legacy-cleanup"
 import { InstallOwnership } from "./install-ownership"
+import { filterSafeManifestEntries } from "./managed-artifacts"
 import { rewriteMcpServerPaths } from "./mcp-paths"
 
 const MANAGED_START_MARKER = "# BEGIN Methodsmith plugin MCP -- do not edit this block"
@@ -243,9 +244,9 @@ async function readInstallManifest(codexRoot: string, pluginName: string): Promi
       return {
         version: 1,
         pluginName,
-        skills: filterSafeCodexManifestEntries(parsed.skills, codexRoot, manifestPath, "skills"),
-        prompts: filterSafeCodexManifestEntries(parsed.prompts, codexRoot, manifestPath, "prompts"),
-        agents: filterSafeCodexManifestEntries(agents, codexRoot, manifestPath, "agents"),
+        skills: filterSafeManifestEntries(parsed.skills, codexRoot, manifestPath, "skills", "Codex"),
+        prompts: filterSafeManifestEntries(parsed.prompts, codexRoot, manifestPath, "prompts", "Codex"),
+        agents: filterSafeManifestEntries(agents, codexRoot, manifestPath, "agents", "Codex"),
       }
     }
   } catch (err) {
@@ -254,25 +255,6 @@ async function readInstallManifest(codexRoot: string, pluginName: string): Promi
     }
   }
   return null
-}
-
-function filterSafeCodexManifestEntries(
-  entries: unknown[],
-  codexRoot: string,
-  manifestPath: string,
-  group: string,
-): string[] {
-  const safe: string[] = []
-  for (const entry of entries) {
-    if (isSafeManagedPath(codexRoot, entry)) {
-      safe.push(entry)
-    } else {
-      console.warn(
-        `Dropping unsafe Codex install-manifest entry in ${manifestPath} (group "${group}"): ${JSON.stringify(entry)}`,
-      )
-    }
-  }
-  return safe
 }
 
 async function writeInstallManifest(codexRoot: string, manifest: CodexInstallManifest): Promise<void> {

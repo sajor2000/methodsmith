@@ -105,6 +105,7 @@ Completion check: every fail row names its threshold source (PMID or `project de
 
 ## References
 
-@./references/modality-checks.md
+Read on demand at the step that needs them:
 
-@./references/batch-confound-rules.md
+- `references/modality-checks.md` — modality-specific QC thresholds (FASTQ, BAM/CRAM, VCF, RNA-seq, methylation)
+- `references/batch-confound-rules.md` — batch-vs-outcome confounding checks and escalation criteria
