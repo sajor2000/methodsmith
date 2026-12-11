@@ -1,6 +1,6 @@
 ---
 name: method-adversarial-review
-description: "Challenges a high-stakes analysis diff or plan with an adversarial pass and, when available, a cross-model (Claude/Codex) reviewer. Use when the user asks for an adversarial or cross-model review."
+description: "Challenges a high-stakes analysis diff or plan with an adversarial pass and a cross-model reviewer when available. Use when the user asks for an adversarial or cross-model review."
 argument-hint: "[target:auto|code|plan] [peer:auto|claude|codex|local] [depth:quick|auto|deep] [diff base, PR URL, or plan path]"
 ---
 

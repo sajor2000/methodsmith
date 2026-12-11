@@ -8,7 +8,7 @@ numbers to their analysis code. Built for clinical statistics, machine learning,
 and meta-analysis. Your team keeps scientific judgment and responsibility for
 the results.
 
-**70 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
+**71 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
 Code, Codex, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
@@ -682,7 +682,7 @@ one-line warning, so a hook bug never blocks unrelated work.
 | Component | Count |
 |-----------|-------|
 | Agents | 53 |
-| Skills | 70 |
+| Skills | 71 |
 
 Publication workflows use shared artifact registries and publication profiles so tables, figures, manuscript packages, registry exports, review packs, and signoff ledgers stay consistent. The initial publication profiles are JAMA and generic biomedical.
 
@@ -778,6 +778,7 @@ The compound engineering loop adapted for data science: hypothesize, design stud
 | `/method-compound-refresh` | Refresh stale learnings and decide whether to keep, update, replace, or archive |
 | `/method-sap-workbook` | Generate the biostatistics-style tabular companion to the prose SAP -- Overview, Outputs, Master Variables, and optional long/wide sample sheets that statisticians hand to programmers |
 | `/method-data-qa` | Data QA gate for row counts, joins, keys, types, missingness, and stack-specific integrity risks; emits GO/WARN/NO-GO, a missingness catalog, and PI sign-off block. Recommends principled missing-data methods (no mean imputation or LOCF) and does not claim MNAR is detectable from the data. Runs between data extraction and modeling |
+| `/method-qc-view` | Shows data-QC findings as tables and figures in the terminal and IDE (missingness, duplicates, ranges, placeholder codes, dates), explains each in plain language, and records your decision per issue; aggregate-only and boundary-aware, never edits data. |
 | `/method-verify` | Mid-workflow analysis verification gate -- checks sample size, data leakage, effect direction, missing data (judged by assumed mechanism, not a percentage cutoff), PHI, figure quality, reproducibility, and internal consistency of reported statistics (P recomputation from t/F/chi2/z, GRIM on means and percentages) between analysis steps |
 | `/method-sprint` | Open or close an auditable sprint with declared scope (subset of SAP sections), planned outputs, and a named human reviewer. Closing dispatches `method-sprint-audit-reviewer` |
 

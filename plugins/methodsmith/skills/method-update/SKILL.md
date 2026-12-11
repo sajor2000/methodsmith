@@ -1,6 +1,6 @@
 ---
 name: method-update
-description: "Checks whether methodsmith is current and gives the exact update command for Claude Code, Codex, OpenCode, Pi, Gemini CLI, Kiro, or Qwen Code. Finds a pre-5.0 ce-datascience install and prints the switch. Use when asked if methodsmith is up to date or how to update or migrate." # rebrand:keep
+description: "Checks whether methodsmith is current and prints the exact update command for Claude Code, Codex, OpenCode, Pi, Gemini CLI, Kiro, or Qwen Code, including the switch from a pre-5.0 ce-datascience install. Use when asked if it is up to date or how to update or migrate." # rebrand:keep
 disable-model-invocation: true
 ---
 
