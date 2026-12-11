@@ -58,5 +58,7 @@ If the route is unclear, follow the Skill Value interaction rule. Because there 
 When a route is chosen, state it in one line:
 
 ```
-[method-fabric] route=<coding|pipelines|semantic-models|ml|kql> data_layer=fabric write_boundary=<declared|unknown>
+[method-fabric] route=<coding|pipelines|semantic-models|ml|kql> data_layer=<fabric|stack-profile value> write_boundary=<declared|unknown>
 ```
+
+Report `data_layer` from the stack profile. Use `fabric` only when Fabric items are the data source; a Foundry-only project reports its profile's layer (for example `parquet`).

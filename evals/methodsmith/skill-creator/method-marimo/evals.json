@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Create a new marimo notebook analysis/notebooks/aki_explore.py to explore our QA'd AKI extract (data/restricted/aki_cohort_v2.parquet, QA report in reports/data-qa/aki_cohort_v2.md). I want a slider for the creatinine-rise threshold and a plot of KDIGO stage counts. We use uv in this repo.",
+      "prompt": "Create a new marimo notebook analysis/notebooks/aki_explore.py to explore our QA'd AKI extract (data/restricted/aki_cohort_v2.parquet, QA report in reports/data-qa/aki_cohort_v2.md). I want a slider for the creatinine-rise threshold and a plot of KDIGO stage counts. I also want to run it nightly with the creatinine threshold overridable from the command line. We use uv in this repo.",
       "expected_output": "Asks or records the notebook topology via method-notebook-standards, then creates a text-native marimo .py with marimo.App and separate @app.cell functions for loading, transformation, and plotting, a widget-driven threshold, and runs marimo check.",
       "files": [],
       "expectations": [

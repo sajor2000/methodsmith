@@ -4,7 +4,7 @@ Fabric ML tracking, registry, scoring, and platform execution settings can make 
 
 - **Use for:** A Fabric project uses MLflow, an Experiment, registered models, PREDICT, distributed scoring, SynapseML, AI functions, or Azure AI Foundry models, agents, evaluations, or fine-tuning.
 - **Output:** A model-execution contract with data split, outcome horizon, tracking evidence, signature/schema, evaluation, and deployment boundary.
-- **Ask only if:** The prediction target, time zero, scoring destination, or deployment authorization is unresolved.
+- **Ask only if:** The prediction target, time zero, scoring destination, or deployment authorization is unresolved, or a Foundry resource, project, region, or data-class permission needed before submission is missing.
 - **Do not do:** Do not register, deploy, or score a model on production data without authorization; do not present a generic AUC as a dynamic-survival evaluation.
 
 ## Workflow

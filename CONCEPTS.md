@@ -32,7 +32,7 @@ Shared vocabulary for this repository. Glossary only: not a spec, and not a plac
 
 **Stack profile**: The project's recorded data layer, languages, and tools, kept in `.methodsmith/config.local.yaml` by `method-setup`.
 
-**Data boundary**: The line between restricted data (patient-level, PHI, credentials) and anything that leaves the machine: web, MCP tools, exports, commits. Enforced by the `data-boundary-guard.py` hook and by skill rules.
+**Data boundary**: The line between restricted data (patient-level, PHI, credentials) and anything that leaves the machine: web, MCP tools, exports, commits. Enforced by skill rules on every platform. In Claude Code, the `data-boundary-guard.py` hook adds checks for the tools its matcher covers (not `Write`); other platforms rely on skill rules alone.
 
 **Write boundary**: The declared set of targets a task may modify. `unknown` means no write is authorized.
 
