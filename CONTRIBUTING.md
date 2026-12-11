@@ -11,8 +11,9 @@ Changes are judged against the bar in [SCOPE.md](SCOPE.md); shared terms are def
   data, PHI, credentials, or private research material.
 - Keep reporting-guideline source documents out of the repository. Add their
   verified requirements to the appropriate checklist and registry instead.
-- Keep the root README, `docs/setup.md`, and plugin README aligned when changing
-  install or first-run behavior.
+- Change install or first-run behavior in `docs/setup.md` only. The root and
+  plugin READMEs stay short landing pages that link to the setup guide. When install command syntax changes, also update the short install
+  commands in the root and plugin READMEs so they keep matching `docs/setup.md`.
 - Follow the repository's `AGENTS.md` instructions, including release and
   versioning policy. Do not hand-bump release-owned versions.
 
