@@ -13,7 +13,7 @@ import { writeKiroBundle } from "./kiro"
 
 export type TargetScope = "global" | "workspace"
 
-export function isTargetScope(value: string): value is TargetScope {
+function isTargetScope(value: string): value is TargetScope {
   return value === "global" || value === "workspace"
 }
 
