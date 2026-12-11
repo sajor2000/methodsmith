@@ -177,10 +177,9 @@ In `mode:headless`, the skill writes the core CSVs + `.xlsx` and emits `__CE_SAP
 
 ## References
 
-`references/example-overview.csv`, `references/example-outputs.csv`, `references/example-variables.csv` — synthetic filled examples of the three core sheets; read them when the shape of a completed workbook is unclear.
+Read on demand at the step that needs them:
 
-@./references/output-catalog-template.md
-
-@./references/section-prefixes.md
-
-@./references/variable-categories.md
+- `references/example-overview.csv`, `references/example-outputs.csv`, `references/example-variables.csv` — synthetic filled examples of the three core sheets; read them when the shape of a completed workbook is unclear.
+- `references/output-catalog-template.md` — sheet column schemas and output-row structure
+- `references/section-prefixes.md` — SAP section prefix conventions
+- `references/variable-categories.md` — variable catalog categories and coding rules

@@ -180,11 +180,11 @@ The minimized repro often reveals the root cause directly — "the bug only trig
 
 ## Framework-Specific Debugging
 
-### Rails
-- Check callbacks: `before_save`, `after_commit`, `around_action` — these execute implicitly and can alter state
-- Check middleware chain: `rake middleware` lists the full stack
-- Check Active Record query generation: `.to_sql` on any relation
-- Use `Rails.logger.debug` with tagged logging for request tracing
+### R
+- Inspect call stacks immediately after an error: `traceback()` or `rlang::last_trace()` for tidyverse/rlang pipelines
+- Pause interactively inside a failing function with `browser()` or `debugonce(fn)`
+- Check silent coercion and factor/NA traps with `str()`, `glimpse()`, and `dplyr::glimpse()`
+- Verify masked namespace conflicts (`stats::filter` vs `dplyr::filter`) via `conflicts(detail = TRUE)`
 
 ### Node.js
 - Async stack traces: run with `--async-stack-traces` flag for full async call chains

@@ -1,10 +1,10 @@
 import { formatFrontmatter } from "../utils/frontmatter"
 import { type ClaudeAgent, type ClaudeCommand, type ClaudePlugin, filterSkillsByPlatform } from "../types/claude"
 import type { DroidBundle, DroidCommandFile, DroidAgentFile } from "../types/droid"
-import type { ClaudeToOpenCodeOptions } from "./claude-to-opencode"
+import { normalizeName, type ConvertOptions } from "./shared"
 import { isReservedPathRoot } from "../utils/slash-command"
 
-export type ClaudeToDroidOptions = ClaudeToOpenCodeOptions
+export type ClaudeToDroidOptions = ConvertOptions
 
 const CLAUDE_TO_DROID_TOOLS: Record<string, string> = {
   read: "Read",
@@ -166,17 +166,4 @@ function flattenCommandName(name: string): string {
   const colonIndex = name.lastIndexOf(":")
   const base = colonIndex >= 0 ? name.slice(colonIndex + 1) : name
   return normalizeName(base)
-}
-
-function normalizeName(value: string): string {
-  const trimmed = value.trim()
-  if (!trimmed) return "item"
-  const normalized = trimmed
-    .toLowerCase()
-    .replace(/[\\/]+/g, "-")
-    .replace(/[:\s]+/g, "-")
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "")
-  return normalized || "item"
 }

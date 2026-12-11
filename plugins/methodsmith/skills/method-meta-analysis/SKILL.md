@@ -155,6 +155,7 @@ Both forms carry the selected compatibility artifact in `contract=`. `method-pow
 
 ## References
 
-@./references/effect-parser.md
+Read on demand at the step that needs them:
 
-@./references/pooling-formulas.md
+- `references/effect-parser.md` — converting study-reported effects, CIs, SEs, and two-proportion conversions
+- `references/pooling-formulas.md` — REML / Hartung-Knapp pooling and prediction-interval equations

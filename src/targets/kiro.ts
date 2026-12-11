@@ -74,22 +74,23 @@ export async function writeKiroBundle(outputRoot: string, bundle: KiroBundle): P
 
   // Copy skill directories (pass-through)
   if (bundle.skillDirs.length > 0) {
+    const skillsRootWithSep = path.resolve(paths.skillsDir) + path.sep
+    const knownAgentNames = bundle.agents.map((a) => a.name)
+    const knownSkillNames = [
+      ...bundle.skillDirs.map((s) => s.name),
+      ...bundle.generatedSkills.map((s) => s.name),
+    ]
     for (const skill of bundle.skillDirs) {
       validatePathSafe(skill.name, "skill directory")
       const destDir = path.join(paths.skillsDir, sanitizePathName(skill.name))
 
       // Validate destination doesn't escape skills directory
       const resolvedDest = path.resolve(destDir)
-      if (!resolvedDest.startsWith(path.resolve(paths.skillsDir))) {
+      if (!resolvedDest.startsWith(skillsRootWithSep)) {
         console.warn(`Warning: Skill name "${skill.name}" escapes .kiro/skills/. Skipping.`)
         continue
       }
 
-      const knownAgentNames = bundle.agents.map((a) => a.name)
-      const knownSkillNames = [
-        ...bundle.skillDirs.map((s) => s.name),
-        ...bundle.generatedSkills.map((s) => s.name),
-      ]
       if (!(await claimManagedUnit(ownership, destDir, manifest, "skills", sanitizePathName(skill.name)))) continue
       await copySkillDir(
         skill.sourceDir,

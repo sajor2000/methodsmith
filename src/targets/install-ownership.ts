@@ -80,7 +80,7 @@ export async function writeOwnershipLedger(managedDir: string, ledger: Ownership
  */
 export class InstallOwnership {
   private readonly previous: Record<string, string>
-  private readonly written = new Set<string>()
+  private readonly written = new Map<string, string>()
   private readonly retained = new Set<string>()
   private readonly backedUp: string[] = []
   private readonly stamp = new Date().toISOString().replace(/[:.]/g, "-")
@@ -144,13 +144,14 @@ export class InstallOwnership {
 
   async writeFile(absolutePath: string, content: string | Buffer): Promise<void> {
     const relativePath = this.relative(absolutePath)
+    const nextHash = hashContent(content)
     const currentHash = await hashFile(absolutePath)
-    if (currentHash !== null && currentHash !== hashContent(content) && currentHash !== this.previous[relativePath]) {
+    if (currentHash !== null && currentHash !== nextHash && currentHash !== this.previous[relativePath]) {
       await this.backupPath(absolutePath, false)
     }
     await ensureDir(path.dirname(absolutePath))
     await fs.writeFile(absolutePath, content)
-    this.written.add(relativePath)
+    this.written.set(relativePath, nextHash)
   }
 
   async copyFile(sourcePath: string, absolutePath: string): Promise<void> {
@@ -199,10 +200,15 @@ export class InstallOwnership {
     }
 
     const files: Record<string, string> = {}
-    for (const relativePath of [...this.written, ...this.retained].sort()) {
-      const digest = this.written.has(relativePath)
+    for (const relativePath of [...new Set([...this.written.keys(), ...this.retained])].sort()) {
+      // `injectManualInvocationGuard` can patch SKILL.md on disk after copySkillDir,
+      // so re-hash SKILL.md files while reusing writeFile's digest for all other files.
+      const needsRehash =
+        this.written.has(relativePath) &&
+        (relativePath === "SKILL.md" || relativePath.endsWith("/SKILL.md"))
+      const digest = needsRehash
         ? await hashFile(path.join(this.rootDir, ...relativePath.split("/")))
-        : this.previous[relativePath]
+        : (this.written.get(relativePath) ?? this.previous[relativePath])
       if (digest) files[relativePath] = digest
     }
     await writeOwnershipLedger(this.managedDir, { version: 1, pluginName: this.pluginName, files })

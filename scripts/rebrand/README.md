@@ -2,7 +2,7 @@
 
 Renames ce-datascience to Methodsmith (plugin `methodsmith`, prefix `method-`).
 
-- `mapping.json` is the only source of truth: every skill, agent, and plugin
+- `src/data/rebrand-mapping.json` is the only source of truth: every skill, agent, and plugin
   script, plus extra ids, names that must stay `ce-*` (`keep`), and upstream
   Compound Engineering names. Runtime code (legacy cleanup, the Claude alias
   installer, `method-update`) reads the same file.
@@ -46,7 +46,7 @@ The script reads `git ls-files`, so `git add` new files before a dry run or
 `--check`; untracked files are neither rewritten nor scanned for residue.
 
 If a newly merged branch adds a `ce-*` skill or agent, the mapping test fails
-and names it. Add it to `mapping.json` and re-run. If the residue test reports
+and names it. Add it to `src/data/rebrand-mapping.json` and re-run. If the residue test reports
 a new token, decide which kind it is: one of ours (add it to `extra`), a retired
 or upstream name (add it to `keep.tokens`), or a placeholder in a test (add it
 to `keep.foreign`).

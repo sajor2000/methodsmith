@@ -35,7 +35,7 @@ Apply the Skill Value interaction rule to every question below; never silently s
 
 **If the feature description above is empty, ask:** "What would you like to plan? Describe the task, goal, or project you have in mind." Then wait.
 
-**All file references in the plan must be repo-relative (e.g., `src/models/user.rb`), never absolute** — in unit file lists, pattern references, origin links, and prose.
+**All file references in the plan must be repo-relative (e.g., `analysis/cohort.py`), never absolute** — in unit file lists, pattern references, origin links, and prose.
 
 ## Dual-Mode: SAP vs Implementation
 

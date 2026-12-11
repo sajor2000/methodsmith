@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { promises as fs } from "fs"
 import os from "os"
 import path from "path"
-import rebrandMap from "../scripts/rebrand/mapping.json"
+import rebrandMap from "../src/data/rebrand-mapping.json"
 
 // These tests spawn the CLI and clone or install a full plugin tree; under
 // full-suite load they can exceed bun's 5 s default.

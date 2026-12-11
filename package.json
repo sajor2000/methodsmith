@@ -20,6 +20,9 @@
   "files": [
     "src",
     "plugins",
+    "!**/__pycache__/**",
+    "!**/*.pyc",
+    "!**/*.pyo",
     "README.md",
     "LICENSE"
   ],
