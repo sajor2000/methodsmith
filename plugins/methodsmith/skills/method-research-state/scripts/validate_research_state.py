@@ -51,7 +51,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv[1:])
 
     if yaml is None:
-        print("Error: PyYAML required (python3 -m pip install pyyaml)", file=sys.stderr)
+        print("Error: PyYAML required (add pyyaml to the project environment)", file=sys.stderr)
         return 2
 
     if not safe_relative(args.state):

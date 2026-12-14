@@ -9,7 +9,7 @@ Iterative audit of all 72 methodsmith skills against OpenScientist, Matt Pocock'
 1. **Snippet-vs-abstract gate lived only in `method-research-state`** — manuscript and citation-ledger workflows had identifier integrity (`verify_references.py audit`) but no shared offline check that quoted text appears in cached abstracts. High impact for citation honesty.
 2. **Sprint open lacked plugin version stamp** — reproducibility gap vs OpenScientist-style provenance; reviewers could not tie a sprint to the Methodsmith build in use.
 3. **`docs/setup.md` did not distinguish exploratory vs confirmatory paths** — clinical researchers could open sprints or SAP work without understanding when `research-state.yaml` vs locked SAP applies.
-4. **Rename table in setup.md missing `ce-research-state`** — drift vs `rebrand-mapping.json` (caught by `migration-docs.test.ts`).
+4. **Rename table in setup.md missing the research-state command row** — drift vs `rebrand-mapping.json` (caught by `migration-docs.test.ts`).
 5. **Deferred: automatic `methodsmith_version` at setup without user-provided manifest** — marketplace installs do not expose a stable path inside the study repo; setup documents recording version when known but does not shell out to Claude marketplace APIs.
 
 ### Fixes

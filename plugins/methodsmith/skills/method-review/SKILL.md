@@ -136,7 +136,7 @@ Run one independent validator per surviving finding (budget: 15) using `referenc
 
 ### Stage 6: Synthesize and present
 
-Read `references/synthesis-and-output.md` and `references/review-output-template.md`, apply their quality gates, and render: pipe-delimited severity tables (interactive, autofix, report-only), the structured text envelope (headless), or only the JSON contract below (`mode:agent`). No time estimates.
+Read `references/synthesis-and-output.md`, `references/spec-standards-axes.md` (Spec axis only), and `references/review-output-template.md`, apply their quality gates, and render: pipe-delimited severity tables (interactive, autofix, report-only), the structured text envelope (headless), or only the JSON contract below (`mode:agent`). No time estimates.
 
 ### JSON output format (`mode:agent` only)
 

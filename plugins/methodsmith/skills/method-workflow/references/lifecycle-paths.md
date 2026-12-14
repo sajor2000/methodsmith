@@ -22,8 +22,9 @@ When the team is hypothesis-generating, piloting omics, or iterating before a lo
 | 1 | `method-ideate` or `method-grill` | Frame or stress-test the question |
 | 2 | `method-research-state` | Track hypotheses, findings, literature cache, analysis log |
 | 3 | `method-data-qa` or `method-omics-qc` | Gate real data before inferential claims |
-| 4 | `method-plan` (SAP mode) | Promote stable choices into a draft SAP when ready |
-| 5 | `method-sprint` | Bounded confirmatory execution after SAP finalization |
+| 4 | `method-model-choice` | Lock model family and diagnostics when the choice is nontrivial |
+| 5 | `method-plan` (SAP mode) | Promote stable choices into a draft SAP when ready |
+| 6 | `method-sprint` | Bounded confirmatory execution after SAP finalization |
 
 Validate `analysis/research-state.yaml` before treating exploratory findings as manuscript-ready. Confirmatory tables and registry numbers still require `method-sprint`, `method-numbers`, and `method-signoff`.
 
