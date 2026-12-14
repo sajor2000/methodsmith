@@ -152,8 +152,11 @@ For the full set of writable profile fields and their expected shapes, see `refe
 
 Write `.methodsmith/config.local.yaml` under the repository root. Preserve
 the current compatible `stack_profile` structure and include only confirmed,
-non-null values. The optional `stack_profile.inference` record is additive and
-does not require a schema migration:
+non-null values. When the installed Methodsmith plugin version is known (from
+the plugin manifest the user cites, or from a bundled `plugins/methodsmith/`
+tree in a monorepo), set `stack_profile.methodsmith_version` so `/method-sprint`
+can stamp the same value on each sprint open. The optional
+`stack_profile.inference` record is additive and does not require a schema migration:
 
 ```yaml
 stack_profile:

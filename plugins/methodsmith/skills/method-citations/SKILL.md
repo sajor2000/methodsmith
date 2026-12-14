@@ -106,6 +106,20 @@ Use `--lookup-cache <file>` to reuse or record lookups across runs, and `--offli
 
 Merge the audit's `FABRICATED` and `MISMATCH` findings into the ledger before any Zotero insertion, and stop for author review on every finding.
 
+### 5. Gate abstract snippets against cached text
+
+When a ledger record or exploratory `analysis/research-state.yaml` finding cites an abstract with a `snippet` quote, verify the quote appears in the cached abstract before delivery. This is offline: it does not call PubMed.
+
+```bash
+SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
+python3 "$SKILL_DIR/scripts/verify_references.py" audit-snippets --ledger manuscript/citations/citation-ledger.json --out qc/snippet_audit.json
+python3 "$SKILL_DIR/scripts/verify_references.py" audit-snippets --research-state analysis/research-state.yaml
+```
+
+Statuses: `verified` and `verified_normalized` pass; `mismatch` fails (exit 2); `unchecked` means the PMID is missing from the literature cache or the abstract field is empty — add the abstract to the ledger `literature` array or to `research-state.yaml` `literature` before citing. Use `--strict` to also fail on `unchecked`.
+
+For exploratory work, run the same command after updating findings; `/method-research-state` also validates snippets when its bundled validator runs.
+
 ## Editable Word workflow
 
 Use the document-editing workflow available in the host environment for DOCX manipulation and render QA. The citation-specific rules are:

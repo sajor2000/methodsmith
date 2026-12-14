@@ -128,3 +128,6 @@ stack_profile:
   #   RECORD, RECORD-PE, CONSORT-AI, SPIRIT-AI, CLAIM, REFORMS, DEAL, CHART, PDSQI-9
   reporting_checklist: null
   reporting_checklist_extensions: []
+
+  # Recorded at setup (or read at sprint open) for audit reproducibility.
+  methodsmith_version: null

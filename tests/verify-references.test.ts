@@ -239,3 +239,54 @@ describe("reference integrity gate", () => {
     expect(report.records[0]!.lookup_source).toBe("CrossRef")
   })
 })
+
+describe("verify_references.py audit-snippets", () => {
+  test("passes when snippets match cached abstracts in a ledger", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower in the intervention arm." }],
+        records: [
+          { pmid: "12345", snippet: "Mortality was lower", claim: "mortality benefit" },
+        ],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { verdict: string; n_mismatch: number } }
+    expect(report.summary.verdict).toBe("PASS")
+    expect(report.summary.n_mismatch).toBe(0)
+  })
+
+  test("exits 2 on snippet mismatch", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "No difference in mortality." }],
+        records: [{ pmid: "12345", snippet: "Large mortality reduction", claim: "benefit" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(2)
+    const report = JSON.parse(result.out) as { records: Array<{ snippet_status: string }> }
+    expect(report.records[0]!.snippet_status).toBe("mismatch")
+  })
+
+  test("reads research-state shaped YAML when PyYAML is available", () => {
+    const root = workspace({
+      "state.yaml": [
+        "literature:",
+        "  - pmid: '999'",
+        "    abstract: 'Hazard ratio 0.78 for the primary endpoint.'",
+        "findings:",
+        "  - id: F1",
+        "    title: Primary",
+        "    evidence: HR 0.78",
+        "    citations:",
+        "      - pmid: '999'",
+        "        snippet: Hazard ratio 0.78",
+        "",
+      ].join("\n"),
+    })
+    const result = run(root, ["audit-snippets", "--research-state", "state.yaml"])
+    expect(result.code).toBe(0)
+  })
+})

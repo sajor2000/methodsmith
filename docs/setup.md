@@ -328,6 +328,7 @@ run `bash install.sh claude --aliases`.
 | `/ce-report-bug` | `/method-report-bug` |
 | `/ce-research-question` | `/method-question` |
 | `/ce-resolve-pr-feedback` | `/method-resolve-feedback` |
+| `/ce-research-state` | `/method-research-state` |
 | `/ce-review-pack` | `/method-signoff` |
 | `/ce-rstats` | `/method-r` |
 | `/ce-sap-tabular` | `/method-sap-workbook` |
@@ -874,6 +875,35 @@ The first pass is evidence-first: setup and workflow inspect existing config,
 lockfiles, notebooks, IDE files, SAP artifacts, and recent verified connection
 handoffs before asking. Follow-up questions should be limited to decisions that
 change generated config, routing, or scientific scope.
+
+### Exploratory vs confirmatory workflows
+
+Methodsmith treats **exploratory** and **confirmatory** analysis as different
+paths with different artifacts and gates. Pick the path that matches the
+decision you are making, not the tool you happen to have open.
+
+| Path | When to use | Primary skills | Lock / audit artifact |
+| --- | --- | --- | --- |
+| Exploratory | Hypothesis generation, literature synthesis, pilot code, methods scouting before a locked SAP | `/method-research-state`, `/method-lit-search`, `/method-pubmed`, `/method-evidence-map` | `analysis/research-state.yaml` (hypotheses, literature cache, findings with abstract snippets) |
+| Confirmatory | SAP-locked tables/figures, blinding rules, sprint-scoped confirmatory outputs | `/method-plan`, `/method-sprint`, `/method-review`, `/method-numbers` | `analysis/sap.md`, `analysis/sprint-log.yaml`, registry-backed manuscript numbers |
+
+**Exploratory** work is allowed to move quickly: record hypotheses and evidence
+in `analysis/research-state.yaml`, fetch abstracts into `literature` before
+quoting them, and use `/method-citations` `audit-snippets` (or the research-state
+validator) so quoted text matches cached abstracts. Do not treat exploratory
+findings as SAP primary outcomes until they are written into the SAP and opened
+under a sprint.
+
+**Confirmatory** work requires a locked SAP (or protocol-equivalent), an
+appropriate blinding state in `.methodsmith/config.local.yaml`, and a named
+human reviewer on each `/method-sprint` open. Sprints stamp `commit_open` and
+`methodsmith_version` at open so reviewers can reproduce the plugin context.
+When exploratory results graduate, run `/method-plan` to fold them into the SAP,
+then open the next sprint with explicit SAP section scope.
+
+`/method-workflow` routes between these paths using repo artifacts (presence of
+`research-state.yaml` vs locked SAP and open sprints). See
+`plugins/methodsmith/skills/method-workflow/references/lifecycle-paths.md`.
 
 ### Current workflow safeguards
 
