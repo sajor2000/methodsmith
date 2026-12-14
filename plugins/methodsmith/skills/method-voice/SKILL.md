@@ -1,6 +1,6 @@
 ---
 name: method-voice
-description: "Applies a precise, clinically detached voice to Introductions, Discussions, abstracts, cover letters, and grants. Use when the user wants that voice, tone, or hedging; full manuscript drafting goes to method-write."
+description: "Applies a precise, clinically detached voice to Introductions, Discussions, abstracts, and cover letters. Use when the user wants that voice; full manuscript drafting goes to method-write."
 ---
 
 # Clinical Research Voice

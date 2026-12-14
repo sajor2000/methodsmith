@@ -24,3 +24,5 @@ plugins/**/*.doc
 plugins/**/*.docx
 plugins/**/*.epub
 plugins/**/*.djvu
+openscientist-readonly/
+mattpocock-skills-readonly/

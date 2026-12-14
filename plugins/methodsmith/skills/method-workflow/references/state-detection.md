@@ -29,6 +29,7 @@ File-system signals to determine which lifecycle steps have been completed. Use 
 | `method-ml-track` | `mlruns/`, `wandb/`, or `dvc.yaml` exists at repo root | — |
 | `method-model-card` | `analysis/model-card.md` or `docs/model-card.md` exists | — |
 | `method-numbers` | `analysis/numbers/registry.json` exists and the `method-numbers` `check` on the manuscript sources and tables exits 0 (`PASS`) | Registry exists but the check prints `FAIL`, or it has not been run on the manuscript |
+| `method-research-state` | `analysis/research-state.yaml` exists and `research-state-validation-report.md` shows `Result: READY` or `READY-WITH-REVIEW` | File exists but validator not run, shows `BLOCKED`, or `config.research_question` empty |
 
 ## Rendering Rules
 

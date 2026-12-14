@@ -126,7 +126,7 @@ Title: conventional and searchable (`feat: Add user authentication`; type `feat`
 
 ### 3.2-3.7 Units, Design Sketches, and Unknowns
 
-Read `references/plan-structure.md` now and apply 3.2 through 3.7: unit granularity, optional High-Level Technical Design and Output Structure, the per-unit field list, deferred unknowns, and tangential cleanup under `Deferred to Follow-Up Work`.
+Read `references/plan-structure.md` now and apply 3.2 through 3.7: unit granularity, optional High-Level Technical Design and Output Structure, the per-unit field list, deferred unknowns, and tangential cleanup under `Deferred to Follow-Up Work`. Feature-bearing units: see `references/testing-seams.md`.
 
 Non-negotiables: stable U-IDs on unit headings (`- U1. **[Name]**`), never renumbered (splits take the next unused number; deletions leave gaps) and no `- [ ]` checkboxes; every feature-bearing unit lists its test file in `**Files:**` with concrete scenarios (`Test expectation: none -- [reason]` only for non-feature-bearing units); execution-time unknowns stay deferred.
 

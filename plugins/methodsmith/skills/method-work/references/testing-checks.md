@@ -1,6 +1,6 @@
 # Testing Checks
 
-Load this before writing tests for the first feature-bearing unit, and apply both checks to every feature-bearing unit thereafter.
+Load this before writing tests for the first feature-bearing unit, and apply both checks to every feature-bearing unit thereafter. When the plan or user requests test-first work, also read `references/tdd-seams.md`.
 
 ## Test Scenario Completeness
 
