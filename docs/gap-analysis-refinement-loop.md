@@ -45,6 +45,15 @@ Iterative audit of all 72 methodsmith skills against OpenScientist, Matt Pocock'
 
 Stopped early: no additional gap scored above the round-2 doc fixes without expanding scope (converter handoffs, marketplace version probing).
 
+## Post-loop CI fix (2026-12-14)
+
+After the first CI run on `994ef70d`, six tests failed on `method-research-state` landing without full rename/sync:
+
+- Regenerated `method-update/references/renamed-commands.md`; exploratory `lifecycle-paths` now orders `method-model-choice` before `method-plan`.
+- `method-review/SKILL.md` links `spec-standards-axes.md`; gap log avoids rebrand residue; validator drops stale `pip install pyyaml` wording.
+
+Commit: `3414c80c`. `rename.ts --check` clean.
+
 ## Remaining gaps (ranked for J.C.)
 
 | Rank | Gap | Why deferred |
