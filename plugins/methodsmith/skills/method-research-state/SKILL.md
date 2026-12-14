@@ -49,13 +49,13 @@ Finding citations must reference PMIDs present in `literature` for snippet valid
 
 ### 3. Hypothesis loop
 
-Follow `references/hypothesis-workflow.md` for propose -> test -> update status (`pending`, `testing`, `supported`, `rejected`). Record each test in `analysis_log` with action names and pointers to scripts or notebooks (paths only, not PHI).
+Follow `references/hypothesis-workflow.md` for propose -> test -> update status (`pending`, `testing`, `supported`, `rejected`). Record each test in `analysis_log` with action names and pointers to scripts or notebooks (paths only, not PHI). Never put subject identifiers, row text, or free-text clinical notes in `analysis_log`, `findings.evidence`, or `config`.
 
 Before starting another exploration iteration, read `references/stopping-criteria.md` and state whether hard or soft stop conditions apply. The human decides to stop; the skill documents the rationale in `analysis_log` or `iteration_summaries`.
 
 ### 4. Record findings
 
-Each finding needs `title`, `evidence` (statistics as text), optional `supporting_hypotheses`, and optional `citations` entries with `pmid`, `snippet` (exact quote from the cached abstract), and `explanation`. Do not paraphrase snippets for validation.
+Each finding needs `title`, `evidence` (statistics as text), optional `supporting_hypotheses`, and optional `citations` entries with `pmid`, `snippet` (exact quote from the cached abstract), and `explanation`. Do not paraphrase snippets for validation. Keep `evidence` aggregate-only (estimates, CIs, counts suppressed under 11 when required).
 
 ### 5. Validate
 
@@ -69,6 +69,12 @@ Interpret the report:
 - **READY**: schema valid, no blocking citation mismatches.
 - **READY-WITH-REVIEW**: warnings (e.g. unchecked citations, empty analysis log).
 - **BLOCKED**: schema errors, duplicate IDs, or snippet mismatch.
+
+### Completion check (before READY handoff)
+
+1. Every cited PMID has a `literature` row with an abstract.
+2. Validator is not `BLOCKED`.
+3. No PHI/subject IDs/row text in YAML fields or MCP/web queries (see `references/evidence-access.md`).
 
 Re-run after fixes. Before manuscript or ledger delivery, run `/method-citations` `audit-snippets --research-state analysis/research-state.yaml` for the same snippet rules on a citation-ledger path.
 

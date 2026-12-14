@@ -6,3 +6,4 @@ Use connected MCP servers for literature; never invent a citation, effect size, 
 - **Paperclip MCP** (full text): `search`, `lookup`, `cat`, `grep` when deeper quotes are needed; still store PMID and abstract in `literature` for snippet checks when the quote comes from the abstract.
 - **Fallbacks:** load `method-pubmed` when PubMed MCP is unavailable.
 - **Rules:** no PHI in queries; store abstracts in `literature` before citing snippets in `findings`; label evidence level read (`abstract` vs `full_text`).
+- **MCP egress (every mode):** send PubMed, Paperclip, and other MCP or web tools only search terms, MeSH terms, PMIDs, DOIs, and titles — never data values, identifiers, row text, or data files. Endpoint approval does not cover third-party services. The same ban applies to text written into `findings.evidence` and `analysis_log.description`.

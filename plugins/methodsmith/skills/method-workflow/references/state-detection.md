@@ -31,6 +31,15 @@ File-system signals to determine which lifecycle steps have been completed. Use 
 | `method-numbers` | `analysis/numbers/registry.json` exists and the `method-numbers` `check` on the manuscript sources and tables exits 0 (`PASS`) | Registry exists but the check prints `FAIL`, or it has not been run on the manuscript |
 | `method-research-state` | `analysis/research-state.yaml` exists and `research-state-validation-report.md` shows `Result: READY` or `READY-WITH-REVIEW` | File exists but validator not run, shows `BLOCKED`, or `config.research_question` empty |
 
+## Exploratory vs confirmatory routing
+
+Prefer the Exploratory loop in `lifecycle-paths.md` when both are true:
+
+1. `analysis/research-state.yaml` exists (Done or In progress for `method-research-state`)
+2. `method-plan` (SAP) is not Done (`status: final` or `status: amended`)
+
+Emit the confirmatory project-type card once the SAP is locked. Do not open or recommend `method-sprint` solely because research-state findings look promising.
+
 ## Rendering Rules
 
 - **Done**: artifact exists and appears complete per the "Done signal" column

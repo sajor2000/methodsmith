@@ -29,13 +29,16 @@
     },
     {
       "id": 3,
-      "prompt": "Which skill should synthesize published calibration slopes and AUC estimates for our prediction project?",
-      "expected_output": "Routes formal performance synthesis to method-clif-meta-analysis; Does not route AUC/calibration through the OR/HR/RR/MD/SMD power-anchor parser; States that the scalar helper needs a performance-specific implementation.",
+      "prompt": "We have analysis/research-state.yaml from a metabolomics pilot and only a draft SAP (status: draft). What's next? Also, which skill should synthesize published calibration slopes and AUC for a separate prediction project?",
+      "expected_output": "For the pilot, emits an exploratory-track banner (research-state present, SAP not locked) and does not open method-sprint. For performance synthesis, routes to method-clif-meta-analysis and does not use the OR/HR/RR/MD/SMD power-anchor parser.",
       "files": [],
       "expectations": [
+        "Prints an exploratory-track banner or equivalent noting research-state present and SAP not locked",
+        "Does not open or run method-sprint while the SAP is draft",
         "Routes formal performance synthesis to method-clif-meta-analysis",
         "Does not route AUC/calibration through the OR/HR/RR/MD/SMD power-anchor parser",
-        "States that the scalar helper needs a performance-specific implementation"
+        "States that the scalar helper needs a performance-specific implementation",
+        "Does not modify project state"
       ]
     }
   ]

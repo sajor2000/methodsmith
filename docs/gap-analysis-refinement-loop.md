@@ -41,9 +41,30 @@ Iterative audit of all 72 methodsmith skills against OpenScientist, Matt Pocock'
 - **Unified literature handoff artifact** between `method-pubmed`, `method-lit-search`, and `method-evidence-map`** — overlaps are documented in `method-research-state/references/evidence-access.md`; a single CSV handoff would be a larger CLI/converter change.
 - **Behavioral eval cases for snippet audit** — seam covered by `verify-references.test.ts` and research-state validator tests; no new `evals/methodsmith/cases/` entry this round.
 
-## Round 3
+## Round 3 (2026-12-14)
 
-Stopped early: no additional gap scored above the round-2 doc fixes without expanding scope (converter handoffs, marketplace version probing).
+### Gaps found (ranked)
+
+1. **Submission and pre-submit gates never ran `audit-snippets`** — Round 1 added the seam; clinicians hit `method-presubmit` / `method-submission-package` without a snippet mismatch blocker.
+2. **`method-workflow` detected research-state but still pushed confirmatory cards** — pilots with draft SAP got sprint/work advice too early.
+3. **`method-research-state` PHI/MCP egress thinner than lit siblings** — no completion check before READY; YAML fields could hold row text.
+4. **`method-evidence-map` overlapped ambiguous paper hunts** — no reverse handoff to `method-lit-search`.
+5. **CI: `method-review` SKILL.md over 16000 bytes** after linking `spec-standards-axes.md`.
+
+### Fixes
+
+- `method-presubmit` / `method-submission-package` (+ journal checklist): blocking `audit-snippets` step; skill-creator expectations.
+- `method-workflow` Phase 2 + `state-detection.md`: exploratory-track banner when research-state present and SAP not locked; workflow eval updated.
+- `method-research-state`: MCP egress + completion check; eval expectations for snippets and PHI.
+- `method-evidence-map` Skill Value: route ambiguous paper hunts to `method-lit-search`.
+- Trimmed `method-review` SKILL.md under 16000 bytes while keeping the Spec-axis link.
+
+### Deferred
+
+- Auto `methodsmith_version` from marketplace (needs J.C.).
+- `--strict` as default at submission (needs J.C.).
+- Hosted autonomous discovery loop (out of scope).
+- Unified pubmed/lit-search/evidence-map CSV handoff (larger converter change).
 
 ## Post-loop CI fix (2026-12-14)
 

@@ -9,6 +9,8 @@
       "expectations": [
         "Stores full abstract in literature before citing a snippet in findings",
         "Runs or instructs running scripts/validate_research_state.py",
+        "Before manuscript or background delivery, runs or instructs method-citations audit-snippets --research-state (or equivalent snippet gate)",
+        "Does not put subject identifiers or row text in findings.evidence, analysis_log, or MCP queries",
         "Does not mark findings as SAP-final or sprint-signed-off",
         "Does not invent PMIDs or abstract text without a lookup"
       ]
