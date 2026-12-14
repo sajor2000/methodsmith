@@ -70,7 +70,9 @@ Interpret the report:
 - **READY-WITH-REVIEW**: warnings (e.g. unchecked citations, empty analysis log).
 - **BLOCKED**: schema errors, duplicate IDs, or snippet mismatch.
 
-Re-run after fixes. For confirmatory handoff, route supported findings into `method-plan` / SAP and close or archive exploratory state in `analysis_log`.
+Re-run after fixes. Before manuscript or ledger delivery, run `/method-citations` `audit-snippets --research-state analysis/research-state.yaml` for the same snippet rules on a citation-ledger path.
+
+For confirmatory handoff, route supported findings into `method-plan` / SAP and close or archive exploratory state in `analysis_log`.
 
 ## References
 
