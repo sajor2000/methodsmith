@@ -158,3 +158,35 @@ re-running `bash install.sh codex` there.
 
 If the harness is not in this table, say so and point the user to the
 "Keep Methodsmith updated" section of the repository's `docs/setup.md`.
+
+## 4. Stamp project `methodsmith_version` (optional, recommended)
+
+When this session knows the installed plugin version (Claude Code marketplace
+version from section 2, or a version the user confirms after an update), offer
+to record it in the study repo so `/method-sprint` open can stamp the same
+value. Do not invent a version. Do not edit plugin caches.
+
+If the user agrees and a project root is known:
+
+```bash
+SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
+uv run --with pyyaml python3 "$SKILL_DIR/scripts/stamp_methodsmith_version.py" \
+  --project-root "<project root>" \
+  --version "<installed version>"
+```
+
+Or, when stamping from a local checkout's plugin manifest:
+
+```bash
+SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
+uv run --with pyyaml python3 "$SKILL_DIR/scripts/stamp_methodsmith_version.py" \
+  --project-root "<project root>" \
+  --from-plugin-json "<path to plugins/methodsmith/.claude-plugin/plugin.json>"
+```
+
+The script writes `stack_profile.methodsmith_version` in
+`.methodsmith/config.local.yaml` and preserves unrelated keys. If `uv` or
+Python is unavailable, tell the user to set that field by hand under
+`stack_profile` and point them at `docs/setup.md` (exploratory vs confirmatory
+workflows). Skip this section when there is no project root or the user
+declines.

@@ -155,7 +155,9 @@ the current compatible `stack_profile` structure and include only confirmed,
 non-null values. When the installed Methodsmith plugin version is known (from
 the plugin manifest the user cites, or from a bundled `plugins/methodsmith/`
 tree in a monorepo), set `stack_profile.methodsmith_version` so `/method-sprint`
-can stamp the same value on each sprint open. The optional
+can stamp the same value on each sprint open. After a later marketplace update,
+tell the user to run `/method-update` and accept its optional version stamp so
+config stays aligned with the loaded plugin. The optional
 `stack_profile.inference` record is additive and does not require a schema migration:
 
 ```yaml

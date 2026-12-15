@@ -41,8 +41,14 @@ Attribution follows the `method-grill/CREDITS.md` pattern; prose and scientific 
 | Review | Standards vs Spec axes | `method-review` + existing personas |
 | Explore | (not primary in MP collection) | `method-research-state` (OpenScientist-inspired) |
 
-## Further follow-ups (not in this PR)
+## Follow-ups closed in this PR
 
-1. Optional `disable-model-invocation` audit on user-only slash commands (per `.agents/invocation.md`).
-2. Fowler smell baseline as an optional appendix in `method-review` for pure software plans (risk of noise on R/Python analysis repos).
-3. Link `docs/setup.md` to both gap analyses for contributors comparing external skill ecosystems.
+1. **User-invocation audit** — `tests/user-invocation-skills.test.ts` locks `disable-model-invocation: true` on the user-only skill registry (`method-setup`, `method-update`, `method-clean-branches`, `method-release-notes`, `method-report-bug`), per Matt's `.agents/invocation.md`.
+2. **Plan Testing seam field** — `method-plan/references/plan-structure.md` §3.5 now requires `**Testing seam**` for feature-bearing units (points at `testing-seams.md`).
+3. **Spec done-check in review output** — `method-review/references/review-output-template.md` includes a `### Spec alignment` subsection when a plan/SAP was found.
+4. **Setup links** — `docs/setup.md` links both gap analyses and documents `/method-update` version stamping into `stack_profile.methodsmith_version`.
+5. **Version stamp seam (TDD)** — `method-update/scripts/stamp_methodsmith_version.py` + `tests/stamp-methodsmith-version.test.ts`; wired in `method-update/SKILL.md` §4.
+
+## Still deferred
+
+1. Fowler smell baseline as an optional appendix in `method-review` for pure software plans (risk of noise on R/Python analysis repos).

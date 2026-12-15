@@ -75,16 +75,27 @@ After the first CI run on `994ef70d`, six tests failed on `method-research-state
 
 Commit: `3414c80c`. `rename.ts --check` clean.
 
+## Round 4 — Matt seams finish (2026-12-14)
+
+Closed remaining Matt Pocock follow-ups with TDD at the seams:
+
+1. **`method-update` stamps version** — `stamp_methodsmith_version.py` writes `stack_profile.methodsmith_version` (preserves unrelated keys); skill §4; seam tests.
+2. **Plan Testing seam** — required field in `plan-structure.md` §3.5 for feature-bearing units.
+3. **Review Spec alignment** — output template subsection when plan/SAP found.
+4. **User-invocation audit** — registry test for `disable-model-invocation` on user-only skills.
+5. **Setup links** — gap analyses + post-update stamp guidance in `docs/setup.md`.
+
 ## Remaining gaps (ranked for J.C.)
 
 | Rank | Gap | Why deferred |
 | --- | --- | --- |
-| 1 | Auto-write `methodsmith_version` on every `method-setup` from marketplace install | Needs a supported, stable read of installed plugin version per harness (Claude cache vs Codex vs generated targets differ). |
+| 1 | Auto-detect marketplace version inside `method-setup` without user confirm | Harness-specific cache paths; `/method-update` stamp covers the post-install path. |
 | 2 | Behavioral eval case: citation snippet gate end-to-end | Script tests suffice for CI; live eval needs PubMed-free synthetic ledger fixture in `evals/methodsmith/cases/`. |
 | 3 | Trigger disambiguation: `method-lit-search` vs `method-pubmed` vs `method-evidence-map` | Partially addressed in research-state evidence-access; fuller trigger matrix is a 72-skill editorial pass. |
 | 4 | OpenScientist-style autonomous iteration in-repo | Rejected by design; human-led exploratory loop only. |
+| 5 | Fowler smell appendix in `method-review` | Optional; noise risk on R/Python analysis repos. |
 
 ## Decisions for J.C.
 
-1. **Version stamping policy** — Is `stack_profile.methodsmith_version` filled manually / at setup interview acceptable, or should `method-update` write it when it detects the installed plugin version?
-2. **Snippet strictness** — Should `audit-snippets` default to `--strict` (fail on unchecked) for submission-package gates, or keep mismatch-only as the hard fail?
+1. **Snippet strictness** — Should `audit-snippets` default to `--strict` (fail on unchecked) for submission-package gates, or keep mismatch-only as the hard fail?
+2. ~~**Version stamping policy**~~ — Closed: `/method-update` stamps when the installed version is known; setup still records it when known at interview.

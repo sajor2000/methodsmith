@@ -152,11 +152,11 @@ From `plugins/methodsmith/` and repo `AGENTS.md`:
 - `evals/methodsmith/skill-creator/method-research-state/evals.json`
 - Displayed skill counts (71 -> 72) where enforced by `tests/displayed-counts.test.ts`
 
-## Suggested follow-up PRs
+## Follow-ups landed in this PR
 
-1. `method-citations`: `audit snippets --ledger analysis/research-state.yaml` reusing snippet logic.
-2. `method-setup`: write `stack_profile.methodsmith_version` and git commit into config local template.
-3. `docs/setup.md`: section "Exploratory vs confirmatory paths" linking `method-research-state` vs `method-sprint`.
+1. `method-citations`: `audit-snippets` on ledger / research-state (plus presubmit / submission-package gates).
+2. `method-setup` + `method-update`: `stack_profile.methodsmith_version` in config template; stamp script at update time for sprint open provenance.
+3. `docs/setup.md`: exploratory vs confirmatory paths linking `method-research-state` vs `method-sprint`.
 
 ## Related: Matt Pocock skills (mattpocock/skills)
 

@@ -905,6 +905,15 @@ then open the next sprint with explicit SAP section scope.
 `research-state.yaml` vs locked SAP and open sprints). See
 `plugins/methodsmith/skills/method-workflow/references/lifecycle-paths.md`.
 
+After a marketplace update, run `/method-update` and accept the optional stamp
+of `stack_profile.methodsmith_version` into `.methodsmith/config.local.yaml` so
+sprint open records the build you are actually running.
+
+Contributor comparisons to external skill ecosystems (OpenScientist exploratory
+loop; Matt Pocock TDD / Spec-vs-Standards seams) live in
+`docs/gap-analysis-openscientist.md` and
+`docs/gap-analysis-matt-pocock-skills.md`.
+
 ### Current workflow safeguards
 
 The September 2026 upstream refresh tightened shared engineering behavior
