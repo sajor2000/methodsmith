@@ -30,12 +30,14 @@ def normalize_snippet(text: str) -> str:
 def validate_snippet(pmid: str, snippet: str, literature: list) -> str:
     abstract = None
     for row in literature:
+        if not isinstance(row, dict):
+            continue
         if str(row.get("pmid", "")).strip() == str(pmid).strip():
             abstract = str(row.get("abstract", "") or "")
             break
-    if abstract is None:
+    if abstract is None or not abstract.strip():
         return "unchecked"
-    if not snippet:
+    if not snippet or not normalize_snippet(snippet):
         return "mismatch"
     if snippet in abstract:
         return "verified"

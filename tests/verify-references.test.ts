@@ -289,4 +289,79 @@ describe("verify_references.py audit-snippets", () => {
     const result = run(root, ["audit-snippets", "--research-state", "state.yaml"])
     expect(result.code).toBe(0)
   })
+
+  test("treats empty cached abstract as unchecked not mismatch", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "" }],
+        records: [{ pmid: "12345", snippet: "Mortality was lower", claim: "benefit" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as {
+      summary: { verdict: string }
+      records: Array<{ snippet_status: string }>
+    }
+    expect(report.records[0]!.snippet_status).toBe("unchecked")
+    expect(report.summary.verdict).toBe("READY-WITH-REVIEW")
+  })
+
+  test("skips claim-only ledger rows that have no quote field", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower in the intervention arm." }],
+        records: [
+          { pmid: "12345", claim: "full-text supported claim", evidence_label: "full_text" },
+          { pmid: "12345", snippet: "Mortality was lower", claim: "quoted claim" },
+        ],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { n_total: number; verdict: string } }
+    expect(report.summary.n_total).toBe(1)
+    expect(report.summary.verdict).toBe("PASS")
+  })
+
+  test("rejects ledger missing records/citations keys", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "x" }],
+        entries: [{ pmid: "12345", snippet: "x" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(1)
+    expect(result.err).toContain("records")
+  })
+
+  test("does not PASS when ledger has records but no snippets to audit", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower." }],
+        records: [{ pmid: "12345", claim: "full text only" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { verdict: string; n_total: number } }
+    expect(report.summary.n_total).toBe(0)
+    expect(report.summary.verdict).toBe("READY-WITH-REVIEW")
+  })
+
+  test("rejects both --research-state and --ledger together", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({ records: [] }),
+      "state.yaml": "literature: []\nfindings: []\n",
+    })
+    const result = run(root, [
+      "audit-snippets",
+      "--ledger",
+      "ledger.json",
+      "--research-state",
+      "state.yaml",
+    ])
+    expect(result.code).not.toBe(0)
+  })
 })

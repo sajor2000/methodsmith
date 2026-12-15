@@ -68,7 +68,7 @@ Paperclip evidence strengthens source support; it does not replace PubMed identi
 
 ### 3. Create the citation ledger
 
-Create a local ledger beside the manuscript package, for example `manuscript/citations/citation-ledger.json` or `analysis/citations/citation-ledger.json`. Each record must include:
+Create a local ledger beside the manuscript package, for example `manuscript/citations/citation-ledger.json` or `analysis/citations/citation-ledger.json`. Use a top-level `records` array (alias: `citations`) for claim rows; optional top-level `literature` holds cached abstracts for snippet gates. Each record must include:
 
 - stable key and manuscript location;
 - claim text or claim summary;

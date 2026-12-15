@@ -575,9 +575,10 @@ def validate_snippet(pmid: str, snippet: str, literature: list) -> str:
         if str(row.get("pmid", "")).strip() == str(pmid).strip():
             abstract = str(row.get("abstract", "") or "")
             break
-    if abstract is None:
+    # Missing PMID or empty abstract: author must fetch text before quote checks.
+    if abstract is None or not abstract.strip():
         return "unchecked"
-    if not snippet:
+    if not snippet or not normalize_snippet(snippet):
         return "mismatch"
     if snippet in abstract:
         return "verified"
@@ -610,11 +611,29 @@ def collect_snippets_from_ledger(data: dict, literature_extra: list | None) -> t
     literature = list(data.get("literature") or [])
     if literature_extra:
         literature = list(literature_extra) + literature
-    rows = data.get("records") or data.get("citations") or []
+    if "records" not in data and "citations" not in data:
+        raise InputError(
+            "ledger must include a top-level 'records' (or 'citations') array; "
+            "see method-citations SKILL.md section 3"
+        )
+    rows = data.get("records") if "records" in data else data.get("citations")
+    if rows is None:
+        rows = []
+    if not isinstance(rows, list):
+        raise InputError("ledger 'records'/'citations' must be an array")
     records = []
     for ri, row in enumerate(rows):
-        snippet = row.get("snippet") or row.get("quote") or row.get("abstract_quote")
-        if snippet is None and not row.get("claim"):
+        if not isinstance(row, dict):
+            continue
+        # Quote checks apply only when a quote field is present; claim-only /
+        # full-text rows are skipped (not treated as empty-snippet mismatches).
+        if "snippet" in row:
+            snippet = row.get("snippet")
+        elif "quote" in row:
+            snippet = row.get("quote")
+        elif "abstract_quote" in row:
+            snippet = row.get("abstract_quote")
+        else:
             continue
         pmid = row.get("pmid")
         if pmid is None:
@@ -648,7 +667,9 @@ def summarize_snippet_records(records: list) -> dict:
     n_warn = counts["unchecked"]
     if n_fail:
         verdict = "FAIL"
-    elif n_warn:
+    elif n_warn or len(records) == 0:
+        # Zero audited quotes is not a silent PASS: author should confirm there
+        # were no abstract snippets to gate (or fix a mis-keyed ledger).
         verdict = "READY-WITH-REVIEW"
     else:
         verdict = "PASS"
@@ -690,6 +711,8 @@ def load_literature_file(path: str) -> list:
 def audit_snippets_cmd(args) -> int:
     literature: list = []
     snippet_rows: list = []
+    if args.research_state and args.ledger:
+        raise InputError("pass only one of --research-state or --ledger (run twice to audit both)")
     if args.research_state:
         if yaml is None:
             raise InputError("PyYAML required for --research-state")

@@ -135,4 +135,47 @@ analysis_log: []
     const report = await readFile(path.join(root, "analysis", "research-state-validation-report.md"), "utf8")
     expect(report).toContain("Result: READY")
   })
+
+  test("treats empty literature abstract as unchecked warning not blocker", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "research-state-empty-abs-"))
+    tempRoots.push(root)
+    await mkdir(path.join(root, "analysis"), { recursive: true })
+    await writeFile(
+      path.join(root, "analysis", "research-state.yaml"),
+      `
+config:
+  research_question: "Test question"
+  max_iterations: 3
+iteration: 1
+literature:
+  - id: L001
+    pmid: "12345678"
+    title: "Example"
+    abstract: ""
+findings:
+  - id: F001
+    title: "Ok"
+    evidence: "d=0.5"
+    iteration_discovered: 1
+    citations:
+      - pmid: "12345678"
+        snippet: "Hypothermia reduces metabolic rate."
+        explanation: "needs abstract"
+hypotheses: []
+analysis_log: []
+`.trimStart(),
+    )
+
+    const proc = Bun.spawn([
+      "python3",
+      scriptPath,
+      "--project-root",
+      root,
+    ], { stdout: "pipe", stderr: "pipe" })
+
+    expect(await proc.exited).toBe(0)
+    const report = await readFile(path.join(root, "analysis", "research-state-validation-report.md"), "utf8")
+    expect(report).toContain("Result: READY-WITH-REVIEW")
+    expect(report).not.toContain("snippet not found")
+  })
 })
