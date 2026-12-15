@@ -239,3 +239,129 @@ describe("reference integrity gate", () => {
     expect(report.records[0]!.lookup_source).toBe("CrossRef")
   })
 })
+
+describe("verify_references.py audit-snippets", () => {
+  test("passes when snippets match cached abstracts in a ledger", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower in the intervention arm." }],
+        records: [
+          { pmid: "12345", snippet: "Mortality was lower", claim: "mortality benefit" },
+        ],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { verdict: string; n_mismatch: number } }
+    expect(report.summary.verdict).toBe("PASS")
+    expect(report.summary.n_mismatch).toBe(0)
+  })
+
+  test("exits 2 on snippet mismatch", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "No difference in mortality." }],
+        records: [{ pmid: "12345", snippet: "Large mortality reduction", claim: "benefit" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(2)
+    const report = JSON.parse(result.out) as { records: Array<{ snippet_status: string }> }
+    expect(report.records[0]!.snippet_status).toBe("mismatch")
+  })
+
+  test("reads research-state shaped YAML when PyYAML is available", () => {
+    const root = workspace({
+      "state.yaml": [
+        "literature:",
+        "  - pmid: '999'",
+        "    abstract: 'Hazard ratio 0.78 for the primary endpoint.'",
+        "findings:",
+        "  - id: F1",
+        "    title: Primary",
+        "    evidence: HR 0.78",
+        "    citations:",
+        "      - pmid: '999'",
+        "        snippet: Hazard ratio 0.78",
+        "",
+      ].join("\n"),
+    })
+    const result = run(root, ["audit-snippets", "--research-state", "state.yaml"])
+    expect(result.code).toBe(0)
+  })
+
+  test("treats empty cached abstract as unchecked not mismatch", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "" }],
+        records: [{ pmid: "12345", snippet: "Mortality was lower", claim: "benefit" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as {
+      summary: { verdict: string }
+      records: Array<{ snippet_status: string }>
+    }
+    expect(report.records[0]!.snippet_status).toBe("unchecked")
+    expect(report.summary.verdict).toBe("READY-WITH-REVIEW")
+  })
+
+  test("skips claim-only ledger rows that have no quote field", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower in the intervention arm." }],
+        records: [
+          { pmid: "12345", claim: "full-text supported claim", evidence_label: "full_text" },
+          { pmid: "12345", snippet: "Mortality was lower", claim: "quoted claim" },
+        ],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { n_total: number; verdict: string } }
+    expect(report.summary.n_total).toBe(1)
+    expect(report.summary.verdict).toBe("PASS")
+  })
+
+  test("rejects ledger missing records/citations keys", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "x" }],
+        entries: [{ pmid: "12345", snippet: "x" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(1)
+    expect(result.err).toContain("records")
+  })
+
+  test("does not PASS when ledger has records but no snippets to audit", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower." }],
+        records: [{ pmid: "12345", claim: "full text only" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { verdict: string; n_total: number } }
+    expect(report.summary.n_total).toBe(0)
+    expect(report.summary.verdict).toBe("READY-WITH-REVIEW")
+  })
+
+  test("rejects both --research-state and --ledger together", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({ records: [] }),
+      "state.yaml": "literature: []\nfindings: []\n",
+    })
+    const result = run(root, [
+      "audit-snippets",
+      "--ledger",
+      "ledger.json",
+      "--research-state",
+      "state.yaml",
+    ])
+    expect(result.code).not.toBe(0)
+  })
+})

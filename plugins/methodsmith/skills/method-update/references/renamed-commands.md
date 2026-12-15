@@ -61,6 +61,7 @@ Methodsmith 5.0 renamed every command and agent from the `method-` prefix to
 | `/ce-report-bug` | `/method-report-bug` |
 | `/ce-research-question` | `/method-question` |
 | `/ce-resolve-pr-feedback` | `/method-resolve-feedback` |
+| `/ce-research-state` | `/method-research-state` |
 | `/ce-review-pack` | `/method-signoff` |
 | `/ce-rstats` | `/method-r` |
 | `/ce-sap-tabular` | `/method-sap-workbook` |

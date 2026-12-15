@@ -1,0 +1,82 @@
+[
+  {
+    "query": "We're exploring metabolomics before any SAP. Track hypothesis H002 and keep PubMed abstracts in analysis/research-state.yaml",
+    "should_trigger": true
+  },
+  {
+    "query": "Initialize exploratory research state for our pilot AKI question and log each analysis iteration",
+    "should_trigger": true
+  },
+  {
+    "query": "Run validate_research_state.py on analysis/research-state.yaml -- the finding cites a PMID snippet",
+    "should_trigger": true
+  },
+  {
+    "query": "Add finding F003 with a literature quote; validate the snippet is in the cached abstract",
+    "should_trigger": true
+  },
+  {
+    "query": "We rejected H004 last week -- update research state and suggest the next hypothesis to test",
+    "should_trigger": true
+  },
+  {
+    "query": "Exploratory loop: should we stop iterating or draft an SAP? Check stopping criteria against our research state",
+    "should_trigger": true
+  },
+  {
+    "query": "method-research-state: record literature from today's PubMed search before we cite anything in the write-up",
+    "should_trigger": true
+  },
+  {
+    "query": "Pilot omics work only -- no sprint yet. Maintain hypotheses and findings in the YAML state file",
+    "should_trigger": true
+  },
+  {
+    "query": "Validate citation snippets in our exploratory findings before background drafting",
+    "should_trigger": true
+  },
+  {
+    "query": "Create analysis/research-state.yaml from our research question and max 8 iterations",
+    "should_trigger": true
+  },
+  {
+    "query": "Open sprint-03 for SAP-3.2 with reviewer mk -- data wave locked",
+    "should_trigger": false
+  },
+  {
+    "query": "Build a PubMed evidence map for SAP section 5 background claims",
+    "should_trigger": false
+  },
+  {
+    "query": "Review the Cox model PR for leakage and multiplicity before merge",
+    "should_trigger": false
+  },
+  {
+    "query": "Write the statistical analysis plan for our observational cohort study",
+    "should_trigger": false
+  },
+  {
+    "query": "Close sprint-02 and run the sprint audit reviewer on planned outputs",
+    "should_trigger": false
+  },
+  {
+    "query": "Grill me on the study hypothesis before we lock the SAP",
+    "should_trigger": false
+  },
+  {
+    "query": "Generate Table 1 from the SAP variables catalog",
+    "should_trigger": false
+  },
+  {
+    "query": "Run method-numbers check on the manuscript registry",
+    "should_trigger": false
+  },
+  {
+    "query": "Pool effect sizes from prior papers for our power calculation",
+    "should_trigger": false
+  },
+  {
+    "query": "Assemble the submission package manifest for JAMA",
+    "should_trigger": false
+  }
+]

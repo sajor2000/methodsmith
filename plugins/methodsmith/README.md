@@ -8,7 +8,7 @@ numbers to their analysis code. Built for clinical statistics, machine learning,
 and meta-analysis. Your team keeps scientific judgment and responsibility for
 the results.
 
-**71 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
+**72 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
 Code, Codex, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
@@ -63,7 +63,7 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Component | Count |
 |-----------|-------|
 | Agents | 53 |
-| Skills | 71 |
+| Skills | 72 |
 
 Publication workflows use shared artifact registries and publication profiles so tables, figures, manuscript packages, registry exports, review packs, and signoff ledgers stay consistent. The initial publication profiles are JAMA and generic biomedical.
 
@@ -294,6 +294,7 @@ guardrails.
 | `/method-setup` | Configure the stack profile, diagnose the environment including obsolete Codex tool maps, and bootstrap project config |
 | `/method-update` | Check whether methodsmith is current and get the exact update command for your harness |
 | `/method-workflow` | Lifecycle navigator -- shows ordered skill sequence for your project type, data layer, and language; detects progress and recommends next step |
+| `/method-research-state` | Exploratory hypothesis loop state: hypotheses, findings, cached literature abstracts, analysis log, and validated citation snippets at `analysis/research-state.yaml` |
 
 ## Scripts
 

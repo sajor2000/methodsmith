@@ -13,7 +13,7 @@ argument-hint: "[mode:agent] [blank to review current branch, or provide PR link
 - **Output:** Prioritized P0-P3 findings, applied safe fixes when allowed, residual work, and verification summary.
 - **Ask only if:** Only in interactive mode when a routing decision materially changes whether to apply, defer, file, or ignore findings.
 - **Do not do:** Do not invent findings without evidence, mutate in report-only mode, or merge/push without explicit workflow routing.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Prefer repo evidence. Ask one decision-changing question at a time (blocking UI when available; else numbered choices).
 
 ## Mode Detection and Arguments
 
@@ -136,7 +136,7 @@ Run one independent validator per surviving finding (budget: 15) using `referenc
 
 ### Stage 6: Synthesize and present
 
-Read `references/synthesis-and-output.md` and `references/review-output-template.md`, apply their quality gates, and render: pipe-delimited severity tables (interactive, autofix, report-only), the structured text envelope (headless), or only the JSON contract below (`mode:agent`). No time estimates.
+Read `references/synthesis-and-output.md`, `references/spec-standards-axes.md`, and `references/review-output-template.md`; apply quality gates and render: pipe-delimited severity tables (interactive, autofix, report-only), the structured text envelope (headless), or only the JSON contract below (`mode:agent`). No time estimates.
 
 ### JSON output format (`mode:agent` only)
 

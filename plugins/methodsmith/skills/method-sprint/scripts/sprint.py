@@ -72,6 +72,40 @@ def git_head() -> str | None:
         return None
 
 
+def methodsmith_version_stamp() -> str | None:
+    """Best-effort plugin version for sprint reproducibility."""
+    root = repo_root()
+    config = root / ".methodsmith" / "config.local.yaml"
+    if config.exists():
+        try:
+            data = yaml.safe_load(config.read_text()) or {}
+            stack = data.get("stack_profile") or {}
+            version = stack.get("methodsmith_version")
+            if version:
+                return str(version)
+        except Exception:
+            pass
+    for rel in ("package.json",):
+        pkg = root / rel
+        if not pkg.exists():
+            continue
+        try:
+            data = json.loads(pkg.read_text())
+            if data.get("name") == "methodsmith" and data.get("version"):
+                return str(data["version"])
+        except Exception:
+            pass
+    plugin = root / "plugins" / "methodsmith" / ".claude-plugin" / "plugin.json"
+    if plugin.exists():
+        try:
+            data = json.loads(plugin.read_text())
+            if data.get("version"):
+                return str(data["version"])
+        except Exception:
+            pass
+    return None
+
+
 def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -90,6 +124,7 @@ def open_sprint(name: str, scope: list[str], reviewer: str) -> int:
     if find(log, name):
         print(f"refusing: sprint '{name}' already exists.", file=sys.stderr)
         return 1
+    version = methodsmith_version_stamp()
     sprint = {
         "name":         name,
         "status":       "open",
@@ -97,13 +132,15 @@ def open_sprint(name: str, scope: list[str], reviewer: str) -> int:
         "reviewer":     reviewer,
         "opened_at":    now_iso(),
         "commit_open":  git_head(),
+        "methodsmith_version": version,
         "outputs_planned": [],
         "outputs_actual":  [],
     }
     log["sprints"].append(sprint)
     save_log(log)
+    version_part = f" methodsmith_version={version}" if version else ""
     print(f"__CE_SPRINT__ action=open name={name} reviewer={reviewer} "
-          f"scope={','.join(scope)} commit={sprint['commit_open']}")
+          f"scope={','.join(scope)} commit={sprint['commit_open']}{version_part}")
     return 0
 
 

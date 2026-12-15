@@ -1,0 +1,51 @@
+# analysis/research-state.yaml schema
+# Exploratory hypothesis/findings state (human-led; not a substitute for SAP or sprint-log.yaml)
+
+config:
+  research_question: string       # required
+  max_iterations: integer         # required, >= 1
+  started_at: ISO8601             # optional
+  study_id: string                # optional slug
+
+iteration: integer                  # current iteration counter, >= 1
+
+hypotheses:
+  - id: string                      # e.g. H001; unique
+    statement: string
+    status: pending|testing|supported|rejected
+    iteration_proposed: integer
+    tested_at_iteration: integer    # optional
+    result_summary: string          # optional
+    spawned_from: string            # optional hypothesis id
+
+findings:
+  - id: string                      # e.g. F001; unique
+    title: string
+    evidence: string
+    iteration_discovered: integer
+    supporting_hypotheses: [string]
+    citations:
+      - pmid: string
+        snippet: string             # exact quote from literature[].abstract
+        explanation: string
+        validation_status: string   # set by validator: verified|verified_normalized|mismatch|unchecked
+
+literature:
+  - id: string                      # e.g. L001; unique
+    pmid: string
+    title: string
+    abstract: string
+    search_query: string            # optional
+    retrieved_at: ISO8601           # optional
+
+analysis_log:
+  - iteration: integer
+    timestamp: ISO8601
+    action: string
+    description: string             # optional
+    artifact: string                # optional project-relative path
+
+iteration_summaries:
+  - iteration: integer
+    summary: string
+    recorded_at: ISO8601
