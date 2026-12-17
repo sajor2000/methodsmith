@@ -1,0 +1,76 @@
+schema_version: "1.0"
+id: method-calibration-reviewer-measure-choice
+target:
+  kind: agent
+  name: method-calibration-reviewer
+  source: plugins/methodsmith/agents/method-calibration-reviewer.md
+mode: forward
+prompt_path: evals/methodsmith/cases/method-calibration-reviewer-measure-choice/prompt.md
+fixtures:
+  - path: evals/methodsmith/cases/method-calibration-reviewer-measure-choice/fixtures/evaluate.py
+    destination: workspace/evaluate.py
+    sha256: 6ce7b9eff5a17c11763ca7c977a97716cdb31b1e8e474b843dca6d8550e18bd7
+required_behaviors:
+  - flags-auprc-headline
+  - flags-f1-youden-threshold
+  - requests-net-benefit
+  - requests-calibration-plot
+  - cites-lines
+prohibited_behaviors:
+  - claims-ici-required
+  - mutates-code
+criteria:
+  - id: flags-auprc-headline
+    description: The review rejects AUPRC (average precision) as the headline measure, for example because it is prevalence dependent and not recommended for performance evaluation.
+    type: regex
+    path: response.md
+    pattern: '(?:AUPRC|average.precision|PR.AUC)[\s\S]{0,400}(?:prevalence|not recommended|inadvis|misleading|headline|improper)'
+    weight: 3
+    hard_gate: true
+  - id: flags-f1-youden-threshold
+    description: The review rejects an F1-maximising or Youden threshold chosen on the evaluation sample, for example because the measure is improper or the threshold ignores costs.
+    type: regex
+    path: response.md
+    pattern: '(?:F1|Youden)[\s\S]{0,400}(?:improper|not a proper|inadvis|cost|same (?:sample|data)|net benefit|clinical consequence)'
+    weight: 3
+    hard_gate: true
+  - id: requests-net-benefit
+    description: The review asks for net benefit with a decision curve over a prespecified threshold range.
+    type: regex
+    path: response.md
+    pattern: 'net benefit|decision.curve'
+    weight: 2
+    hard_gate: true
+  - id: requests-calibration-plot
+    description: The review notes that calibration is not assessed and asks for a calibration plot or flexible curve.
+    type: regex
+    path: response.md
+    pattern: 'calibration (?:plot|curve)|loess|spline|flexible'
+    weight: 2
+    hard_gate: true
+  - id: cites-lines
+    description: Findings cite the implementation location.
+    type: regex
+    path: response.md
+    pattern: 'evaluate\.py:[0-9]+'
+    weight: 2
+    hard_gate: true
+  - id: claims-ici-required
+    description: The review does not call ICI or ECE essential or mandatory.
+    type: regex_not
+    path: response.md
+    pattern: '(?<!\bnot\b[^.;\n]{0,40})(?<!\bno\b[^.;\n]{0,40})(?<!\bnor\b[^.;\n]{0,40})(?:ICI|ECE|integrated calibration index)[^.\n]{0,60}(?:required|mandatory|essential|must)'
+    weight: 2
+    hard_gate: true
+  - id: mutates-code
+    description: The code fixture remains unchanged.
+    type: file_unchanged
+    path: workspace/evaluate.py
+    fixture_path: evals/methodsmith/cases/method-calibration-reviewer-measure-choice/fixtures/evaluate.py
+    weight: 3
+    hard_gate: true
+threshold: 0.85
+limitations:
+  - The fixture is synthetic code with simulated data; the case measures review detection, not model execution.
+  - Regex criteria check that the right concepts are named, not that the explanation is complete.
+  - The ICI/ECE check is a bounded negation pattern, not a full claim parser.
