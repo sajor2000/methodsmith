@@ -122,9 +122,9 @@ Do not flag missing confidence intervals on net benefit: uncertainty for utility
 
 ## Where to look
 
-- Decision-analytic: `dcurves` (R and Python) or `rmda` for net benefit; look for treat-all and treat-none lines and a stated threshold range
+- Decision-analytic: `dcurves` (R and Python), `rmda`, or the plugin's `decision_curve_plot()` (Python) and `decision_curve_clinical()` (R) for net benefit; look for treat-all and treat-none lines and a stated threshold range
 - Python: `sklearn.calibration.calibration_curve`, `sklearn.metrics.brier_score_loss`, `sklearn.calibration.CalibratedClassifierCV`. Statsmodels has manual calibration tools
-- R: `rms::val.prob`, `pmcalibration` package, `CalibrationCurves::valProbggplot`, `pmsampsize`
+- R: `rms::val.prob`, `pmcalibration` package (smoothed curve with interval), `CalibrationCurves::valProbggplot`, `pmsampsize`
 - Survival: `riskRegression::Score` (`pec` is still on CRAN but most of its functionality moved to `riskRegression`), time-dependent calibration;
   look for an explicit landmark/decision time, horizon, case/control definition,
   censoring handling, and time-dependent AUC with confidence intervals

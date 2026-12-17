@@ -66,8 +66,8 @@ When `__CE_EFFECT_SIZE__` is absent and `--effect-size` is also absent, ask the 
 | Cluster RCT (parallel) | design effect, unequal-size correction | `clusterPower` | manual (formula in cheatsheet) |
 | Stepped-wedge cluster RCT | Hussey-Hughes | `swCRTdesign::swPwr` | manual |
 | Mixed-effects (longitudinal) | Liu/Liang | `longpower` | manual |
-| Prediction model (development) | Riley criteria (EPV >= 10 alone is too lenient) | `pmsampsize::pmsampsize` | manual |
-| Prediction model (external validation or evaluation) | Riley precision criteria for O:E, calibration slope, c-statistic, and net benefit (binary outcome) | `pmvalsampsize::pmvalsampsize` | manual (iterative; see cheatsheet) |
+| Prediction model (development) | Riley criteria (EPV >= 10 alone is too lenient) | `pmsampsize::pmsampsize` | `pmsampsize` (PyPI port; verify against the R output) |
+| Prediction model (external validation or evaluation) | Riley precision criteria for O:E, calibration slope, c-statistic, and net benefit (binary outcome) | `pmvalsampsize::pmvalsampsize` | `pmvalsampsize` (PyPI port, binary outcomes; verify against the R output) |
 | Diagnostic accuracy | exact binomial CI on sens/spec | `MKmisc` or hand-roll | `statsmodels.stats.proportion.proportion_confint` |
 | Non-inferiority | one one-sided test against margin M, prespecified α (often 0.025 in confirmatory clinical NI) | `pwr::pwr.t.test(d = (M + true_diff)/sd, sig.level = alpha, alternative = "greater")` | `TTestIndPower(..., alternative="larger")` |
 | Equivalence | TOST, prespecified α at each margin; framework-specific CI = 100(1-2α)% | `TOSTER::power_t_TOST` (replaces deprecated `powerTOSTtwo`) | manual (formula in cheatsheet); statsmodels `ttost_ind` analyses but has no TOST power solver |

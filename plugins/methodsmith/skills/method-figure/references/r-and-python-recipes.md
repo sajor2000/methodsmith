@@ -153,9 +153,9 @@ Python: `roc_plot(y_true, y_score, label="Model", auc_ci=(0.77, 0.85))`; `calibr
 
 A binary risk model's core figure set is the ROC or AUROC summary, a smoothed calibration plot, a decision curve, and a predicted-risk distribution by outcome (Van Calster et al., Lancet Digit Health 2025, PMID 41391983). Fix the threshold range from clinical consequences before looking at results; show treat-all and treat-none; draw net benefit as a curve without a confidence band.
 
-R: `dcurves::dca(outcome ~ risk, data = df, thresholds = seq(0.01, 0.5, 0.01))` then `plot()`, or compute net benefit as `TP/n - FP/n * t/(1 - t)`. Risk distribution: `ggplot(df, aes(risk, fill = factor(outcome))) + geom_density(alpha = 0.45)` with group sizes in the legend labels.
+R (after `source("analysis/scripts/theme_clinical.R")`): `calibration_plot_clinical(df, "outcome", "risk")` draws a loess curve with a 95% band and a rug of predictions; `decision_curve_clinical(df, "outcome", c("risk_a", "risk_b"), thresholds = seq(0.05, 0.30, 0.01))` draws net benefit for one or more models against treat-all and treat-none; `risk_distribution_clinical(df, "outcome", "risk")` draws density-scaled histograms per outcome with group sizes in the legend. All three return ggplot objects, so combine with `patchwork` and export with `save_figure()`. The `dcurves` package (`dcurves::dca(outcome ~ risk, data = df, thresholds = seq(0.01, 0.5, 0.01))`) and `pmcalibration` (smoothed calibration with intervals) are alternatives when installed.
 
-Python: `fig, ax = decision_curve_plot(y_true, y_prob, thresholds=np.linspace(0.05, 0.30, 26), label="Model")`; call it again on the same `ax` with another `label` to compare models. `risk_distribution_plot(y_true, y_prob, bins=20)` draws density-scaled histograms per outcome with group sizes in the legend.
+Python: `fig, ax = decision_curve_plot(y_true, y_prob, thresholds=np.linspace(0.05, 0.30, 26), label="Model")`; call it again on the same `ax` with another `label` to compare models. `risk_distribution_plot(y_true, y_prob, bins=20)` draws density-scaled histograms per outcome with group sizes in the legend. For the smoothed calibration curve use `calibration_plot(..., smoother="lowess")`, which adds a bootstrap 95% band (`ci_boot=200`; needs statsmodels). The `dcurves` PyPI package is an alternative for decision curves.
 
 ## Flow diagram
 

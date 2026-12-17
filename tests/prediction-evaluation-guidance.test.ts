@@ -125,3 +125,85 @@ print("ok")
     }
   })
 })
+
+describe("R and Python parity for the core evaluation plots", () => {
+  const assets = path.join(plugin, "skills", "method-figure", "assets")
+
+  test("the evaluation reference gives an R and a Python tool for every core item", async () => {
+    const doc = await read("skills", "method-model-choice", "references", "performance-evaluation.md")
+    const table = doc.slice(doc.indexOf("## Tooling by language"))
+    for (const tool of [
+      "decision_curve_clinical()",
+      "decision_curve_plot()",
+      "calibration_plot_clinical()",
+      "risk_distribution_clinical()",
+      "risk_distribution_plot()",
+      "pmvalsampsize::pmvalsampsize()",
+      "`pmvalsampsize` (PyPI",
+    ]) {
+      expect(table).toContain(tool)
+    }
+    const figure = await read("skills", "method-figure", "SKILL.md")
+    for (const fn of ["decision_curve_clinical()", "decision_curve_plot()", "risk_distribution_clinical()", "risk_distribution_plot()"]) {
+      expect(figure).toContain(fn)
+    }
+  })
+
+  test("the Python lowess calibration curve tracks a rare outcome and draws a bootstrap band", async () => {
+    const probe = Bun.spawnSync(["python3", "-c", "import numpy, matplotlib, sklearn, statsmodels"])
+    if (probe.exitCode !== 0) return // optional scientific stack not installed: skip
+
+    const script = `
+import sys
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+sys.path.insert(0, ${JSON.stringify(assets)})
+import clinical_style as cs
+
+rng = np.random.default_rng(1)
+p = 1 / (1 + np.exp(-rng.normal(-2.5, 1.2, 3000)))
+y = rng.binomial(1, p)
+fig, ax = cs.calibration_plot(y, p, smoother="lowess", ci_boot=30)
+curve = [ln for ln in ax.lines if ln.get_label() == "Model (LOWESS)"][0]
+yd = np.asarray(curve.get_ydata())
+# Robustness iterations flatten a rare binary outcome to zero; the curve must rise with risk.
+assert yd.max() > 0.3, yd.max()
+assert len(ax.collections) >= 1, len(ax.collections)  # the bootstrap band
+print("ok")
+`
+    const proc = Bun.spawnSync(["python3", "-c", script])
+    expect(proc.stderr.toString()).toBe("")
+    expect(proc.stdout.toString().trim()).toBe("ok")
+  })
+
+  test("the R helpers compute net benefit in closed form and render", async () => {
+    const probe = Bun.spawnSync(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])
+    if (probe.exitCode !== 0) return // R or ggplot2 not installed: skip
+
+    const script = `
+source(${JSON.stringify(path.join(assets, "theme_clinical.R"))})
+set.seed(1)
+n <- 400
+d <- data.frame(risk = plogis(rnorm(n, -1.5, 1)))
+d$y <- rbinom(n, 1, d$risk)
+t <- 0.25
+b <- decision_curve_clinical(d, "y", "risk", thresholds = t)
+fl <- d$risk >= t
+nb <- sum(fl & d$y == 1) / n - sum(fl & d$y == 0) / n * t / (1 - t)
+stopifnot(abs(b$data$nb[b$data$model == "risk"] - nb) < 1e-12)
+stopifnot(abs(b$data$nb[b$data$model == "Treat all"] - (mean(d$y) - (1 - mean(d$y)) * t / (1 - t))) < 1e-12)
+stopifnot(b$data$nb[b$data$model == "Treat none"] == 0)
+res <- try(decision_curve_clinical(d, "y", "risk", thresholds = 1), silent = TRUE)
+stopifnot(inherits(res, "try-error"))
+out <- tempfile(fileext = ".png")
+for (g in list(calibration_plot_clinical(d, "y", "risk"), risk_distribution_clinical(d, "y", "risk"), b)) {
+  ggplot2::ggsave(out, g, width = 3.5, height = 3.5, dpi = 50)
+  stopifnot(file.exists(out))
+}
+cat("ok\n")
+`
+    const proc = Bun.spawnSync(["Rscript", "-e", script])
+    expect(proc.stdout.toString().trim()).toBe("ok")
+  })
+})

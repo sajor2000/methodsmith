@@ -7,7 +7,8 @@
 #
 # Required: ggplot2 (>= 3.5), systemfonts.
 # Optional: ragg (PNG/TIFF), ggsurvfit or survminer (Kaplan-Meier), patchwork
-#           (multi-panel), pROC (ROC), consort (flow diagrams).
+#           (multi-panel), pROC (ROC), consort (flow diagrams). The prediction-model
+#           helpers (calibration, decision curve, risk distribution) need only ggplot2.
 #
 # Recommended use: copy this file into the project (for example
 # analysis/scripts/theme_clinical.R) so the figure stays reproducible without the
@@ -334,6 +335,90 @@ forest_plot_clinical <- function(data, estimate, lower, upper, label, n = NULL, 
   patchwork::wrap_plots(left, main, right, patchwork::plot_spacer(), fav, patchwork::plot_spacer(),
                         ncol = 3, widths = widths,
                         heights = grid::unit(c(1, fav_h), c("null", "in")))
+}
+
+# Prediction-model core plots (Van Calster et al., Lancet Digit Health 2025,
+# PMID 41391983). `data` is a data frame; `outcome` is the name of a 0/1 column;
+# `risk` is the name of a predicted-risk column (a character vector of names for
+# decision_curve_clinical to compare models). Base R and ggplot2 only.
+
+# Smoothed calibration: loess of the outcome on the predicted risk with a 95%
+# band over the central 95% of predictions, a 45-degree reference, and a rug of
+# the predicted risks (Van Calster et al., BMC Med 2019, PMID 31842878). Add a
+# histogram panel with patchwork if wanted.
+calibration_plot_clinical <- function(data, outcome, risk, span = 0.75, n_grid = 100) {
+  y <- data[[outcome]]
+  p <- data[[risk]]
+  fit <- stats::loess(y ~ p, span = span, degree = 2)
+  grid <- seq(stats::quantile(p, 0.025), stats::quantile(p, 0.975), length.out = n_grid)
+  pred <- stats::predict(fit, newdata = data.frame(p = grid), se = TRUE)
+  curve <- data.frame(
+    risk = grid,
+    obs = pred$fit,
+    lo = pmax(0, pred$fit - 1.96 * pred$se.fit),
+    hi = pmin(1, pred$fit + 1.96 * pred$se.fit)
+  )
+  ggplot2::ggplot(curve, ggplot2::aes(risk, obs)) +
+    ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "gray50", linewidth = 0.4) +
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = lo, ymax = hi), fill = clinical_palette[1], alpha = 0.2) +
+    ggplot2::geom_line(colour = clinical_palette[1]) +
+    ggplot2::geom_rug(data = data.frame(risk = p), ggplot2::aes(x = risk), inherit.aes = FALSE,
+                      alpha = 0.15, sides = "b") +
+    ggplot2::coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
+    ggplot2::labs(x = "Predicted Risk", y = "Observed Proportion") +
+    theme_clinical()
+}
+
+# Decision curve: net benefit = TP/n - FP/n * t/(1 - t) against treat-all and
+# treat-none (Vickers & Elkin 2006, PMID 17099194). No confidence band: interval
+# estimation for net benefit is still debated (PMID 41391983). Fix `thresholds`
+# from clinical consequences before looking at results.
+decision_curve_clinical <- function(data, outcome, risk, thresholds = seq(0.01, 0.5, by = 0.01)) {
+  stopifnot(all(thresholds > 0 & thresholds < 1))
+  y <- data[[outcome]]
+  n <- length(y)
+  prev <- mean(y)
+  odds <- thresholds / (1 - thresholds)
+  rows <- list(
+    data.frame(threshold = thresholds, nb = prev - (1 - prev) * odds, model = "Treat all"),
+    data.frame(threshold = thresholds, nb = 0, model = "Treat none")
+  )
+  for (r in risk) {
+    p <- data[[r]]
+    nb <- vapply(seq_along(thresholds), function(i) {
+      flag <- p >= thresholds[i]
+      sum(flag & y == 1) / n - sum(flag & y == 0) / n * odds[i]
+    }, numeric(1))
+    rows[[length(rows) + 1]] <- data.frame(threshold = thresholds, nb = nb, model = r)
+  }
+  curves <- do.call(rbind, rows)
+  curves$model <- factor(curves$model, levels = c(risk, "Treat all", "Treat none"))
+  colours <- c(stats::setNames(clinical_palette[seq_along(risk)], risk),
+               "Treat all" = "gray50", "Treat none" = "black")
+  ggplot2::ggplot(curves, ggplot2::aes(threshold, nb, colour = model, linetype = model)) +
+    ggplot2::geom_line() +
+    ggplot2::scale_colour_manual(values = colours, name = NULL) +
+    ggplot2::scale_linetype_manual(values = c(stats::setNames(rep("solid", length(risk)), risk),
+                                              "Treat all" = "dashed", "Treat none" = "solid"), name = NULL) +
+    ggplot2::coord_cartesian(ylim = c(-0.05, max(prev * 1.1, 0.05))) +
+    ggplot2::labs(x = "Threshold Probability", y = "Net Benefit") +
+    theme_clinical()
+}
+
+# Predicted-risk distribution for each outcome category, density-scaled so a rare
+# outcome stays visible; group sizes appear in the legend.
+risk_distribution_clinical <- function(data, outcome, risk, bins = 20,
+                                       labels = c("No event", "Event")) {
+  d <- data.frame(risk = data[[risk]], group = factor(data[[outcome]], levels = c(0, 1)))
+  counts <- table(d$group)
+  levels(d$group) <- sprintf("%s (n = %d)", labels, as.integer(counts))
+  ggplot2::ggplot(d, ggplot2::aes(risk, fill = group)) +
+    ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)), bins = bins,
+                            boundary = 0, alpha = 0.5, position = "identity") +
+    ggplot2::scale_fill_manual(values = clinical_palette[c(2, 1)], name = NULL) +
+    ggplot2::scale_x_continuous(limits = c(0, 1)) +
+    ggplot2::labs(x = "Predicted Risk", y = "Density") +
+    theme_clinical()
 }
 
 # Export at final size. PDF uses cairo_pdf (embeds fonts); SVG uses svglite when

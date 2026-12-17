@@ -604,6 +604,8 @@ def calibration_plot(
     intercept_slope: tuple[float, float] | None = None,
     histogram: bool = True,
     smoother: str | None = None,
+    ci_boot: int = 200,
+    seed: int = 0,
 ):
     """Calibration curve with diagonal reference and a histogram of predicted risk underneath.
 
@@ -612,8 +614,12 @@ def calibration_plot(
     model `outcome ~ 1 + offset(logit(risk))`, calibration slope from the
     logistic recalibration model `outcome ~ logit(risk)`); the intercept of the
     joint recalibration model is not calibration-in-the-large.
-    `smoother="lowess"` overlays a flexible calibration curve (needs statsmodels);
+    `smoother="lowess"` overlays a flexible calibration curve (needs statsmodels; no
+    robustness iterations, which distort a binary outcome);
     prefer it over decile bins, which are arbitrary (Van Calster 2019, PMID 31842878).
+    With the smoother, `ci_boot` bootstrap resamples (default 200; 0 skips) draw a
+    95% band over the central 95% of predictions, as the guidance for external
+    validation asks for a curve with indications of uncertainty (PMID 41391983).
     """
     from sklearn.calibration import calibration_curve
 
@@ -630,9 +636,21 @@ def calibration_plot(
             from statsmodels.nonparametric.smoothers_lowess import lowess
         except ImportError as exc:
             raise ImportError("smoother='lowess' needs statsmodels; install it in the project environment or use smoother=None") from exc
-        fit = lowess(np.asarray(y_true, dtype=float), np.asarray(y_prob, dtype=float), frac=2 / 3, return_sorted=True)
+        fit = lowess(np.asarray(y_true, dtype=float), np.asarray(y_prob, dtype=float), frac=2 / 3, it=0, delta=0.005, return_sorted=True)
         ax.plot(fit[:, 0], fit[:, 1], color=CLINICAL_PALETTE[0], label=f"{label} (LOWESS)")
         ax.plot(prob_pred, prob_true, marker="o", linestyle="none", color=CLINICAL_PALETTE[0], alpha=0.6, label="Risk-group means")
+        if ci_boot > 0:
+            y_arr = np.asarray(y_true, dtype=float)
+            p_arr = np.asarray(y_prob, dtype=float)
+            grid = np.linspace(*np.quantile(p_arr, [0.025, 0.975]), 100)
+            rng = np.random.default_rng(seed)
+            curves = np.empty((ci_boot, grid.size))
+            for b in range(ci_boot):
+                idx = rng.integers(0, len(p_arr), len(p_arr))
+                boot = lowess(y_arr[idx], p_arr[idx], frac=2 / 3, it=0, delta=0.005, return_sorted=True)
+                curves[b] = np.interp(grid, boot[:, 0], boot[:, 1])
+            lo, hi = np.quantile(curves, [0.025, 0.975], axis=0)
+            ax.fill_between(grid, lo, hi, color=CLINICAL_PALETTE[0], alpha=0.2, linewidth=0)
     elif smoother is None:
         ax.plot(prob_pred, prob_true, marker="o", color=CLINICAL_PALETTE[0], label=label)
     else:

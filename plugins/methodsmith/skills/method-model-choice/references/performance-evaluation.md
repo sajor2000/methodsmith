@@ -31,3 +31,21 @@ Choose measures by what they reward, not by habit. Separate statistical performa
 - Size an external validation study for precision, not by a 100-or-200-events rule: target confidence-interval widths for O:E, calibration slope, c-statistic, and net benefit (Riley et al., Stat Med 2021, PMID 34031906; `pmvalsampsize`). The calibration slope usually drives the number. `method-power` covers the calculation.
 - Expect performance to differ across settings and over time: one external validation does not make a model "validated" (Van Calster et al., BMC Med 2023, PMID 36829188). Plan local validation before deployment and recurring monitoring and updating afterward, and report performance per setting, period, and subgroup rather than pooled alone.
 - Do not rank models by comparing numbers from different external datasets: case mix and outcome prevalence move the measures. Compare models on the same data, with paired intervals.
+
+## Tooling by language
+
+Both stacks cover the full core set; use the project's language, and the plugin's own helpers when no package is installed (authorize installs first).
+
+| Need | R | Python |
+|---|---|---|
+| AUROC with interval | `pROC::roc()` then `ci.auc()` (DeLong), or bootstrap | `sklearn.metrics.roc_auc_score` with a bootstrap or DeLong interval |
+| Smoothed calibration plot | `pmcalibration`, `rms::val.prob`, or `calibration_plot_clinical()` | `calibration_plot(..., smoother="lowess")` in `method-figure` (bootstrap band) |
+| Calibration intercept and slope | `glm(y ~ 1, offset = qlogis(p), family = binomial)` and `glm(y ~ qlogis(p), family = binomial)` | `statsmodels` GLM with the same two models |
+| Net benefit and decision curve | `dcurves::dca()` or `decision_curve_clinical()` | `dcurves` (PyPI) or `decision_curve_plot()` |
+| Risk-distribution plot | `risk_distribution_clinical()` | `risk_distribution_plot()` |
+| Cost-based threshold | evaluate net benefit over the threshold range; no data-optimized cut-off | `TunedThresholdClassifierCV` with a cost scorer, on development data only |
+| Development sample size | `pmsampsize::pmsampsize()` | `pmsampsize` (PyPI) |
+| External-validation sample size | `pmvalsampsize::pmvalsampsize()` | `pmvalsampsize` (PyPI, binary outcomes) |
+
+The plugin's plotting helpers live in `method-figure/assets/` (`theme_clinical.R`, `clinical_style.py`). Cross-check any PyPI port of an R package against the R result on one case before relying on it.
+
