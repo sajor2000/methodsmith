@@ -207,3 +207,216 @@ cat("ok\n")
     expect(proc.stdout.toString().trim()).toBe("ok")
   })
 })
+
+describe("evaluation plot helpers reject or repair awkward input", () => {
+  const assets = path.join(plugin, "skills", "method-figure", "assets")
+
+  function runPython(body: string): { out: string; err: string } | null {
+    if (Bun.spawnSync(["python3", "-c", "import numpy, matplotlib"]).exitCode !== 0) return null
+    const script = `
+import sys, warnings
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+sys.path.insert(0, ${JSON.stringify(assets)})
+import clinical_style as cs
+warnings.simplefilter("error")
+${body}
+`
+    const proc = Bun.spawnSync(["python3", "-c", script])
+    return { out: proc.stdout.toString().trim(), err: proc.stderr.toString() }
+  }
+
+  test("a single-column probability array is flattened, other shapes and length mismatches raise", () => {
+    const run = runPython(`
+y = [1, 0]
+fig, ax = cs.decision_curve_plot(y, [[0.9], [0.1]], thresholds=[0.5])
+assert abs(ax.lines[2].get_ydata()[0] - 0.5) < 1e-12, ax.lines[2].get_ydata()
+for bad_y, bad_p in (([1, 0, 1], [0.9, 0.1]), ([1, 0], [[0.9, 0.1], [0.1, 0.9]])):
+    for fn in (cs.decision_curve_plot, cs.risk_distribution_plot):
+        try:
+            fn(bad_y, bad_p)
+        except ValueError:
+            continue
+        raise SystemExit(f"{fn.__name__} accepted {bad_y!r}, {bad_p!r}")
+print("ok")
+`)
+    if (run === null) return
+    expect(run.err).toBe("")
+    expect(run.out).toBe("ok")
+  })
+
+  test("overlays keep treat-all over every threshold and survive ax.clear()", () => {
+    const run = runPython(`
+y = np.array([1, 1, 0, 0, 0, 0, 0, 0, 0, 0])
+p = np.array([0.9, 0.4, 0.5, 0.2, 0.1, 0.1, 0.05, 0.05, 0.02, 0.01])
+fig, ax = cs.decision_curve_plot(y, p, thresholds=[0.1, 0.2], label="A")
+cs.decision_curve_plot(y, p, thresholds=[0.3, 0.4], ax=ax, label="B")
+treat_all = [ln for ln in ax.lines if ln.get_label() == "Treat all"]
+assert len(treat_all) == 1, len(treat_all)
+assert np.allclose(sorted(treat_all[0].get_xdata()), [0.1, 0.2, 0.3, 0.4]), treat_all[0].get_xdata()
+cs.decision_curve_plot(y, p, thresholds=[0.1, 0.2], ax=ax, label="C")  # same grid again: no duplicate
+assert len([ln for ln in ax.lines if ln.get_label() == "Treat all"]) == 1
+ax.clear()
+cs.decision_curve_plot(y, p, thresholds=[0.1, 0.2], ax=ax, label="D")
+labels = [ln.get_label() for ln in ax.lines]
+assert labels[:2] == ["Treat all", "Treat none"], labels
+print("ok")
+`)
+    if (run === null) return
+    expect(run.err).toBe("")
+    expect(run.out).toBe("ok")
+  })
+
+  test("an empty outcome group is reported as absent instead of producing NaN heights", () => {
+    const run = runPython(`
+fig, ax = cs.risk_distribution_plot([0, 0, 0], [0.1, 0.2, 0.3])
+texts = [t.get_text() for t in ax.get_legend().get_texts()]
+assert any("Event (n = 0" in t for t in texts), texts
+assert all(np.isfinite(p.get_xy()).all() for p in ax.patches)
+try:
+    cs.risk_distribution_plot([], [])
+except ValueError:
+    print("ok")
+`)
+    if (run === null) return
+    expect(run.err).toBe("")
+    expect(run.out).toBe("ok")
+  })
+
+  test("R risk_distribution_clinical and decision_curve_clinical accept a logical outcome", () => {
+    const probe = Bun.spawnSync(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])
+    if (probe.exitCode !== 0) return
+    const script = `
+source(${JSON.stringify(path.join(assets, "theme_clinical.R"))})
+set.seed(2)
+d <- data.frame(risk = plogis(rnorm(200, -1, 1)))
+d$y <- rbinom(200, 1, d$risk) == 1
+g <- risk_distribution_clinical(d, "y", "risk")
+stopifnot(sum(grepl("n = 0", levels(g$data$group))) == 0)
+stopifnot(sum(as.integer(table(g$data$group))) == 200)
+b <- decision_curve_clinical(d, "y", "risk", thresholds = 0.2)
+stopifnot(is.finite(b$data$nb[b$data$model == "risk"]))
+cat("ok\n")
+`
+    const proc = Bun.spawnSync(["Rscript", "-e", script])
+    expect(proc.stderr.toString()).not.toContain("Error")
+    expect(proc.stdout.toString().trim()).toBe("ok")
+  })
+})
+
+describe("external-validation sample-size runners", () => {
+  const scripts = path.join(plugin, "skills", "method-power", "scripts")
+  const example = ["--prevalence", "0.43", "--cstatistic", "0.77", "--lpbeta", "1.33,1.75", "--oeciwidth", "0.12", "--csciwidth", "0.30", "--cstatciwidth", "0.10"]
+
+  test("the guidance converts interval widths to standard errors and names a completion check", async () => {
+    const cheatsheet = await read("skills", "method-power", "references", "formula-cheatsheet.md")
+    const skill = await read("skills", "method-power", "SKILL.md")
+    expect(cheatsheet).toMatch(/SE = width \/ \(2 \* 1\.96\)/)
+    expect(cheatsheet).toMatch(/not 0\.20 wide/)
+    expect(cheatsheet).toMatch(/n = \(1 - phi\) \/ \(phi \* SE\(ln O:E\)\^2\)/)
+    expect(skill).toContain("pmvalsampsize_runner.py")
+    expect(skill).toContain("pmvalsampsize_runner.R")
+    expect(skill).toMatch(/Completion check \(all designs except external validation\)/)
+    expect(skill).toMatch(/completion check for this design is different/)
+  })
+
+  test("each runner stops with a clear message and never installs when its package is missing", async () => {
+    const rSource = await readFile(path.join(scripts, "pmvalsampsize_runner.R"), "utf8")
+    const pySource = await readFile(path.join(scripts, "pmvalsampsize_runner.py"), "utf8")
+    expect(rSource).toContain("requireNamespace(\"pmvalsampsize\", quietly = TRUE)")
+    expect(rSource).not.toMatch(/install\.packages\(["'][^)]*\)\s*$/m)
+    expect(pySource).toContain("never installs")
+    expect(pySource).not.toMatch(/subprocess|pip\.main|os\.system/)
+  })
+
+  test("the Python runner reproduces the worked example and its closed-form O/E check", async () => {
+    if (Bun.spawnSync(["python3", "-c", "import pmvalsampsize"]).exitCode !== 0) return // optional package
+    const work = await mkdtemp(path.join(os.tmpdir(), "pmval-py-"))
+    try {
+      const out = path.join(work, "summary.md")
+      const proc = Bun.spawnSync(["python3", path.join(scripts, "pmvalsampsize_runner.py"), ...example, "--out", out])
+      expect(proc.stdout.toString().trim()).toBe(`__CE_POWER__ design=prediction-model-validation total=1416 n_per_arm=null file=${out}`)
+      const summary = await readFile(out, "utf8")
+      expect(summary).toContain("Binding criterion: Criteria 1 - O/E")
+      expect(summary).toContain("Closed-form check of the O/E criterion: n = 1416 (package row: 1416)")
+    } finally {
+      await rm(work, { recursive: true, force: true })
+    }
+  })
+
+  test("the R runner reproduces the worked example and its closed-form O/E check", async () => {
+    const probe = Bun.spawnSync(["Rscript", "-e", 'quit(status = if (requireNamespace("pmvalsampsize", quietly = TRUE)) 0 else 1)'])
+    if (probe.exitCode !== 0) return // optional package
+    const work = await mkdtemp(path.join(os.tmpdir(), "pmval-r-"))
+    try {
+      const out = path.join(work, "summary.md")
+      const proc = Bun.spawnSync(["Rscript", path.join(scripts, "pmvalsampsize_runner.R"), ...example, "--out", out])
+      expect(proc.stdout.toString().trim()).toBe(`__CE_POWER__ design=prediction-model-validation total=1416 n_per_arm=null file=${out}`)
+      const summary = await readFile(out, "utf8")
+      expect(summary).toContain("Closed-form check of the O/E criterion: n = 1416 (package row: 1416)")
+    } finally {
+      await rm(work, { recursive: true, force: true })
+    }
+  })
+
+  test("both runners reject a missing or doubled linear-predictor specification", async () => {
+    if (Bun.spawnSync(["python3", "-c", "import pmvalsampsize"]).exitCode === 0) {
+      const proc = Bun.spawnSync(["python3", path.join(scripts, "pmvalsampsize_runner.py"), "--prevalence", "0.4", "--cstatistic", "0.75"])
+      expect(proc.exitCode).toBe(2)
+      expect(proc.stderr.toString()).toContain("exactly one of --lpnormal, --lpbeta, --lpcstat")
+    }
+    const probe = Bun.spawnSync(["Rscript", "-e", 'quit(status = if (requireNamespace("pmvalsampsize", quietly = TRUE)) 0 else 1)'])
+    if (probe.exitCode === 0) {
+      const proc = Bun.spawnSync(["Rscript", path.join(scripts, "pmvalsampsize_runner.R"), "--prevalence", "0.4", "--cstatistic", "0.75"])
+      expect(proc.exitCode).toBe(2)
+      expect(proc.stderr.toString()).toContain("exactly one of --lpnormal, --lpbeta, --lpcstat")
+    }
+  })
+})
+
+describe("review-hardened guidance stays consistent across files", () => {
+  test("classification is statistical performance; only clinical utility is decision-analytical", async () => {
+    const doc = await read("skills", "method-model-choice", "references", "performance-evaluation.md")
+    expect(doc).not.toMatch(/decision-analytical performance \(classification and clinical utility\)/)
+    expect(doc).toMatch(/statistical performance \(discrimination, calibration, overall performance, and classification\)/)
+    expect(doc).toMatch(/only clinical utility[^.]*misclassification costs/i)
+  })
+
+  test("the cost scorer, not the decision curve, sets an alert threshold", async () => {
+    const doc = await read("skills", "method-model-choice", "references", "performance-evaluation.md")
+    expect(doc).not.toMatch(/from the decision curve or a prespecified cost scorer/)
+    expect(doc).toMatch(/costs fixed before tuning/)
+  })
+
+  test("the slope-only internal-validation exception is carried into every file that requires a plot", async () => {
+    const files = [
+      ["skills", "method-model-choice", "references", "performance-evaluation.md"],
+      ["skills", "method-model-choice", "references", "ml-training-protocol.md"],
+      ["skills", "method-model-choice", "references", "ml-prediction-decisions.md"],
+      ["agents", "method-calibration-reviewer.md"],
+      ["skills", "method-review", "references", "tripod-ai-checklist.md"],
+    ] as const
+    for (const file of files) {
+      const text = await read(...file)
+      expect(text).toMatch(/internal validation[^.\n]*slope|slope[^.\n]*internal validation/i)
+    }
+    const reviewer = await read("agents", "method-calibration-reviewer.md")
+    expect(reviewer).toMatch(/No calibration plot at all \(for external validation/)
+  })
+
+  test("SAP-5.7 applies the binary-risk measures only to binary-risk models", async () => {
+    const template = await read("skills", "method-plan", "references", "sap-template.md")
+    const gaps = await read("skills", "method-plan", "references", "sap-gap-checklist.md")
+    for (const text of [template, gaps]) {
+      expect(text).toMatch(/binary-risk/)
+      expect(text).toMatch(/continuous|survival|other outcomes/i)
+    }
+  })
+
+  test("TRIPOD-LLM item 7c separates class-only outputs from predicted risks", async () => {
+    const llm = await read("skills", "method-review", "references", "tripod-llm-checklist.md")
+    expect(llm).toMatch(/class-only/)
+    expect(llm).toMatch(/only when (?:the LLM|it) (?:reports|returns|outputs) predicted risks/i)
+  })
+})

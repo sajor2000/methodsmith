@@ -55,8 +55,8 @@ doi:10.1177/0272989X18801312).
 
 ### 3. Calibration plot missing or wrong
 
-- No calibration plot at all
-- Only grouped (binned) points, with no flexible (loess or spline) calibration curve and confidence band
+- No calibration plot at all (for external validation; an internal validation that reports the calibration slope with its interval is acceptable, so flag only a missing slope there)
+- Only grouped (binned) points, with no flexible (loess or spline) calibration curve and confidence band, where a plot is expected (external validation, or an internal validation that shows a plot)
 - Grouped points built with scikit-learn defaults (`calibration_curve` / `CalibrationDisplay`: `n_bins=5, strategy='uniform'`); fixed-width bins hide misfit where predictions are sparse
 - No 45° reference line, or no display of the distribution of predicted risks (rug or histogram)
 - A flexible curve read as precise in small validation data (fewer than roughly 200 events and 200 non-events); report weak calibration (intercept and slope) instead

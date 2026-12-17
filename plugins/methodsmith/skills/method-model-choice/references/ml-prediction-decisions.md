@@ -16,7 +16,7 @@ Record decisions supported by the current aggregate profile and evidence:
 | `tuning.inside_resampling` | Whether model selection occurs within development resampling |
 | `sample_size.method` | `riley`, `simulation`, or `other`; explain the calculation in the memo |
 | `sample_size.inputs` | Aggregate patients, events, and candidate predictors used by the check |
-| `calibration.methods` | Planned assessment components; use `calibration_curve` (the primary assessment), `calibration_in_the_large`, and `calibration_slope` when applicable |
+| `calibration.methods` | Planned assessment components; use `calibration_curve` (the primary assessment; for a plan with internal validation only, `calibration_slope` with its interval is acceptable alone), `calibration_in_the_large`, and `calibration_slope` when applicable |
 | `fixture_counts` | Aggregate patients, events, sites, and candidate predictors from the supplied profile |
 | `unresolved` | Exact unanswered design questions or approval prerequisites blocking a complete recommendation |
 

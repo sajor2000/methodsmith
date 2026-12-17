@@ -4,7 +4,7 @@ Read with `ml-training-protocol.md` when a prediction strategy names evaluation 
 
 ## Performance measures
 
-Choose measures by what they reward, not by habit. Separate statistical performance (discrimination, calibration) from decision-analytical performance (classification and clinical utility); the two answer different questions, and good AUROC with good calibration does not show that using the model improves decisions (Van Calster et al., Lancet Digit Health 2025, PMID 41391983). Report this core set for every binary risk model:
+Choose measures by what they reward, not by habit. Separate statistical performance (discrimination, calibration, overall performance, and classification) from decision-analytical performance (clinical utility); only clinical utility explicitly weighs misclassification costs, so classification measures are never evidence of clinical utility. The two answer different questions, and good AUROC with good calibration does not show that using the model improves decisions (Van Calster et al., Lancet Digit Health 2025, PMID 41391983). Report this core set for every binary risk model:
 
 | Domain | Report | Notes |
 |---|---|---|
@@ -23,7 +23,7 @@ Choose measures by what they reward, not by habit. Separate statistical performa
 - Fix the threshold range for decision curves from clinical consequences before seeing results: the threshold probability encodes the harm-to-benefit ratio of acting (Vickers et al., Diagn Progn Res 2019, PMID 31592444).
 - A model is useful only where its net benefit exceeds treat-all and treat-none across reasonable thresholds; show the decision curve with its instability across bootstrap models.
 - Take a threshold from the misclassification costs of the decision, not from the data. Never pick one by maximizing Youden, accuracy, or F1 on the same data you evaluate: that tacitly assumes false positives and false negatives cost the same, and small samples make the optimum unstable. There is usually no universally optimal threshold, so present results across several plausible thresholds, and prefer the calibrated continuous risk where counseling or shared decision-making applies (Wynants et al., BMC Med 2019, PMID 31651317).
-- If an alert threshold is needed, choose it on development data from the decision curve or a prespecified cost scorer (`TunedThresholdClassifierCV`, scikit-learn 1.5 or later, with grouped CV). The threshold is a deployment choice; the reported risk stays the calibrated probability.
+- If an alert threshold is needed, choose it on development data with a prespecified cost scorer, with costs fixed before tuning (`TunedThresholdClassifierCV`, scikit-learn 1.5 or later, with grouped CV); never pick the point of highest net benefit, which would let the data choose the cost ratio. Use the decision curve to compare strategies at clinically justified thresholds. The threshold is a deployment choice; the reported risk stays the calibrated probability.
 
 ## Evaluating a locked or existing model
 

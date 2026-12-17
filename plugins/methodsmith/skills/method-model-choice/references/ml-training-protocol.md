@@ -94,7 +94,7 @@ State one design in the memo before any fitting:
 
 ## Performance measures at low prevalence
 
-Choose measures by what they reward, not by habit, and read `performance-evaluation.md` for the full contract, the thresholds section, and the evaluation of a locked or external model. Core set for every binary risk model (Van Calster et al., Lancet Digit Health 2025, PMID 41391983): AUROC with interval, a smoothed calibration plot with interval, net benefit with a decision curve, and a predicted-risk distribution plot by outcome. AUPRC, partial AUROC, F1, accuracy, balanced accuracy, the Youden index, kappa, and MCC are not headline or selection measures; Brier score and log loss serve model selection.
+Choose measures by what they reward, not by habit, and read `performance-evaluation.md` for the full contract, the thresholds section, and the evaluation of a locked or external model. Core set for every binary risk model (Van Calster et al., Lancet Digit Health 2025, PMID 41391983): AUROC with interval, a smoothed calibration plot with interval (for internal validation the calibration slope with its interval is acceptable alone; for external validation the plot is expected), net benefit with a decision curve, and a predicted-risk distribution plot by outcome. AUPRC, partial AUROC, F1, accuracy, balanced accuracy, the Youden index, kappa, and MCC are not headline or selection measures; Brier score and log loss serve model selection.
 
 - Name the computation of every curve-based measure: `average_precision_score` and trapezoidal `auc(recall, precision)` differ.
 - Compare every candidate against a prespecified penalized logistic baseline with splines under identical resampling; on tabular clinical data, flexible learners often do not beat it (Christodoulou 2019, PMID 30763612). Report the comparison either way.
@@ -156,7 +156,7 @@ TabPFN v2 is a pretrained transformer that predicts in context without per-datas
 
 ## Calibration
 
-- Assess for every binary risk model: a flexible calibration curve (loess or spline, with the risk distribution shown) as the primary assessment, supported by calibration-in-the-large (intercept with the linear predictor as offset) and calibration slope; Brier score serves model selection. Discrimination never certifies calibration (Van Calster 2019, PMID 31842878). A Hosmer-Lemeshow p-value carries no weight. Do not replace the curve with a single summary such as ICI or ECE (PMID 41391983).
+- Assess for every binary risk model: a flexible calibration curve (loess or spline, with the risk distribution shown) as the primary assessment (internal validation may report the calibration slope with its interval alone; external validation needs the curve), supported by calibration-in-the-large (intercept with the linear predictor as offset) and calibration slope; Brier score serves model selection. Discrimination never certifies calibration (Van Calster 2019, PMID 31842878). A Hosmer-Lemeshow p-value carries no weight. Do not replace the curve with a single summary such as ICI or ECE (PMID 41391983).
 - Recalibrate only when development assessment shows miscalibration. Methods:
 
 | Method | When |

@@ -272,7 +272,7 @@ Each item lists the sub-items with their markers, then what to look for in analy
 
 **What to look for in code/outputs:**
 - Performance tables with bootstrap or analytic confidence intervals for every dataset and subgroup
-- Discrimination, smoothed calibration, risk-distribution, and decision-curve plots saved as outputs
+- Discrimination, smoothed calibration (internal validation: slope with interval suffices), risk-distribution, and decision-curve plots saved as outputs
 - Subgroup-specific calibration intercept and slope, not discrimination alone
 - Per-centre or per-cluster performance estimates with a heterogeneity summary when multi-site data are used
 

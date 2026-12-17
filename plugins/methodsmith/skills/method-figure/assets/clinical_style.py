@@ -670,6 +670,23 @@ def calibration_plot(
     return fig, ax
 
 
+def _paired_vectors(y_true, y_prob):
+    """Return outcome and risk as equal-length 1-D arrays; flatten (n, 1), reject other shapes."""
+    arrays = []
+    for name, values in (("y_true", y_true), ("y_prob", y_prob)):
+        arr = np.asarray(values)
+        if arr.ndim == 2 and arr.shape[1] == 1:
+            arr = arr.ravel()
+        if arr.ndim != 1:
+            raise ValueError(f"{name} must be one-dimensional (or a single column); got shape {arr.shape}")
+        arrays.append(arr)
+    if len(arrays[0]) != len(arrays[1]):
+        raise ValueError(f"y_true and y_prob must have equal length; got {len(arrays[0])} and {len(arrays[1])}")
+    if len(arrays[0]) == 0:
+        raise ValueError("y_true and y_prob must not be empty")
+    return arrays[0].astype(float), arrays[1].astype(float)
+
+
 def decision_curve_plot(
     y_true,
     y_prob,
@@ -684,29 +701,40 @@ def decision_curve_plot(
     PMID 17099194). Pass a threshold range fixed from clinical consequences before
     seeing results; the default 1%-50% is a placeholder. Call repeatedly on one
     `ax` with different `label` values to compare models; treat-all and treat-none
-    are drawn once. Net benefit is shown without a confidence band because
-    uncertainty for utility measures is still debated (Van Calster 2025, PMID 41391983).
+    are drawn once, and treat-all is extended to cover every threshold plotted. Net
+    benefit is shown without a confidence band because uncertainty for utility
+    measures is still debated (Van Calster 2025, PMID 41391983).
     """
-    y = np.asarray(y_true, dtype=float)
-    p = np.asarray(y_prob, dtype=float)
-    t = np.linspace(0.01, 0.5, 50) if thresholds is None else np.asarray(thresholds, dtype=float)
+    y, p = _paired_vectors(y_true, y_prob)
+    t = np.linspace(0.01, 0.5, 50) if thresholds is None else np.atleast_1d(np.asarray(thresholds, dtype=float))
     if np.any(t <= 0) or np.any(t >= 1):
         raise ValueError("thresholds must lie strictly between 0 and 1")
     n = len(y)
     prevalence = y.mean()
-    odds = t / (1 - t)
-    model_nb = np.array([((p >= ti) & (y == 1)).sum() / n - ((p >= ti) & (y == 0)).sum() / n * oi for ti, oi in zip(t, odds)])
-    fresh = ax is None
-    if fresh:
+    model_nb = np.array([((p >= ti) & (y == 1)).sum() / n - ((p >= ti) & (y == 0)).sum() / n * ti / (1 - ti) for ti in t])
+    if ax is None:
         _, ax = plt.subplots(figsize=(COLUMN_WIDTHS_IN["single"], COLUMN_WIDTHS_IN["single"]))
     fig = ax.figure
-    if fresh or not getattr(ax, "_decision_curve_refs", False):
-        ax.plot(t, prevalence - (1 - prevalence) * odds, color="gray", linewidth=0.75, linestyle="--", label="Treat all")
-        ax.axhline(0, color="black", linewidth=0.75, label="Treat none")
-        ax._decision_curve_refs = True
+
+    def treat_all(grid):
+        return prevalence - (1 - prevalence) * grid / (1 - grid)
+
+    refs = getattr(ax, "_decision_curve_refs", None)
+    if refs is not None and not all(artist in ax.lines for artist in (refs["all"], refs["none"])):
+        refs = None  # ax.clear() removed the reference lines; rebuild them
+    if refs is None:
+        grid = np.unique(t)
+        all_line, = ax.plot(grid, treat_all(grid), color="gray", linewidth=0.75, linestyle="--", label="Treat all")
+        none_line = ax.axhline(0, color="black", linewidth=0.75, label="Treat none")
+        ax._decision_curve_refs = {"all": all_line, "none": none_line, "grid": grid}
         ax.set_xlabel("Threshold Probability")
         ax.set_ylabel("Net Benefit")
         ax.set_ylim(-0.05, max(prevalence * 1.1, 0.05))
+    else:
+        grid = np.union1d(refs["grid"], t)
+        if grid.size != refs["grid"].size:
+            refs["all"].set_data(grid, treat_all(grid))
+            refs["grid"] = grid
     ax.plot(t, model_nb, color=color or CLINICAL_PALETTE[(len(ax.lines) - 2) % len(CLINICAL_PALETTE)], label=label)
     ax.legend(loc="upper right", frameon=False)
     return fig, ax
@@ -723,19 +751,27 @@ def risk_distribution_plot(
 
     One of the four core evaluation plots for a binary risk model (Van Calster 2025,
     PMID 41391983). Densities, not counts, so a rare outcome stays visible; state
-    the group sizes in the caption.
+    the group sizes in the caption. A group with no patients is listed in the legend
+    as absent rather than drawn.
     """
-    y = np.asarray(y_true)
-    p = np.asarray(y_prob, dtype=float)
+    from matplotlib.patches import Patch
+
+    y, p = _paired_vectors(y_true, y_prob)
     if ax is None:
         _, ax = plt.subplots(figsize=(COLUMN_WIDTHS_IN["single"], 2.6))
     fig = ax.figure
+    handles = []
     for value, name, color in ((0, labels[0], CLINICAL_PALETTE[1]), (1, labels[1], CLINICAL_PALETTE[0])):
-        ax.hist(p[y == value], bins=bins, range=(0, 1), density=True, histtype="stepfilled", alpha=0.45, color=color, label=f"{name} (n = {int((y == value).sum())})")
+        group = p[y == value]
+        if group.size == 0:
+            handles.append(Patch(facecolor=color, alpha=0.45, label=f"{name} (n = 0; absent)"))
+            continue
+        _, _, patches = ax.hist(group, bins=bins, range=(0, 1), density=True, histtype="stepfilled", alpha=0.45, color=color, label=f"{name} (n = {group.size})")
+        handles.append(patches[0])
     ax.set_xlim(0, 1)
     ax.set_xlabel("Predicted Risk")
     ax.set_ylabel("Density")
-    ax.legend(loc="upper right", frameon=False)
+    ax.legend(handles=handles, loc="upper right", frameon=False)
     return fig, ax
 
 

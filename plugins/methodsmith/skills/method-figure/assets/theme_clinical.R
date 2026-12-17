@@ -375,7 +375,7 @@ calibration_plot_clinical <- function(data, outcome, risk, span = 0.75, n_grid =
 # from clinical consequences before looking at results.
 decision_curve_clinical <- function(data, outcome, risk, thresholds = seq(0.01, 0.5, by = 0.01)) {
   stopifnot(all(thresholds > 0 & thresholds < 1))
-  y <- data[[outcome]]
+  y <- as.integer(data[[outcome]])
   n <- length(y)
   prev <- mean(y)
   odds <- thresholds / (1 - thresholds)
@@ -409,7 +409,7 @@ decision_curve_clinical <- function(data, outcome, risk, thresholds = seq(0.01, 
 # outcome stays visible; group sizes appear in the legend.
 risk_distribution_clinical <- function(data, outcome, risk, bins = 20,
                                        labels = c("No event", "Event")) {
-  d <- data.frame(risk = data[[risk]], group = factor(data[[outcome]], levels = c(0, 1)))
+  d <- data.frame(risk = data[[risk]], group = factor(as.integer(data[[outcome]]), levels = c(0, 1)))
   counts <- table(d$group)
   levels(d$group) <- sprintf("%s (n = %d)", labels, as.integer(counts))
   ggplot2::ggplot(d, ggplot2::aes(risk, fill = group)) +
