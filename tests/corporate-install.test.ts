@@ -173,7 +173,7 @@ printf '%s\\n' "$*" >> "$DROID_CALL_LOG"
       const source = await fs.realpath(repoRoot)
       const suffix = `local:${source}`
       const prefix = "other local:"
-      const unrelated = `${prefix}${"x".repeat(suffix.length - 1 - prefix.length)}`
+      const unrelated = `${prefix}${"x".repeat(Math.max(0, suffix.length - 1 - prefix.length))}`
       const proc = Bun.spawn(["bash", path.join(repoRoot, "install.sh"), "droid", "--source", source], {
         cwd: repoRoot,
         env: {
