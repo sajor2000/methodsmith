@@ -156,6 +156,13 @@ export class InstallOwnership {
 
   async copyFile(sourcePath: string, absolutePath: string): Promise<void> {
     await this.writeFile(absolutePath, await fs.readFile(sourcePath))
+    // writeFile creates the file with default permissions; keep a script's
+    // executable bits so a skill can run it directly on every harness.
+    const executable = (await fs.stat(sourcePath)).mode & 0o111
+    if (executable) {
+      const current = (await fs.stat(absolutePath)).mode & 0o777
+      await fs.chmod(absolutePath, current | executable)
+    }
   }
 
   /**
