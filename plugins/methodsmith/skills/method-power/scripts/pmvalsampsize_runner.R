@@ -65,6 +65,17 @@ crit_rows <- tab[!grepl("^Final", rownames(tab)), , drop = FALSE]
 binding <- rownames(crit_rows)[which.max(crit_rows[[1]])]
 # Independent closed-form check of the O/E criterion: n = (1 - phi) / (phi * SE^2).
 oe_closed <- ceiling((1 - res$prevalence) / (res$prevalence * res$se_oe^2))
+oe_idx <- grep("O/E", rownames(crit_rows), fixed = TRUE)
+if (length(oe_idx) == 0) {
+  cat("error: the package result has no O/E criterion row\n", file = stderr())
+  quit(status = 3)
+}
+oe_row <- as.integer(crit_rows[oe_idx[1], 1])
+if (n_final != max(as.integer(crit_rows[[1]])) || abs(oe_row - as.integer(oe_closed)) > 2) {
+  cat(sprintf("error: consistency check failed: final n = %d, largest criterion row = %d, O/E row = %d, closed-form O/E = %d\n",
+              n_final, max(as.integer(crit_rows[[1]])), oe_row, as.integer(oe_closed)), file = stderr())
+  quit(status = 3)
+}
 
 md <- c(
   "# Sample size for external validation of a prediction model (binary outcome)",
@@ -79,7 +90,7 @@ md <- c(
   capture.output(print(res)),
   "",
   sprintf("Binding criterion: %s. Minimum sample size %d (about %.0f events).", binding, n_final, events),
-  sprintf("Closed-form check of the O/E criterion: n = %d (package row: %d).", as.integer(oe_closed), as.integer(crit_rows[1, 1])),
+  sprintf("Closed-form check of the O/E criterion: n = %d (package row: %d).", as.integer(oe_closed), oe_row),
   "",
   "## Reference",
   "Riley, R.D. et al. Minimum sample size for external validation of a clinical prediction model with a binary outcome. Stat Med 40:4230-51 (2021). PMID 34031906.",

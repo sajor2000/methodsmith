@@ -23,7 +23,7 @@ Record decisions supported by the current aggregate profile and evidence:
 Choose the design from the study, not from an example sidecar. For binary
 prediction, select a proper tuning score, log loss or Brier, and do not tune on or
 declare AUPRC, F1, or accuracy as the measure; evaluate with AUROC, a
-calibration plot, net benefit, and a risk-distribution plot. Preserve site boundaries for multi-site internal-external
+calibration plot (internal validation alone may report the calibration slope with its interval), net benefit, and a risk-distribution plot. Preserve site boundaries for multi-site internal-external
 validation. Keep preprocessing, feature selection, tuning, and recalibration
 inside the appropriate training folds.
 

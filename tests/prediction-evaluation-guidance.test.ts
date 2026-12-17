@@ -6,6 +6,16 @@ import path from "path"
 const repoRoot = process.cwd()
 const plugin = path.join(repoRoot, "plugins", "methodsmith")
 
+// True when the command runs and exits 0. A missing executable (Bun throws ENOENT
+// instead of returning a status) counts as "not available" so optional-tool tests skip.
+function probeOk(cmd: string[]): boolean {
+  try {
+    return Bun.spawnSync(cmd).exitCode === 0
+  } catch {
+    return false
+  }
+}
+
 async function read(...parts: string[]): Promise<string> {
   return readFile(path.join(plugin, ...parts), "utf8")
 }
@@ -78,8 +88,8 @@ describe("prediction-model evaluation guidance", () => {
 
 describe("decision curve and risk distribution helpers", () => {
   test("net benefit matches the closed form at a threshold", async () => {
-    const probe = Bun.spawnSync(["python3", "-c", "import numpy, matplotlib"])
-    if (probe.exitCode !== 0) return // numpy or matplotlib not installed: skip
+    const probe = probeOk(["python3", "-c", "import numpy, matplotlib"])
+    if (!probe) return // numpy or matplotlib not installed: skip
 
     const work = await mkdtemp(path.join(os.tmpdir(), "decision-curve-"))
     try {
@@ -150,8 +160,8 @@ describe("R and Python parity for the core evaluation plots", () => {
   })
 
   test("the Python lowess calibration curve tracks a rare outcome and draws a bootstrap band", async () => {
-    const probe = Bun.spawnSync(["python3", "-c", "import numpy, matplotlib, sklearn, statsmodels"])
-    if (probe.exitCode !== 0) return // optional scientific stack not installed: skip
+    const probe = probeOk(["python3", "-c", "import numpy, matplotlib, sklearn, statsmodels"])
+    if (!probe) return // optional scientific stack not installed: skip
 
     const script = `
 import sys
@@ -178,8 +188,8 @@ print("ok")
   })
 
   test("the R helpers compute net benefit in closed form and render", async () => {
-    const probe = Bun.spawnSync(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])
-    if (probe.exitCode !== 0) return // R or ggplot2 not installed: skip
+    const probe = probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])
+    if (!probe) return // R or ggplot2 not installed: skip
 
     const script = `
 source(${JSON.stringify(path.join(assets, "theme_clinical.R"))})
@@ -212,7 +222,7 @@ describe("evaluation plot helpers reject or repair awkward input", () => {
   const assets = path.join(plugin, "skills", "method-figure", "assets")
 
   function runPython(body: string): { out: string; err: string } | null {
-    if (Bun.spawnSync(["python3", "-c", "import numpy, matplotlib"]).exitCode !== 0) return null
+    if (!probeOk(["python3", "-c", "import numpy, matplotlib"])) return null
     const script = `
 import sys, warnings
 import numpy as np
@@ -285,8 +295,8 @@ except ValueError:
   })
 
   test("R risk_distribution_clinical and decision_curve_clinical accept a logical outcome", () => {
-    const probe = Bun.spawnSync(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])
-    if (probe.exitCode !== 0) return
+    const probe = probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])
+    if (!probe) return
     const script = `
 source(${JSON.stringify(path.join(assets, "theme_clinical.R"))})
 set.seed(2)
@@ -297,6 +307,40 @@ stopifnot(sum(grepl("n = 0", levels(g$data$group))) == 0)
 stopifnot(sum(as.integer(table(g$data$group))) == 200)
 b <- decision_curve_clinical(d, "y", "risk", thresholds = 0.2)
 stopifnot(is.finite(b$data$nb[b$data$model == "risk"]))
+cat("ok\n")
+`
+    const proc = Bun.spawnSync(["Rscript", "-e", script])
+    expect(proc.stderr.toString()).not.toContain("Error")
+    expect(proc.stdout.toString().trim()).toBe("ok")
+  })
+
+  test("R helpers decode a factor outcome by label, not by internal code", () => {
+    if (!probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])) return
+    const script = `
+source(${JSON.stringify(path.join(assets, "theme_clinical.R"))})
+d <- data.frame(risk = c(0.1, 0.9), y = factor(c(0, 1)))
+b <- decision_curve_clinical(d, "y", "risk", thresholds = 0.5)
+stopifnot(abs(b$data$nb[b$data$model == "risk"] - 0.5) < 1e-12)
+stopifnot(abs(b$data$nb[b$data$model == "Treat all"] - (0.5 - 0.5)) < 1e-12)
+g <- risk_distribution_clinical(d, "y", "risk")
+stopifnot(identical(as.integer(table(g$data$group)), c(1L, 1L)))
+cat("ok\n")
+`
+    const proc = Bun.spawnSync(["Rscript", "-e", script])
+    expect(proc.stderr.toString()).not.toContain("Error")
+    expect(proc.stdout.toString().trim()).toBe("ok")
+  })
+
+  test("R calibration_plot_clinical stays within loess limits on a very large cohort", () => {
+    if (!probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])) return
+    const script = `
+source(${JSON.stringify(path.join(assets, "theme_clinical.R"))})
+set.seed(3)
+n <- 60000
+d <- data.frame(risk = plogis(rnorm(n, -2, 1)))
+d$y <- rbinom(n, 1, d$risk)
+g <- calibration_plot_clinical(d, "y", "risk")
+stopifnot(nrow(g$data) == 100, all(is.finite(g$data$obs)))
 cat("ok\n")
 `
     const proc = Bun.spawnSync(["Rscript", "-e", script])
@@ -331,7 +375,7 @@ describe("external-validation sample-size runners", () => {
   })
 
   test("the Python runner reproduces the worked example and its closed-form O/E check", async () => {
-    if (Bun.spawnSync(["python3", "-c", "import pmvalsampsize"]).exitCode !== 0) return // optional package
+    if (!probeOk(["python3", "-c", "import pmvalsampsize"])) return // optional package
     const work = await mkdtemp(path.join(os.tmpdir(), "pmval-py-"))
     try {
       const out = path.join(work, "summary.md")
@@ -346,8 +390,8 @@ describe("external-validation sample-size runners", () => {
   })
 
   test("the R runner reproduces the worked example and its closed-form O/E check", async () => {
-    const probe = Bun.spawnSync(["Rscript", "-e", 'quit(status = if (requireNamespace("pmvalsampsize", quietly = TRUE)) 0 else 1)'])
-    if (probe.exitCode !== 0) return // optional package
+    const probe = probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("pmvalsampsize", quietly = TRUE)) 0 else 1)'])
+    if (!probe) return // optional package
     const work = await mkdtemp(path.join(os.tmpdir(), "pmval-r-"))
     try {
       const out = path.join(work, "summary.md")
@@ -361,13 +405,12 @@ describe("external-validation sample-size runners", () => {
   })
 
   test("both runners reject a missing or doubled linear-predictor specification", async () => {
-    if (Bun.spawnSync(["python3", "-c", "import pmvalsampsize"]).exitCode === 0) {
+    if (probeOk(["python3", "-c", "import pmvalsampsize"])) {
       const proc = Bun.spawnSync(["python3", path.join(scripts, "pmvalsampsize_runner.py"), "--prevalence", "0.4", "--cstatistic", "0.75"])
       expect(proc.exitCode).toBe(2)
       expect(proc.stderr.toString()).toContain("exactly one of --lpnormal, --lpbeta, --lpcstat")
     }
-    const probe = Bun.spawnSync(["Rscript", "-e", 'quit(status = if (requireNamespace("pmvalsampsize", quietly = TRUE)) 0 else 1)'])
-    if (probe.exitCode === 0) {
+    if (probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("pmvalsampsize", quietly = TRUE)) 0 else 1)'])) {
       const proc = Bun.spawnSync(["Rscript", path.join(scripts, "pmvalsampsize_runner.R"), "--prevalence", "0.4", "--cstatistic", "0.75"])
       expect(proc.exitCode).toBe(2)
       expect(proc.stderr.toString()).toContain("exactly one of --lpnormal, --lpbeta, --lpcstat")
@@ -418,5 +461,15 @@ describe("review-hardened guidance stays consistent across files", () => {
     const llm = await read("skills", "method-review", "references", "tripod-llm-checklist.md")
     expect(llm).toMatch(/class-only/)
     expect(llm).toMatch(/only when (?:the LLM|it) (?:reports|returns|outputs) predicted risks/i)
+  })
+
+  test("a utility assessment does not excuse a headline F1 or accuracy, and grouped points suffice in small samples", async () => {
+    const llm = await read("skills", "method-review", "references", "tripod-llm-checklist.md")
+    expect(llm).toMatch(/no headline F1 or accuracy; a utility assessment does not excuse them/)
+    expect(llm).not.toMatch(/without a utility assessment/)
+    const reviewer = await read("agents", "method-calibration-reviewer.md")
+    expect(reviewer).toMatch(/sample supports a flexible curve/)
+    const ai = await read("skills", "method-review", "references", "tripod-ai-checklist.md")
+    expect(ai).toMatch(/internal: slope suffices/)
   })
 })

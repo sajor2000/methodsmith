@@ -69,6 +69,19 @@ def main() -> int:
     n_final = int(res["sample_size"])
     events = float(res["events"])
     oe_closed = math.ceil((1 - res["prevalence"]) / (res["prevalence"] * res["se_oe"] ** 2))
+    oe_rows = [r for r in rows if "O/E" in str(r[0])]
+    if not oe_rows:
+        print("error: the package result has no O/E criterion row", file=sys.stderr)
+        return 3
+    oe_row = oe_rows[0]
+    largest = max(int(float(r[1])) for r in rows)
+    if n_final != largest or abs(int(float(oe_row[1])) - oe_closed) > 2:
+        print(
+            f"error: consistency check failed: final n = {n_final}, largest criterion row = {largest}, "
+            f"O/E row = {int(float(oe_row[1]))}, closed-form O/E = {oe_closed}",
+            file=sys.stderr,
+        )
+        return 3
 
     md = [
         "# Sample size for external validation of a prediction model (binary outcome)",
@@ -82,7 +95,7 @@ def main() -> int:
         *[f"{r[0]}: n = {int(r[1])}, anticipated = {r[2]}, SE = {r[3]}, CI width = {float(r[4]):.3f}" for r in rows],
         "",
         f"Binding criterion: {binding[0]}. Minimum sample size {n_final} (about {events:.0f} events).",
-        f"Closed-form check of the O/E criterion: n = {oe_closed} (package row: {int(rows[0][1])}).",
+        f"Closed-form check of the O/E criterion: n = {oe_closed} (package row: {int(float(oe_row[1]))}).",
         "",
         "## Reference",
         "Riley, R.D. et al. Minimum sample size for external validation of a clinical prediction model with a binary outcome. Stat Med 40:4230-51 (2021). PMID 34031906.",

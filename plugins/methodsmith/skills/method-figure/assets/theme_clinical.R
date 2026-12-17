@@ -342,16 +342,38 @@ forest_plot_clinical <- function(data, estimate, lower, upper, label, n = NULL, 
 # `risk` is the name of a predicted-risk column (a character vector of names for
 # decision_curve_clinical to compare models). Base R and ggplot2 only.
 
+# Outcome as 0/1. A factor is decoded through its labels, not its internal codes
+# (as.integer(factor(c(0, 1))) is c(1, 2)).
+.outcome_01 <- function(x) {
+  if (is.factor(x)) x <- as.character(x)
+  as.integer(as.numeric(x))
+}
+
 # Smoothed calibration: loess of the outcome on the predicted risk with a 95%
 # band over the central 95% of predictions, a 45-degree reference, and a rug of
 # the predicted risks (Van Calster et al., BMC Med 2019, PMID 31842878). Add a
 # histogram panel with patchwork if wanted.
-calibration_plot_clinical <- function(data, outcome, risk, span = 0.75, n_grid = 100) {
-  y <- data[[outcome]]
+calibration_plot_clinical <- function(data, outcome, risk, span = 0.75, n_grid = 100,
+                                      max_fit = 10000) {
+  y <- .outcome_01(data[[outcome]])
   p <- data[[risk]]
-  fit <- stats::loess(y ~ p, span = span, degree = 2)
-  grid <- seq(stats::quantile(p, 0.025), stats::quantile(p, 0.975), length.out = n_grid)
-  pred <- stats::predict(fit, newdata = data.frame(p = grid), se = TRUE)
+  # predict(se = TRUE) on a loess fit needs memory that grows with the square of
+  # the fitted rows and stops near 40,000 rows, so a large cohort is smoothed on a
+  # deterministic systematic sample of `max_fit` rows ordered by predicted risk.
+  # The rug still shows every prediction.
+  keep <- stats::complete.cases(y, p)
+  y_fit <- y[keep]
+  p_fit <- p[keep]
+  if (length(p_fit) > max_fit) {
+    idx <- unique(round(seq(1, length(p_fit), length.out = max_fit)))
+    ord <- order(p_fit)[idx]
+    y_fit <- y_fit[ord]
+    p_fit <- p_fit[ord]
+  }
+  fit <- stats::loess(y_fit ~ p_fit, span = span, degree = 2)
+  grid <- seq(stats::quantile(p, 0.025, na.rm = TRUE), stats::quantile(p, 0.975, na.rm = TRUE),
+              length.out = n_grid)
+  pred <- stats::predict(fit, newdata = data.frame(p_fit = grid), se = TRUE)
   curve <- data.frame(
     risk = grid,
     obs = pred$fit,
@@ -375,7 +397,7 @@ calibration_plot_clinical <- function(data, outcome, risk, span = 0.75, n_grid =
 # from clinical consequences before looking at results.
 decision_curve_clinical <- function(data, outcome, risk, thresholds = seq(0.01, 0.5, by = 0.01)) {
   stopifnot(all(thresholds > 0 & thresholds < 1))
-  y <- as.integer(data[[outcome]])
+  y <- .outcome_01(data[[outcome]])
   n <- length(y)
   prev <- mean(y)
   odds <- thresholds / (1 - thresholds)
@@ -409,7 +431,7 @@ decision_curve_clinical <- function(data, outcome, risk, thresholds = seq(0.01, 
 # outcome stays visible; group sizes appear in the legend.
 risk_distribution_clinical <- function(data, outcome, risk, bins = 20,
                                        labels = c("No event", "Event")) {
-  d <- data.frame(risk = data[[risk]], group = factor(as.integer(data[[outcome]]), levels = c(0, 1)))
+  d <- data.frame(risk = data[[risk]], group = factor(.outcome_01(data[[outcome]]), levels = c(0, 1)))
   counts <- table(d$group)
   levels(d$group) <- sprintf("%s (n = %d)", labels, as.integer(counts))
   ggplot2::ggplot(d, ggplot2::aes(risk, fill = group)) +
