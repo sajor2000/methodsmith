@@ -64,6 +64,13 @@ export default function(pi: Pi): void {
   const reset = () => { calls.clear(); failed.clear(); };
   pi.on("session_start", reset);
   pi.on("input", reset);
+  // Pi's tool_execution_end event carries no arguments, and a schema failure
+  // never reaches tool_call. Record the argument digest at execution start so
+  // the end event can still tell which input failed.
+  pi.on("tool_execution_start", (event) => {
+    if (event.toolName !== "ask_user" || !event.toolCallId || event.args === undefined) return;
+    calls.set(event.toolCallId, fingerprint(event.args));
+  });
   pi.on("tool_call", (event) => {
     if (event.toolName !== "ask_user" || !event.input) return;
     try {
@@ -82,10 +89,11 @@ export default function(pi: Pi): void {
   pi.on("tool_execution_end", (event, ctx) => {
     if (event.toolName !== "ask_user") return;
     const digest = event.toolCallId ? calls.get(event.toolCallId) : undefined;
-    if (event.isError) {
-      const key = digest ?? fingerprint(event.args);
-      const repeated = failed.has(key);
-      remember(key);
+    // Without a recorded digest the failed input is unknown. Never treat that
+    // as a repeat of an earlier failure, or unrelated corrections get aborted.
+    if (event.isError && digest) {
+      const repeated = failed.has(digest);
+      remember(digest);
       // Schema failures skip tool_call. Stop their second identical failure
       // here so they cannot spin forever outside the normalizing hook.
       if (repeated) ctx?.abort();

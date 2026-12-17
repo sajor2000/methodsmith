@@ -49,10 +49,13 @@ async function guard() {
   const call = (input: Params, id = "synthetic-call", toolName = "ask_user") =>
     handlers.get("tool_call")!({ toolName, toolCallId: id, input })
   const aborts = { count: 0 }
-  const end = (args: Params, isError: boolean, id = "synthetic-call") =>
-    handlers.get("tool_execution_end")!({ toolName: "ask_user", toolCallId: id, args, isError },
+  // Pi's real tool_execution_start carries the arguments; tool_execution_end does not.
+  const start = (args: Params, id = "synthetic-call") =>
+    handlers.get("tool_execution_start")!({ toolName: "ask_user", toolCallId: id, args })
+  const end = (_args: Params, isError: boolean, id = "synthetic-call") =>
+    handlers.get("tool_execution_end")!({ toolName: "ask_user", toolCallId: id, isError },
       { abort: () => { aborts.count++ } })
-  return { call, end, handlers, aborts }
+  return { call, start, end, handlers, aborts }
 }
 
 describe("Methodsmith Pi ask_user guard", () => {
@@ -191,23 +194,29 @@ describe("Methodsmith Pi ask_user guard", () => {
   test("stops repeated schema failures that never reach tool_call", async () => {
     const g = await guard()
     const invalid = { questions: [] }
+    g.start(invalid, "schema-failed-1")
     g.end(invalid, true, "schema-failed-1")
     expect(g.aborts.count).toBe(0)
+    g.start(structuredClone(invalid), "schema-failed-2")
     g.end(structuredClone(invalid), true, "schema-failed-2")
     expect(g.aborts.count).toBe(1)
   })
 
   test("distinct schema failures do not abort a corrected attempt", async () => {
     const g = await guard()
+    g.start({ questions: [] }, "schema-failed-1")
     g.end({ questions: [] }, true, "schema-failed-1")
+    g.start({ questions: [{ question: "A?" }] }, "schema-failed-2")
     g.end({ questions: [{ question: "A?" }] }, true, "schema-failed-2")
     expect(g.aborts.count).toBe(0)
   })
 
   test("fresh input resets schema-failure repetition", async () => {
     const g = await guard()
+    g.start({ questions: [] }, "schema-failed-1")
     g.end({ questions: [] }, true, "schema-failed-1")
     g.handlers.get("input")!({})
+    g.start({ questions: [] }, "schema-failed-2")
     g.end({ questions: [] }, true, "schema-failed-2")
     expect(g.aborts.count).toBe(0)
   })
@@ -215,8 +224,29 @@ describe("Methodsmith Pi ask_user guard", () => {
   test("records pre-execution validation failures without a preceding tool_call", async () => {
     const g = await guard()
     const input = { question: "Synthetic single question?" }
+    g.start(input, "preflight-failed")
     g.end(input, true, "preflight-failed")
     const result = g.call(input, "retry") as Block
     expect(result?.block).toBe(true)
+  })
+  test("a failure with no recorded arguments is never treated as a repeat", async () => {
+    const g = await guard()
+    // The end event carries no arguments, so these two unrelated failures have no digest.
+    g.end({}, true, "unknown-1")
+    g.end({}, true, "unknown-2")
+    expect(g.aborts.count).toBe(0)
+    expect(g.call({ question: "Unrelated question?" }, "after-unknown")).toBeUndefined()
+  })
+
+  test("the start digest is replaced by the normalized digest once tool_call runs", async () => {
+    const g = await guard()
+    const raw = padded()
+    g.start(structuredClone(raw), "padded-call")
+    const input = structuredClone(raw)
+    expect(g.call(input, "padded-call")).toBeUndefined()
+    g.end(raw, true, "padded-call")
+    // Retrying the already-normalized input is a repeat of the failed call.
+    const retry = g.call(structuredClone(input), "retry") as Block
+    expect(retry?.block).toBe(true)
   })
 })
