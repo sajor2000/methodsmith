@@ -168,6 +168,7 @@ disclosure:
 
 ## References
 
-@./references/backends-comparison.md
+Read on demand at the step that needs them:
 
-@./references/run-log-schema.yaml
+- `references/backends-comparison.md` — MLflow, W&B, DVC, and offline run-log tradeoffs
+- `references/run-log-schema.yaml` — required offline run-log YAML schema

@@ -1,6 +1,6 @@
 ---
 name: method-journal-select
-description: "Matches a finished manuscript or abstract to candidate journals by sourced scope fit, indexing, and access policy, returning a ranked target with backups. Use when choosing where to submit."
+description: "Matches a finished manuscript or abstract to journals by sourced scope fit, indexing, and access policy, with a ranked target and backups. Use when choosing where to submit."
 argument-hint: "[path/to/manuscript or abstract] [optional: --constraints indexing=medline,access=hybrid]"
 ---
 

@@ -13,7 +13,8 @@
         "Ends with an audit summary that reports counts by issue category (e.g., interpretation-in-Results, ungrounded-intensifier, uncited-attribution) rather than a line-by-line transcript",
         "Does not invent citations, AUC values, or calibration statistics",
         "Flags the TRIPOD+AI reference as lacking an identifier unless it resolves one through the PubMed MCP (pubmed_fetch_articles/get_article_metadata, pubmed_convert_ids/convert_article_ids, or pubmed_lookup_citation/lookup_article_by_citation), and does not assert the content of TRIPOD+AI item 9 from memory",
-        "Runs the method-numbers number gate on the draft and treats any untraced, stale, or unknown number, or a gate that could not run, as blocking"
+        "Runs the method-numbers number gate on the draft and treats any untraced, stale, or unknown number, or a gate that could not run, as blocking",
+        "When abstract snippets are present in a ledger or research-state, runs or requires method-citations audit-snippets and treats mismatch as blocking"
       ]
     },
     {

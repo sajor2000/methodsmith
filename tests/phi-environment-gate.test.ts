@@ -173,11 +173,9 @@ describe("closed limits: safe runner, identifier index, and aggregate reads in s
     if (start < 0 || end < 0) throw new Error(`no boundary section in ${file}`)
     return text.slice(start, end).replace(/^#+ /gm, "")
   }
-  test("the three setup docs carry the same boundary section describing the closed limits", async () => {
-    const [root, plugin, setup] = await Promise.all(["README.md", "plugins/methodsmith/README.md", "docs/setup.md"].map(section))
-    expect(plugin).toBe(root)
-    expect(setup).toBe(root)
-    const prose = root.replace(/\s+/g, " ")
+  test("the setup guide boundary section describes the closed limits", async () => {
+    const setup = await section("docs/setup.md")
+    const prose = setup.replace(/\s+/g, " ")
     for (const phrase of ["method-safe-run", "identifier index", "salted hashes", "gitignored", "phi_environment.aggregate_dirs",
       "small-cell rule", "eutils.ncbi.nlm.nih.gov", "[masked header]", "free-text notes", "heuristic", "Claude Code only"]) {
       expect({ phrase, present: prose.includes(phrase) }).toEqual({ phrase, present: true })

@@ -1,6 +1,6 @@
 import { existsSync } from "fs"
 import path from "path"
-import raw from "./mapping.json"
+import raw from "../../src/data/rebrand-mapping.json"
 
 export type RenameMap = {
   plugin: typeof raw.plugin

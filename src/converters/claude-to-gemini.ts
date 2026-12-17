@@ -2,11 +2,9 @@ import { formatFrontmatter } from "../utils/frontmatter"
 import { rewriteClaudePathsPerLine } from "../utils/claude-path-rewrite"
 import { type ClaudeAgent, type ClaudeCommand, type ClaudeMcpServer, type ClaudePlugin, filterSkillsByPlatform } from "../types/claude"
 import type { GeminiAgent, GeminiBundle, GeminiCommand, GeminiMcpServer } from "../types/gemini"
-import type { ClaudeToOpenCodeOptions } from "./claude-to-opencode"
+import { normalizeName, sanitizeDescription, uniqueName, type ConvertOptions } from "./shared"
 
-export type ClaudeToGeminiOptions = ClaudeToOpenCodeOptions
-
-const GEMINI_DESCRIPTION_MAX_LENGTH = 1024
+export type ClaudeToGeminiOptions = ConvertOptions
 
 export function convertClaudeToGemini(
   plugin: ClaudePlugin,
@@ -158,38 +156,4 @@ export function toToml(description: string, prompt: string): string {
 
 function formatTomlString(value: string): string {
   return JSON.stringify(value)
-}
-
-function normalizeName(value: string): string {
-  const trimmed = value.trim()
-  if (!trimmed) return "item"
-  const normalized = trimmed
-    .toLowerCase()
-    .replace(/[\\/]+/g, "-")
-    .replace(/[:\s]+/g, "-")
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-+|-+$/g, "")
-  return normalized || "item"
-}
-
-function sanitizeDescription(value: string, maxLength = GEMINI_DESCRIPTION_MAX_LENGTH): string {
-  const normalized = value.replace(/\s+/g, " ").trim()
-  if (normalized.length <= maxLength) return normalized
-  const ellipsis = "..."
-  return normalized.slice(0, Math.max(0, maxLength - ellipsis.length)).trimEnd() + ellipsis
-}
-
-function uniqueName(base: string, used: Set<string>): string {
-  if (!used.has(base)) {
-    used.add(base)
-    return base
-  }
-  let index = 2
-  while (used.has(`${base}-${index}`)) {
-    index += 1
-  }
-  const name = `${base}-${index}`
-  used.add(name)
-  return name
 }

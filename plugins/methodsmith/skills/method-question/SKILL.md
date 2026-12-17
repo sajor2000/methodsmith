@@ -167,6 +167,8 @@ __CE_RESEARCH_QUESTION__ yaml=analysis/research-question.yaml design=<...> check
 
 ## References
 
-@./references/pico-templates.md — PICO templates by design type, including target-trial-emulation slots
-@./references/finer-rubric.md — Scoring guidance for each FINER dimension with worked examples
-@./references/checklist-routing-hints.md — Design → primary checklist mapping (mirrors `method-checklist`)
+Read on demand at the step that needs them:
+
+- `references/pico-templates.md` — PICO templates by design type, including target-trial-emulation slots
+- `references/finer-rubric.md` — Scoring guidance for each FINER dimension with worked examples
+- `references/checklist-routing-hints.md` — Design → primary checklist mapping (mirrors `method-checklist`)

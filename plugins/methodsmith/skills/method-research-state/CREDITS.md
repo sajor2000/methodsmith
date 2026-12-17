@@ -1,0 +1,3 @@
+# Credits
+
+Structured research state (hypotheses, findings, literature cache, analysis log) and abstract-snippet validation are adapted from concepts in OpenScientist's `KnowledgeState` ([openscientist-io/openscientist](https://github.com/openscientist-io/openscientist), Apache License 2.0). Implementation in this skill is original to methodsmith. Stopping-criteria and hypothesis-loop prose are original, informed by OpenScientist workflow skills under the same license.

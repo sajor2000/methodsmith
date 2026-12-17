@@ -1,6 +1,6 @@
 ---
 name: method-write
-description: "Drafts, revises, and audits evidence-bound manuscripts, sections, abstracts, and reviewer responses with claim provenance. Use when scientific prose must be written or revised (entry point)."
+description: "Drafts, revises, and audits evidence-bound manuscripts, sections, abstracts, and reviewer responses with claim provenance. Use when scientific prose must be written or revised."
 ---
 
 # Scientific Writing

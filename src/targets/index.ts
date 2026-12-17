@@ -1,5 +1,6 @@
 import type { ClaudePlugin } from "../types/claude"
-import { convertClaudeToOpenCode, type ClaudeToOpenCodeOptions } from "../converters/claude-to-opencode"
+import type { ConvertOptions } from "../converters/shared"
+import { convertClaudeToOpenCode } from "../converters/claude-to-opencode"
 import { convertClaudeToCodex } from "../converters/claude-to-codex"
 import { convertClaudeToPi } from "../converters/claude-to-pi"
 import { convertClaudeToGemini } from "../converters/claude-to-gemini"
@@ -12,7 +13,7 @@ import { writeKiroBundle } from "./kiro"
 
 export type TargetScope = "global" | "workspace"
 
-export function isTargetScope(value: string): value is TargetScope {
+function isTargetScope(value: string): value is TargetScope {
   return value === "global" || value === "workspace"
 }
 
@@ -43,7 +44,7 @@ export type TargetHandler<TBundle = unknown> = {
   defaultScope?: TargetScope
   /** Valid scope values. If absent, the --scope flag is rejected for this target. */
   supportedScopes?: TargetScope[]
-  convert: (plugin: ClaudePlugin, options: ClaudeToOpenCodeOptions) => TBundle | null
+  convert: (plugin: ClaudePlugin, options: ConvertOptions) => TBundle | null
   write: (outputRoot: string, bundle: TBundle, scope?: TargetScope) => Promise<void>
 }
 

@@ -130,4 +130,4 @@ Write a one-line reference at the bottom of the SAP and the manuscript Methods s
 
 ## References
 
-@./references/model-card-template.md
+- `references/model-card-template.md` — clinical model card template; read at Step 2 before drafting the card.

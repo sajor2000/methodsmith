@@ -78,6 +78,19 @@ Use this **exact format** when presenting synthesized review findings. Findings 
 
 - Clean: analysis changes match the SAP sections in scope
 
+### Spec alignment
+
+Include this subsection only when Stage 2b found a plan or SAP (`plan_source`
+set). Keep Spec separate from Standards (persona) findings; see
+`references/spec-standards-axes.md`.
+
+- R1 (export formats): met
+- R2 (ownership check): not addressed -- no authz on account lookup
+- U2 (pagination): partially addressed -- page size wired, cursor missing
+- `plan_source` confidence: high (docs/plans/...)
+
+When no plan was found, omit this subsection entirely (do not invent Spec rows).
+
 ### Deployment Notes
 
 - Pre-deploy: capture baseline row counts before enabling the export backfill

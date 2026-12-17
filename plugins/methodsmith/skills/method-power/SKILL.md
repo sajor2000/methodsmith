@@ -129,6 +129,5 @@ The sweep templates listed under References are starting points: copy one to `an
 
 ## References
 
-@./references/formula-cheatsheet.md
-
-Sweep templates (copy, edit `params`, run from the project root): `references/sensitivity-sweep-template.R`, `references/sensitivity-sweep-template.py`.
+- `references/formula-cheatsheet.md` — closed-form sample-size and power formulas; read when deriving or auditing hand calculations.
+- Sweep templates (copy, edit `params`, run from the project root): `references/sensitivity-sweep-template.R`, `references/sensitivity-sweep-template.py`.

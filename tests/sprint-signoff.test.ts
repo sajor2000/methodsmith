@@ -8,8 +8,33 @@ const script = path.join(process.cwd(), "plugins", "methodsmith", "skills", "met
 // JSON is valid YAML, so a JSON-backed stub stands in for PyYAML.
 const YAML_STUB = `
 import json
-def safe_load(text): return json.loads(text) if text.strip() else None
-def safe_dump(obj, **kw): return json.dumps(obj, indent=2, default=str)
+
+def _simple_yaml_load(text):
+    root = {}
+    stack = root.setdefault("stack_profile", {})
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line == "stack_profile:":
+            continue
+        if ":" in line:
+            key, value = line.split(":", 1)
+            key, value = key.strip(), value.strip()
+            if key == "methodsmith_version":
+                stack["methodsmith_version"] = value
+    return root if root else None
+
+def safe_load(text):
+    if not text.strip():
+        return None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return _simple_yaml_load(text)
+
+def safe_dump(obj, **kw):
+    return json.dumps(obj, indent=2, default=str)
 `
 
 async function run(cwd: string, stub: string, args: string[]) {
@@ -22,6 +47,34 @@ async function run(cwd: string, stub: string, args: string[]) {
   const code = await proc.exited
   return { code, stdout: await new Response(proc.stdout).text(), stderr: await new Response(proc.stderr).text() }
 }
+
+describe("method-sprint open", () => {
+  test("stamps methodsmith_version from stack_profile at open", async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), "sprint-open-"))
+    try {
+      const stub = path.join(root, "stub")
+      const project = path.join(root, "project")
+      await mkdir(stub)
+      await mkdir(path.join(project, "analysis"), { recursive: true })
+      await mkdir(path.join(project, ".methodsmith"), { recursive: true })
+      await writeFile(
+        path.join(project, ".methodsmith", "config.local.yaml"),
+        "stack_profile:\n  methodsmith_version: 1.2.3-test\n",
+      )
+      await writeFile(path.join(stub, "yaml.py"), YAML_STUB)
+      const proc = Bun.spawn(["git", "init"], { cwd: project, stdout: "ignore", stderr: "ignore" })
+      await proc.exited
+      const r = await run(project, stub, ["open", "sprint-a", "--scope", "SAP-1", "--reviewer", "jcr"])
+      expect(r.code).toBe(0)
+      expect(r.stdout).toContain("methodsmith_version=1.2.3-test")
+      const sprint = JSON.parse(await readFile(path.join(project, "analysis", "sprint-log.yaml"), "utf8"))
+        .sprints[0]
+      expect(sprint.methodsmith_version).toBe("1.2.3-test")
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+})
 
 describe("method-sprint signoff", () => {
   test("signs off only a closed_pending_signoff sprint, and only as the named reviewer", async () => {

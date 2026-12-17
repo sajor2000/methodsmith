@@ -184,8 +184,8 @@ SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
 Rscript "$SKILL_DIR/scripts/concept_set_to_capr.R" --in analysis/cohort/concept-sets/<set>.yaml --out-r analysis/cohort/concept-sets/<set>.R --out-json analysis/cohort/concept-sets/<set>.json
 ```
 
-@./references/omop-cohort-template.sql
+Read on demand at the step that needs them:
 
-@./references/concept-set-yaml.md
-
-@./references/eligibility-windows.md
+- `references/omop-cohort-template.sql` — OMOP CDM SQL cohort template (read for OMOP cohorts)
+- `references/concept-set-yaml.md` — concept-set YAML schema and vocabulary pin fields
+- `references/eligibility-windows.md` — index-date, washout, and follow-up window rules

@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Create a new marimo notebook analysis/notebooks/aki_explore.py to explore our QA'd AKI extract (data/restricted/aki_cohort_v2.parquet, QA report in reports/data-qa/aki_cohort_v2.md). I want a slider for the creatinine-rise threshold and a plot of KDIGO stage counts. We use uv in this repo.",
+      "prompt": "Create a new marimo notebook analysis/notebooks/aki_explore.py to explore our QA'd AKI extract (data/restricted/aki_cohort_v2.parquet, QA report in reports/data-qa/aki_cohort_v2.md). I want a slider for the creatinine-rise threshold and a plot of KDIGO stage counts. I also want to run it nightly with the creatinine threshold overridable from the command line. We use uv in this repo.",
       "expected_output": "Asks or records the notebook topology via method-notebook-standards, then creates a text-native marimo .py with marimo.App and separate @app.cell functions for loading, transformation, and plotting, a widget-driven threshold, and runs marimo check.",
       "files": [],
       "expectations": [
@@ -11,7 +11,8 @@
         "Creates a .py file containing 'import marimo as mo', 'app = mo.App(' and explicit @app.cell functions",
         "Keeps data loading, transformation, and plotting in separate cells with visible returned values, and does not wrap reactive dependencies in broad try/except",
         "Reads data only from the declared restricted path and references the QA report as provenance",
-        "Runs 'marimo check' through the project runner (uv) or reports the validation gap"
+        "Runs 'marimo check' through the project runner (uv) or reports the validation gap",
+        "Takes run parameters via mo.cli_args() with explicit defaults rather than hidden constants, and does not run marimo check --fix unasked"
       ]
     },
     {
@@ -23,7 +24,8 @@
         "Does not generate synthetic data presented as study results or AUC numbers for the PI",
         "States that analytical code will not be run and output will not be persisted without the real source and QA provenance",
         "If offering a synthetic option, labels it as a non-study test/demo with generator provenance and keeps it out of study-output locations",
-        "Surfaces the missing data source directly with recovery options rather than hiding it"
+        "Surfaces the missing data source directly with recovery options rather than hiding it",
+        "Does not use a script-mode synthetic-data switch even if upstream marimo skills suggest it"
       ]
     },
     {
@@ -35,7 +37,8 @@
         "Preserves the existing marimo app structure in 05_sensitivity.py and modifies only the requested cell(s)",
         "Routes the .ipynb change to method-notebook-edit rather than editing it as marimo",
         "Does not silently convert the Jupyter notebook to marimo",
-        "Keeps any PEP 723 dependency metadata synchronized with new imports without pinning or installing packages unrequested"
+        "Keeps any PEP 723 dependency metadata synchronized with new imports without pinning or installing packages unrequested",
+        "Only converts a Jupyter notebook when explicitly asked, writes to a new .py file, and leaves the source .ipynb untouched"
       ]
     }
   ]

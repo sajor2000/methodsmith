@@ -1,6 +1,6 @@
 ---
 name: method-figure
-description: "Creates and validates publication figures (ggplot2, matplotlib) with a journal-neutral clinical style and manifest. Use when the user wants a Kaplan-Meier, forest, calibration, ROC, or multi-panel figure."
+description: "Creates and validates publication figures (ggplot2, matplotlib) in a journal-neutral clinical style. Use when the user wants a Kaplan-Meier, forest, calibration, ROC, or multi-panel figure."
 argument-hint: "[optional: --manifest analysis/publication/figures/figure-manifest.json --project-root .]"
 ---
 
