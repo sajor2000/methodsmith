@@ -604,6 +604,8 @@ def calibration_plot(
     intercept_slope: tuple[float, float] | None = None,
     histogram: bool = True,
     smoother: str | None = None,
+    ci_boot: int = 200,
+    seed: int = 0,
 ):
     """Calibration curve with diagonal reference and a histogram of predicted risk underneath.
 
@@ -612,8 +614,12 @@ def calibration_plot(
     model `outcome ~ 1 + offset(logit(risk))`, calibration slope from the
     logistic recalibration model `outcome ~ logit(risk)`); the intercept of the
     joint recalibration model is not calibration-in-the-large.
-    `smoother="lowess"` overlays a flexible calibration curve (needs statsmodels);
+    `smoother="lowess"` overlays a flexible calibration curve (needs statsmodels; no
+    robustness iterations, which distort a binary outcome);
     prefer it over decile bins, which are arbitrary (Van Calster 2019, PMID 31842878).
+    With the smoother, `ci_boot` bootstrap resamples (default 200; 0 skips) draw a
+    95% band over the central 95% of predictions, as the guidance for external
+    validation asks for a curve with indications of uncertainty (PMID 41391983).
     """
     from sklearn.calibration import calibration_curve
 
@@ -630,9 +636,21 @@ def calibration_plot(
             from statsmodels.nonparametric.smoothers_lowess import lowess
         except ImportError as exc:
             raise ImportError("smoother='lowess' needs statsmodels; install it in the project environment or use smoother=None") from exc
-        fit = lowess(np.asarray(y_true, dtype=float), np.asarray(y_prob, dtype=float), frac=2 / 3, return_sorted=True)
+        fit = lowess(np.asarray(y_true, dtype=float), np.asarray(y_prob, dtype=float), frac=2 / 3, it=0, delta=0.005, return_sorted=True)
         ax.plot(fit[:, 0], fit[:, 1], color=CLINICAL_PALETTE[0], label=f"{label} (LOWESS)")
         ax.plot(prob_pred, prob_true, marker="o", linestyle="none", color=CLINICAL_PALETTE[0], alpha=0.6, label="Risk-group means")
+        if ci_boot > 0:
+            y_arr = np.asarray(y_true, dtype=float)
+            p_arr = np.asarray(y_prob, dtype=float)
+            grid = np.linspace(*np.quantile(p_arr, [0.025, 0.975]), 100)
+            rng = np.random.default_rng(seed)
+            curves = np.empty((ci_boot, grid.size))
+            for b in range(ci_boot):
+                idx = rng.integers(0, len(p_arr), len(p_arr))
+                boot = lowess(y_arr[idx], p_arr[idx], frac=2 / 3, it=0, delta=0.005, return_sorted=True)
+                curves[b] = np.interp(grid, boot[:, 0], boot[:, 1])
+            lo, hi = np.quantile(curves, [0.025, 0.975], axis=0)
+            ax.fill_between(grid, lo, hi, color=CLINICAL_PALETTE[0], alpha=0.2, linewidth=0)
     elif smoother is None:
         ax.plot(prob_pred, prob_true, marker="o", color=CLINICAL_PALETTE[0], label=label)
     else:
@@ -652,6 +670,111 @@ def calibration_plot(
     return fig, ax
 
 
+def _paired_vectors(y_true, y_prob):
+    """Return outcome and risk as equal-length 1-D arrays; flatten (n, 1), reject other shapes."""
+    arrays = []
+    for name, values in (("y_true", y_true), ("y_prob", y_prob)):
+        arr = np.asarray(values)
+        if arr.ndim == 2 and arr.shape[1] == 1:
+            arr = arr.ravel()
+        if arr.ndim != 1:
+            raise ValueError(f"{name} must be one-dimensional (or a single column); got shape {arr.shape}")
+        arrays.append(arr)
+    if len(arrays[0]) != len(arrays[1]):
+        raise ValueError(f"y_true and y_prob must have equal length; got {len(arrays[0])} and {len(arrays[1])}")
+    if len(arrays[0]) == 0:
+        raise ValueError("y_true and y_prob must not be empty")
+    return arrays[0].astype(float), arrays[1].astype(float)
+
+
+def decision_curve_plot(
+    y_true,
+    y_prob,
+    thresholds=None,
+    ax: plt.Axes | None = None,
+    label: str = "Model",
+    color: str | None = None,
+):
+    """Decision curve: net benefit of the model against treat-all and treat-none.
+
+    Net benefit at threshold t is TP/n - FP/n * t/(1 - t) (Vickers & Elkin 2006,
+    PMID 17099194). Pass a threshold range fixed from clinical consequences before
+    seeing results; the default 1%-50% is a placeholder. Call repeatedly on one
+    `ax` with different `label` values to compare models; treat-all and treat-none
+    are drawn once, and treat-all is extended to cover every threshold plotted. Net
+    benefit is shown without a confidence band because uncertainty for utility
+    measures is still debated (Van Calster 2025, PMID 41391983).
+    """
+    y, p = _paired_vectors(y_true, y_prob)
+    t = np.linspace(0.01, 0.5, 50) if thresholds is None else np.atleast_1d(np.asarray(thresholds, dtype=float))
+    if np.any(t <= 0) or np.any(t >= 1):
+        raise ValueError("thresholds must lie strictly between 0 and 1")
+    n = len(y)
+    prevalence = y.mean()
+    model_nb = np.array([((p >= ti) & (y == 1)).sum() / n - ((p >= ti) & (y == 0)).sum() / n * ti / (1 - ti) for ti in t])
+    if ax is None:
+        _, ax = plt.subplots(figsize=(COLUMN_WIDTHS_IN["single"], COLUMN_WIDTHS_IN["single"]))
+    fig = ax.figure
+
+    def treat_all(grid):
+        return prevalence - (1 - prevalence) * grid / (1 - grid)
+
+    refs = getattr(ax, "_decision_curve_refs", None)
+    if refs is not None and not all(artist in ax.lines for artist in (refs["all"], refs["none"])):
+        refs = None  # ax.clear() removed the reference lines; rebuild them
+    if refs is None:
+        grid = np.unique(t)
+        all_line, = ax.plot(grid, treat_all(grid), color="gray", linewidth=0.75, linestyle="--", label="Treat all")
+        none_line = ax.axhline(0, color="black", linewidth=0.75, label="Treat none")
+        ax._decision_curve_refs = {"all": all_line, "none": none_line, "grid": grid}
+        ax.set_xlabel("Threshold Probability")
+        ax.set_ylabel("Net Benefit")
+        ax.set_ylim(-0.05, max(prevalence * 1.1, 0.05))
+    else:
+        grid = np.union1d(refs["grid"], t)
+        if grid.size != refs["grid"].size:
+            refs["all"].set_data(grid, treat_all(grid))
+            refs["grid"] = grid
+    ax.plot(t, model_nb, color=color or CLINICAL_PALETTE[(len(ax.lines) - 2) % len(CLINICAL_PALETTE)], label=label)
+    ax.legend(loc="upper right", frameon=False)
+    return fig, ax
+
+
+def risk_distribution_plot(
+    y_true,
+    y_prob,
+    ax: plt.Axes | None = None,
+    bins: int = 20,
+    labels: tuple[str, str] = ("No event", "Event"),
+):
+    """Distribution of predicted risk for each outcome category (density-scaled).
+
+    One of the four core evaluation plots for a binary risk model (Van Calster 2025,
+    PMID 41391983). Densities, not counts, so a rare outcome stays visible; state
+    the group sizes in the caption. A group with no patients is listed in the legend
+    as absent rather than drawn.
+    """
+    from matplotlib.patches import Patch
+
+    y, p = _paired_vectors(y_true, y_prob)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(COLUMN_WIDTHS_IN["single"], 2.6))
+    fig = ax.figure
+    handles = []
+    for value, name, color in ((0, labels[0], CLINICAL_PALETTE[1]), (1, labels[1], CLINICAL_PALETTE[0])):
+        group = p[y == value]
+        if group.size == 0:
+            handles.append(Patch(facecolor=color, alpha=0.45, label=f"{name} (n = 0; absent)"))
+            continue
+        _, _, patches = ax.hist(group, bins=bins, range=(0, 1), density=True, histtype="stepfilled", alpha=0.45, color=color, label=f"{name} (n = {group.size})")
+        handles.append(patches[0])
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("Predicted Risk")
+    ax.set_ylabel("Density")
+    ax.legend(handles=handles, loc="upper right", frameon=False)
+    return fig, ax
+
+
 __all__ = [
     "CLINICAL_PALETTE",
     "COLUMN_WIDTHS_IN",
@@ -662,11 +785,13 @@ __all__ = [
     "apply_clinical_style",
     "available_font",
     "calibration_plot",
+    "decision_curve_plot",
     "dot_ci_plot",
     "forest_plot",
     "format_estimate_ci",
     "format_p_value",
     "km_with_risk_table",
+    "risk_distribution_plot",
     "roc_plot",
     "save_figure",
     "style_axis",

@@ -23,7 +23,7 @@ Before writing, identify the source item, target item, expected grain, key colum
 ## Execution rules
 
 1. Inspect the current notebook/job context before creating a session or mounting a path.
-2. Use the attached/default Lakehouse only when the project explicitly declares it; otherwise request the item identifier or connection handoff.
+2. Use the attached/default Lakehouse only when the project explicitly declares it; otherwise request the item identifier or connection handoff. Use `notebookutils` for file-system, secret, and notebook-chaining calls; `mssparkutils` is the retiring alias.
 3. Prefer table APIs and declared Delta locations over ad hoc file paths. Record the full target path in the output artifact.
 4. Add assertions for schema, key uniqueness, row-count reconciliation, and post-write readability at every critical transformation boundary.
 5. Load the `method-data-qa` skill before modeling or downstream publication artifacts.

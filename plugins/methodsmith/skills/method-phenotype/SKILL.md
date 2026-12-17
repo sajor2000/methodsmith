@@ -189,6 +189,7 @@ Surface this line so `method-plan` SAP mode and the concept-set provenance YAML 
 
 ## References
 
-@./references/wilson-ci.md
+Read on demand at the step that needs them:
 
-@./references/sampling-strategies.md
+- `references/wilson-ci.md` — Wilson score confidence interval formulas and edge cases
+- `references/sampling-strategies.md` — algorithm-stratified vs simple random sampling rules and bias notes

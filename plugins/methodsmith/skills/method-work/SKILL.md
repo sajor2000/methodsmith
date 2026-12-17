@@ -47,7 +47,7 @@ Use it as `<repo-root>` if absolute, else run `git rev-parse --show-toplevel`. R
 
 - Read the plan completely as a decision artifact, not an execution script. Note each unit's `Execution note`, deferred implementation-time questions, and `Scope Boundaries` (non-goals).
 - If the plan creates or materially extends a Marimo, Jupyter, R Markdown, or Quarto notebook, load the `method-notebook-standards` skill before creating executable cells or chunks.
-- If the user explicitly asks for TDD, test-first, or characterization-first execution in this session, honor it even without an `Execution note`. For TDD, first agree the public behavior and seam under test; do not test private implementation details or unconfirmed internal boundaries.
+- If the user explicitly asks for TDD, test-first, or characterization-first execution in this session, honor it even without an `Execution note`. Read `references/tdd-seams.md`, then first agree the public behavior and seam under test before the first failing test; do not test private implementation details or unconfirmed internal boundaries.
 - Ask clarifying questions now if anything is ambiguous; otherwise proceed without renegotiating scope.
 - **Do not edit the plan body during execution.** Progress lives in commits and the task tracker; the only plan mutation is the `status: active → completed` flip at shipping. Ignore legacy `- [ ]` marks; derive completion from current file state.
 
@@ -155,4 +155,4 @@ Return `status: complete` only when behavior-bearing work has verification evide
 
 ## Collaborative study handoff
 
-For study-linked work, use `method-study` to check plan authority, dependencies and freshness before execution. Preserve the selected Jupyter, marimo, R Markdown or Quarto format. Explain scientific intent before material code additions, retain existing authorization within scope, and record actual run evidence after checks. Do not turn an inherited unknown baseline into verified history. Reviewer-requested analyses go through `method-revision` and remain labeled post-submission.
+For study-linked work, use `method-study` to check plan authority, dependencies and freshness first. Keep the selected notebook format (Jupyter, marimo, R Markdown or Quarto). Explain scientific intent before material code additions, stay within granted authorization, and record real run evidence. Never treat an inherited unknown baseline as verified history. Route reviewer-requested analyses through `method-revision` (post-submission).

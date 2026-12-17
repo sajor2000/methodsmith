@@ -42,7 +42,7 @@ Use the anchored confidence rubric in the subagent template. Persona-specific gu
 
 ## Output format
 
-Return your findings as JSON matching the findings schema. No prose outside the JSON.
+For code/diff reviews, return your findings as JSON matching the findings schema. No prose outside the JSON.
 
 ```json
 {
@@ -52,3 +52,7 @@ Return your findings as JSON matching the findings schema. No prose outside the 
   "testing_gaps": []
 }
 ```
+
+## Planning and documentation review mode
+
+When invoked on a plan section or solution document rather than a code diff (for example from `method-plan` deepening or `method-compound` Phase 3), evaluate proposed design and scaling risks directly without requiring code/diff evidence or suppressing unmeasured planning risks: flag unbounded memory or I/O growth, N+1 or quadratic bottlenecks, missing batching/streaming, and unverified capacity assumptions. Return concise markdown findings (risk, affected section, concrete mitigation) rather than diff-only JSON.

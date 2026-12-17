@@ -10,6 +10,7 @@ sprints:
     scope: [string]               # SAP section ids, e.g. ["SAP-3.3", "SAP-3.4"] (script, --scope)
     opened_at: ISO8601            # (script) set by `sprint.py open`
     commit_open: string           # (script) git HEAD at open
+    methodsmith_version: string   # (script) from stack_profile or repo plugin manifest at open
     outputs_planned:              # rows from sap-tables/02-outputs.csv; filled by the skill after open
       - id: string
         output_file: string       # path within subfolder

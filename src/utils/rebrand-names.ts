@@ -3,7 +3,7 @@
  * mapping the rename script uses. Legacy cleanup uses these to recognize
  * artifacts that a pre-rename install wrote under the old names.
  */
-import rebrand from "../../scripts/rebrand/mapping.json"
+import rebrand from "../data/rebrand-mapping.json"
 
 export const PLUGIN_NAME: string = rebrand.plugin.new
 export const PRE_REBRAND_PLUGIN_NAME: string = rebrand.plugin.old

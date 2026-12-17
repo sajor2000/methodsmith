@@ -27,7 +27,7 @@ metrics:
   n_events_train: integer
   auc_validation: float           # resampled discrimination; reported beside log loss
   log_loss_validation: float      # proper scoring rule; tuning and model-selection objective
-  auprc_validation: float         # supplementary; interpret against prevalence
+  auprc_validation: float         # optional descriptive extra; not recommended (PMID 41391983); never a selection or headline measure
   auc_validation_scheme: string   # e.g., "grouped 5-fold CV by patient"
   instability_mape: float         # bootstrap prediction instability (development)
   # Test metrics below: held-out design and final locked model only, logged once;
@@ -40,8 +40,9 @@ metrics:
   auc_test: float
   auc_test_ci_lo: float
   auc_test_ci_hi: float
-  auprc_test: float               # supplementary; report with test prevalence
-  net_benefit_test: map           # threshold -> net benefit on the locked test set
+  auprc_test: float               # optional descriptive extra; if logged, record test prevalence; never headline
+  net_benefit_test: map           # threshold -> net benefit on the locked test set, with treat-all and treat-none
+  net_benefit_thresholds_rationale: string  # clinical consequence behind the threshold range; never a data-optimized cut-off
   auc_external: float             # null if no external set
   brier_test: float
   calibration_intercept_test: float  # calibration-in-the-large (offset model)
@@ -63,7 +64,10 @@ artifacts:
   - name: reviewed-aggregate-eval-results.json
     path: string
     sha: string
-  - name: reviewed-calibration-plot.png
+  - name: reviewed-calibration-plot.png     # smoothed curve with interval; the primary calibration assessment
+    path: string
+    sha: string
+  - name: reviewed-risk-distribution-plot.png  # predicted risk by outcome category
     path: string
     sha: string
 

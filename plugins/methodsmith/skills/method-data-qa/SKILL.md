@@ -126,6 +126,8 @@ __CE_DATA_QA__ wave=<id> pass=<true|false> blockers=<n> warns=<n> report=<path>
 
 In pre-SAP column profile mode, `pass=true` means no structural blockers were found in the profile; it does not mean SAP-specific checks have passed. If GO (`pass=true`): also emit `__CE_DATA_QA_PASS__ extract_id=<id>` and state that an authorized human may record a dated `locked` entry only after SAP-aligned QA is complete. If NO-GO (`pass=false`): also emit `__CE_DATA_QA_FAIL__ extract_id=<id> blockers=<count>` and stop. Print the path to the report.
 
+When the user wants to see the findings or choose how to handle them, point to the `method-qc-view` skill, which shows each issue as a table or figure and records the decision.
+
 ### Step 6: Compound learning hook
 
 If any `block` or `warn` finding fires AND the same finding pattern appeared on a prior extract (lookup via `method-learnings-researcher` for `problem_type: data_quality_issue`), suggest `method-compound` to capture the pattern. Use the heuristic: same variable + same check + ≥ 2 occurrences across studies = compound-worthy.
@@ -143,8 +145,8 @@ When invoked from an automated workflow (LFG-style, headless `method-work`, or a
 
 ## References
 
-@./references/qa-checks.md
+Read on demand at the step that needs them:
 
-@./references/report-template.md
-
-@./references/missingness-patterns.md
+- `references/qa-checks.md` — check catalog (generic and causal QA-17..QA-23) for Step 3
+- `references/report-template.md` — QA report layout for Step 4
+- `references/missingness-patterns.md` — missingness classification and reporting rules for Step 3–4

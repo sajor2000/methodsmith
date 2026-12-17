@@ -79,7 +79,7 @@ For each paper, populate:
 | `effect_size_reported` | OR, HR, RR, mean diff, with 95% CI |
 | `design` | RCT / prospective cohort / retrospective cohort / case-control / cross-sectional / simulation / methods guidance |
 | `bias_flags` | stated or obvious: selection, confounding, small n, single site, outcome-reporting; `none noted` otherwise (not a formal risk-of-bias assessment) |
-| `checklist_followed` | CONSORT / STROBE / TRIPOD / TRIPOD+AI / PRISMA / none stated |
+| `checklist_followed` | CONSORT / STROBE / TRIPOD / TRIPOD+AI / TRIPOD-LLM / PRISMA / none stated |
 | `evidence_level` | `full_text` or `abstract`, from Step 2 |
 
 Be conservative: if the paper does not state a field, write `not reported` rather than infer. Fields such as `adjustment_set`, `software`, and `multiplicity_control` are rarely in an abstract; on an `abstract` row expect `not reported` rather than a guess.

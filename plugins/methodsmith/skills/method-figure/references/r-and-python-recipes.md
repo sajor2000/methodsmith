@@ -149,6 +149,14 @@ R: `pROC::roc()` for the curve and `ci.auc()`; draw with `geom_path` + `geom_abl
 
 Python: `roc_plot(y_true, y_score, label="Model", auc_ci=(0.77, 0.85))`; `calibration_plot(y_true, y_prob, n_bins=10, strategy="quantile", intercept_slope=(0.02, 0.96), smoother="lowess")`, where `intercept_slope` is (calibration-in-the-large from `smf.glm("y ~ 1", data, offset=logit_risk, family=sm.families.Binomial())`, slope from `smf.glm("y ~ logit_risk", data, family=sm.families.Binomial())`). Both import scikit-learn lazily; compute the AUC CI (bootstrap or DeLong) in the analysis script and pass it in.
 
+## Decision curve and risk distribution
+
+A binary risk model's core figure set is the ROC or AUROC summary, a smoothed calibration plot, a decision curve, and a predicted-risk distribution by outcome (Van Calster et al., Lancet Digit Health 2025, PMID 41391983). Fix the threshold range from clinical consequences before looking at results; show treat-all and treat-none; draw net benefit as a curve without a confidence band.
+
+R (after `source("analysis/scripts/theme_clinical.R")`): `calibration_plot_clinical(df, "outcome", "risk")` draws a loess curve with a 95% band and a rug of predictions; `decision_curve_clinical(df, "outcome", c("risk_a", "risk_b"), thresholds = seq(0.05, 0.30, 0.01))` draws net benefit for one or more models against treat-all and treat-none; `risk_distribution_clinical(df, "outcome", "risk")` draws density-scaled histograms per outcome with group sizes in the legend. All three return ggplot objects, so combine with `patchwork` and export with `save_figure()`. The `dcurves` package (`dcurves::dca(outcome ~ risk, data = df, thresholds = seq(0.01, 0.5, 0.01))`) and `pmcalibration` (smoothed calibration with intervals) are alternatives when installed.
+
+Python: `fig, ax = decision_curve_plot(y_true, y_prob, thresholds=np.linspace(0.05, 0.30, 26), label="Model")`; call it again on the same `ax` with another `label` to compare models. `risk_distribution_plot(y_true, y_prob, bins=20)` draws density-scaled histograms per outcome with group sizes in the legend. For the smoothed calibration curve use `calibration_plot(..., smoother="lowess")`, which adds a bootstrap 95% band (`ci_boot=200`; needs statsmodels). The `dcurves` PyPI package is an alternative for decision curves.
+
 ## Flow diagram
 
 R (`consort` package): `out <- consort_plot(data = df, orders = c(trialno = "Population", exc = "Excluded", arm = "Randomized", fow1 = "Lost to follow-up", trialno = "Final"), side_box = c("exc", "fow1"), allocation = "arm", labels = c("1" = "Screening", "2" = "Randomization", "4" = "Final analysis"))`, then `plot(out)`; save with `pdf("analysis/publication/figures/fig1.pdf", width = 7, height = 6); plot(out); dev.off()` (cairo_pdf for embedded fonts). Verify the `orders` keys against the package help for the installed version (checked with consort 1.2.4).

@@ -102,7 +102,7 @@ This is a hint to `method-checklist`. Map the design to the most likely primary 
 | RCT (AI intervention; `ai-primary` or `llm-based`) | CONSORT (2025) | CONSORT-AI |
 | Observational cohort | STROBE (STROBE-MR replaces it for Mendelian randomization) | RECORD if EHR/claims/registry; RECORD-PE if pharmacoepidemiology on those data |
 | Target trial emulation | TARGET (standalone) | RECORD if routinely collected EHR/claims/registry data |
-| Prediction model (regression or ML) | TRIPOD+AI | TRIPOD-Cluster if clustered/multisite data; REFORMS if `ai-primary` or `llm-based` |
+| Prediction model (regression or ML) | TRIPOD+AI | TRIPOD-Cluster if clustered/multisite data; TRIPOD-LLM if `llm-based`; REFORMS if `ai-primary` or `llm-based` |
 | Diagnostic accuracy | STARD (STARD-AI replaces it for an AI index test) | CLAIM if imaging AI |
 | Systematic review | PRISMA (PRISMA-DTA / -NMA / -IPD / -ScR replace it by subtype) | QUADAS-3 for DTA appraisal |
 | Early clinical evaluation of an AI decision-support system (`early-clinical-ai-evaluation`) | DECIDE-AI | -- |
@@ -167,6 +167,8 @@ __CE_RESEARCH_QUESTION__ yaml=analysis/research-question.yaml design=<...> check
 
 ## References
 
-@./references/pico-templates.md — PICO templates by design type, including target-trial-emulation slots
-@./references/finer-rubric.md — Scoring guidance for each FINER dimension with worked examples
-@./references/checklist-routing-hints.md — Design → primary checklist mapping (mirrors `method-checklist`)
+Read on demand at the step that needs them:
+
+- `references/pico-templates.md` — PICO templates by design type, including target-trial-emulation slots
+- `references/finer-rubric.md` — Scoring guidance for each FINER dimension with worked examples
+- `references/checklist-routing-hints.md` — Design → primary checklist mapping (mirrors `method-checklist`)

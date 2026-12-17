@@ -9,7 +9,8 @@ Subcommands:
 
   extract   Parse a bibliography into structured entries. Offline.
   classify  Map entries plus lookup results to verdicts. Offline.
-  audit     Extract, resolve, classify, and write a JSON report.
+  audit            Extract, resolve, classify, and write a JSON report.
+  audit-snippets   Check quoted snippets against cached abstracts (offline).
 
 Verdicts:
 
@@ -34,6 +35,11 @@ import json
 import os
 import re
 import sys
+
+try:
+    import yaml
+except ImportError:  # pragma: no cover
+    yaml = None  # type: ignore
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -559,6 +565,204 @@ def read_bibliography(path: str) -> str:
         return handle.read()
 
 
+# ----------------------------------------------------------- snippet audit
+
+
+def normalize_snippet(text: str) -> str:
+    text = re.sub(r"\s+", " ", text.lower().strip())
+    return text.strip(".,;:!?\"'()[]{} ")
+
+
+def validate_snippet(pmid: str, snippet: str, literature: list) -> str:
+    """Return verified | verified_normalized | mismatch | unchecked."""
+    abstract = None
+    for row in literature:
+        if str(row.get("pmid", "")).strip() == str(pmid).strip():
+            abstract = str(row.get("abstract", "") or "")
+            break
+    # Missing PMID or empty abstract: author must fetch text before quote checks.
+    if abstract is None or not abstract.strip():
+        return "unchecked"
+    if not snippet or not normalize_snippet(snippet):
+        return "mismatch"
+    if snippet in abstract:
+        return "verified"
+    if normalize_snippet(snippet) in normalize_snippet(abstract):
+        return "verified_normalized"
+    return "mismatch"
+
+
+def collect_snippets_from_research_state(data: dict) -> tuple[list, list]:
+    literature = data.get("literature") or []
+    records: list = []
+    findings = data.get("findings") or []
+    for fi, finding in enumerate(findings):
+        fid = finding.get("id") or finding.get("title") or ("finding_%d" % fi)
+        for ci, cite in enumerate(finding.get("citations") or []):
+            pmid = cite.get("pmid")
+            if pmid is None:
+                continue
+            records.append(
+                {
+                    "source": "%s citation %d" % (fid, ci + 1),
+                    "pmid": str(pmid),
+                    "snippet": str(cite.get("snippet", "") or ""),
+                }
+            )
+    return literature, records
+
+
+def collect_snippets_from_ledger(data: dict, literature_extra: list | None) -> tuple[list, list]:
+    literature = list(data.get("literature") or [])
+    if literature_extra:
+        literature = list(literature_extra) + literature
+    if "records" not in data and "citations" not in data:
+        raise InputError(
+            "ledger must include a top-level 'records' (or 'citations') array; "
+            "see method-citations SKILL.md section 3"
+        )
+    rows = data.get("records") if "records" in data else data.get("citations")
+    if rows is None:
+        rows = []
+    if not isinstance(rows, list):
+        raise InputError("ledger 'records'/'citations' must be an array")
+    records = []
+    for ri, row in enumerate(rows):
+        if not isinstance(row, dict):
+            continue
+        # Quote checks apply only when a quote field is present; claim-only /
+        # full-text rows are skipped (not treated as empty-snippet mismatches).
+        if "snippet" in row:
+            snippet = row.get("snippet")
+        elif "quote" in row:
+            snippet = row.get("quote")
+        elif "abstract_quote" in row:
+            snippet = row.get("abstract_quote")
+        else:
+            continue
+        pmid = row.get("pmid")
+        if pmid is None:
+            continue
+        abstract_inline = row.get("abstract")
+        lit = literature
+        if abstract_inline:
+            lit = literature + [{"pmid": pmid, "abstract": abstract_inline}]
+        records.append(
+            {
+                "source": "ledger record %d" % (ri + 1),
+                "pmid": str(pmid),
+                "snippet": str(snippet or ""),
+                "_literature": lit,
+            }
+        )
+    return literature, records
+
+
+def summarize_snippet_records(records: list) -> dict:
+    counts = {
+        "verified": 0,
+        "verified_normalized": 0,
+        "mismatch": 0,
+        "unchecked": 0,
+    }
+    for record in records:
+        status = record.get("snippet_status") or "unchecked"
+        counts[status] = counts.get(status, 0) + 1
+    n_fail = counts["mismatch"]
+    n_warn = counts["unchecked"]
+    if n_fail:
+        verdict = "FAIL"
+    elif n_warn or len(records) == 0:
+        # Zero audited quotes is not a silent PASS: author should confirm there
+        # were no abstract snippets to gate (or fix a mis-keyed ledger).
+        verdict = "READY-WITH-REVIEW"
+    else:
+        verdict = "PASS"
+    return {
+        "n_total": len(records),
+        "n_verified": counts["verified"],
+        "n_verified_normalized": counts["verified_normalized"],
+        "n_mismatch": counts["mismatch"],
+        "n_unchecked": counts["unchecked"],
+        "verdict": verdict,
+    }
+
+
+def run_snippet_audit(records: list, default_literature: list) -> list:
+    out = []
+    for row in records:
+        literature = row.pop("_literature", None) or default_literature
+        status = validate_snippet(row["pmid"], row.get("snippet", ""), literature)
+        out.append({**row, "snippet_status": status})
+    return out
+
+
+def load_literature_file(path: str) -> list:
+    with open(path, "r", encoding="utf-8") as handle:
+        text = handle.read()
+    if path.endswith((".yaml", ".yml")):
+        if yaml is None:
+            raise InputError("PyYAML required to read %s" % path)
+        data = yaml.safe_load(text) or {}
+        if isinstance(data, list):
+            return data
+        return data.get("literature") or []
+    data = json.loads(text)
+    if isinstance(data, list):
+        return data
+    return data.get("literature") or []
+
+
+def audit_snippets_cmd(args) -> int:
+    literature: list = []
+    snippet_rows: list = []
+    if args.research_state and args.ledger:
+        raise InputError("pass only one of --research-state or --ledger (run twice to audit both)")
+    if args.research_state:
+        if yaml is None:
+            raise InputError("PyYAML required for --research-state")
+        with open(args.research_state, "r", encoding="utf-8") as handle:
+            data = yaml.safe_load(handle) or {}
+        literature, snippet_rows = collect_snippets_from_research_state(data)
+    elif args.ledger:
+        with open(args.ledger, "r", encoding="utf-8") as handle:
+            ledger = json.load(handle)
+        extra = load_literature_file(args.literature) if args.literature else None
+        literature, snippet_rows = collect_snippets_from_ledger(ledger, extra)
+    else:
+        raise InputError("pass --research-state or --ledger")
+
+    audited = run_snippet_audit(snippet_rows, literature)
+    summary = summarize_snippet_records(audited)
+    report = {"summary": summary, "records": audited}
+    if args.out:
+        directory = os.path.dirname(os.path.abspath(args.out))
+        if directory:
+            os.makedirs(directory, exist_ok=True)
+        with open(args.out, "w", encoding="utf-8") as handle:
+            json.dump(report, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+    json.dump(report, sys.stdout, indent=2, sort_keys=True)
+    sys.stdout.write("\n")
+    print(
+        "Snippet audit: total %d | verified %d | normalized %d | mismatch %d | unchecked %d | %s"
+        % (
+            summary["n_total"],
+            summary["n_verified"],
+            summary["n_verified_normalized"],
+            summary["n_mismatch"],
+            summary["n_unchecked"],
+            summary["verdict"],
+        ),
+        file=sys.stderr,
+    )
+    if summary["n_mismatch"]:
+        return 2
+    if args.strict and summary["n_unchecked"]:
+        return 2
+    return 0
+
+
 def print_summary(summary: dict, records: list) -> None:
     """Print a human-readable audit summary."""
     print("Reference integrity audit")
@@ -595,9 +799,30 @@ def main(argv=None) -> int:
     audit_parser.add_argument("--offline", action="store_true", help="use the cache only, no network")
     audit_parser.add_argument("--strict", action="store_true", help="exit 2 on MISMATCH as well as FABRICATED")
 
+    snippet_parser = subparsers.add_parser(
+        "audit-snippets",
+        help="verify abstract snippets against a literature cache (offline)",
+    )
+    snippet_parser.add_argument("--research-state", default=None, help="analysis/research-state.yaml")
+    snippet_parser.add_argument("--ledger", default=None, help="citation-ledger.json")
+    snippet_parser.add_argument(
+        "--literature",
+        default=None,
+        help="optional literature JSON/YAML when not embedded in the ledger",
+    )
+    snippet_parser.add_argument("--out", default=None, help="optional JSON report path")
+    snippet_parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="exit 2 on unchecked snippets (missing abstract in cache)",
+    )
+
     args = parser.parse_args(argv)
 
     try:
+        if args.command == "audit-snippets":
+            return audit_snippets_cmd(args)
+
         if args.command == "extract":
             entries = extract_entries(read_bibliography(args.path), args.path)
             json.dump(entries, sys.stdout, indent=2, sort_keys=True)
@@ -628,6 +853,9 @@ def main(argv=None) -> int:
             json.dump({"summary": summarize(records), "records": records}, sys.stdout, indent=2, sort_keys=True)
             sys.stdout.write("\n")
             return 0
+
+        if args.command != "audit":
+            raise InputError("unknown command: %s" % args.command)
 
         entries = extract_entries(read_bibliography(args.path), args.path)
         cache = load_cache(args.lookup_cache)

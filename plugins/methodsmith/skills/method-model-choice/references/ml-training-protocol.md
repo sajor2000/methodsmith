@@ -94,17 +94,8 @@ State one design in the memo before any fitting:
 
 ## Performance measures at low prevalence
 
-Choose measures by what they reward, not by habit. Report these as the essential set for any binary risk model (Van Calster et al., Lancet Digit Health 2025, PMID 41391983):
+Choose measures by what they reward, not by habit, and read `performance-evaluation.md` for the full contract, the thresholds section, and the evaluation of a locked or external model. Core set for every binary risk model (Van Calster et al., Lancet Digit Health 2025, PMID 41391983): AUROC with interval, a smoothed calibration plot with interval (for internal validation the calibration slope with its interval is acceptable alone; for external validation the plot is expected), net benefit with a decision curve, and a predicted-risk distribution plot by outcome. AUPRC, partial AUROC, F1, accuracy, balanced accuracy, the Youden index, kappa, and MCC are not headline or selection measures; Brier score and log loss serve model selection.
 
-| Domain | Report | Notes |
-|---|---|---|
-| Calibration | Flexible calibration curve, calibration-in-the-large, calibration slope | Calibration first: a well-ranked but miscalibrated risk misleads decisions |
-| Discrimination | AUROC (c-statistic) with interval | Prevalence-independent ranking measure |
-| Clinical utility | Net benefit with decision curve over a prespecified threshold range | The decision-analytic measure; compare with treat-all and treat-none |
-| Overall | Brier score or log loss; plot of predicted risk distributions by outcome | Proper scoring rules |
-
-- AUPRC (average precision) is a supplementary, prevalence-dependent measure. Report it beside the outcome prevalence (its no-skill baseline) when screening workload or PPV matters, and never compare AUPRC across datasets or subgroups with different prevalence. AUPRC is not a better model-comparison measure than AUROC under class imbalance and can favour improvements in higher-prevalence subgroups (McDermott et al., NeurIPS 2024, arXiv 2401.06091). The PR curve remains useful to show precision at operating points (Saito & Rehmsmeier 2015, PMID 25738806).
-- Do not use F1, accuracy, or threshold-dependent classification measures as primary measures: they are improper at clinically relevant thresholds (PMID 41391983). Report sensitivity, specificity, PPV, and NPV only at prespecified, clinically justified thresholds.
 - Name the computation of every curve-based measure: `average_precision_score` and trapezoidal `auc(recall, precision)` differ.
 - Compare every candidate against a prespecified penalized logistic baseline with splines under identical resampling; on tabular clinical data, flexible learners often do not beat it (Christodoulou 2019, PMID 30763612). Report the comparison either way.
 
@@ -165,7 +156,7 @@ TabPFN v2 is a pretrained transformer that predicts in context without per-datas
 
 ## Calibration
 
-- Assess for every binary risk model: a flexible calibration curve (loess or spline, with risk distribution shown), calibration-in-the-large (intercept with the linear predictor as offset), calibration slope, and Brier score. Discrimination never certifies calibration (Van Calster 2019, PMID 31842878). A Hosmer-Lemeshow p-value carries no weight.
+- Assess for every binary risk model: a flexible calibration curve (loess or spline, with the risk distribution shown) as the primary assessment (internal validation may report the calibration slope with its interval alone; external validation needs the curve), supported by calibration-in-the-large (intercept with the linear predictor as offset) and calibration slope; Brier score serves model selection. Discrimination never certifies calibration (Van Calster 2019, PMID 31842878). A Hosmer-Lemeshow p-value carries no weight. Do not replace the curve with a single summary such as ICI or ECE (PMID 41391983).
 - Recalibrate only when development assessment shows miscalibration. Methods:
 
 | Method | When |
@@ -181,13 +172,11 @@ TabPFN v2 is a pretrained transformer that predicts in context without per-datas
 
 ## Decision thresholds and clinical utility
 
-- Fix the threshold range for decision curves from clinical consequences before seeing results: the threshold probability encodes the harm-to-benefit ratio of acting (Vickers et al., Diagn Progn Res 2019, PMID 31592444).
-- A model is useful only where its net benefit exceeds treat-all and treat-none across reasonable thresholds; show the decision curve with its instability across bootstrap models.
-- If an alert threshold is needed, choose it on development data from the decision curve or a prespecified cost scorer (`TunedThresholdClassifierCV`, scikit-learn 1.5 or later, with grouped CV). The threshold is a deployment choice; the reported risk stays the calibrated probability.
+Fix the decision-curve threshold range from clinical consequences before seeing results, and take any alert threshold from misclassification costs, never from maximizing Youden, accuracy, or F1 on the evaluation data. See `performance-evaluation.md` (Wynants et al., BMC Med 2019, PMID 31651317). Report the choice as a deployment decision; the reported risk stays the calibrated probability.
 
 ## Uncertainty, fairness, and missing data
 
-- Report intervals for every measure (bootstrap respecting the independent unit). Individual-level uncertainty comes from the stability bootstrap; conformal prediction (MAPIE 1.0 or later, whose API changed from 0.x; verify against the installed version) is optional for prediction sets and needs exchangeability between calibration and deployment data.
+- Report intervals for every statistical measure (bootstrap respecting the independent unit; see the net benefit exception above). Individual-level uncertainty comes from the stability bootstrap; conformal prediction (MAPIE 1.0 or later, whose API changed from 0.x; verify against the installed version) is optional for prediction sets and needs exchangeability between calibration and deployment data.
 - Report calibration and discrimination by prespecified subgroups (sex, age band, race and ethnicity where recorded and appropriate, site) with intervals; flag subgroups too small to estimate (Collins et al., BMJ 2024, PMID 38191193).
 - Choose the missing-data strategy for deployment, not only for development: the same handling must be available when the model runs. Regression imputation without the outcome, or native GBDT missing handling, plus missing indicators when missingness is informative and stable, are reasonable; multiple imputation with the outcome cannot be applied at deployment (Sisk et al. 2023, PMID 37105540; Sperrin et al. 2020, PMID 32540389). Fit imputation inside the folds.
 

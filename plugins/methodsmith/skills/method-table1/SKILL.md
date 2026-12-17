@@ -1,6 +1,6 @@
 ---
 name: method-table1
-description: "Generates a traceable Table 1 (baseline characteristics) shell and validation report from the SAP and variable catalog. Use when the user asks for Table 1 or a baseline-characteristics table."
+description: "Generates a traceable Table 1 shell and validation report from the SAP and variable catalog. Use when the user asks for Table 1 or baseline characteristics."
 argument-hint: "[optional: --variables analysis/sap-tables/03-variables.csv --out-dir analysis/publication/tables --style-profile jama --strata exposure_var --design rct|observational|descriptive]"
 ---
 

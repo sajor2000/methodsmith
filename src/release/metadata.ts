@@ -84,7 +84,7 @@ function resolveExpectedVersion(
   return explicitVersion ?? fallbackVersion
 }
 
-export async function countMarkdownFiles(root: string): Promise<number> {
+async function countMarkdownFiles(root: string): Promise<number> {
   const entries = await fs.readdir(root, { withFileTypes: true })
   let total = 0
 
@@ -102,7 +102,7 @@ export async function countMarkdownFiles(root: string): Promise<number> {
   return total
 }
 
-export async function countSkillDirectories(root: string): Promise<number> {
+async function countSkillDirectories(root: string): Promise<number> {
   const entries = await fs.readdir(root, { withFileTypes: true })
   let total = 0
 
@@ -120,7 +120,7 @@ export async function countSkillDirectories(root: string): Promise<number> {
   return total
 }
 
-export async function countMcpServers(pluginRoot: string): Promise<number> {
+async function countMcpServers(pluginRoot: string): Promise<number> {
   const mcpPath = path.join(pluginRoot, ".mcp.json")
   try {
     const manifest = await readJson<{ mcpServers?: Record<string, unknown> }>(mcpPath)
@@ -146,7 +146,7 @@ export async function buildMethodsmithDescription(_root: string): Promise<string
   return METHODSMITH_DESCRIPTION
 }
 
-export async function buildMethodsmithMarketplaceDescription(_root: string): Promise<string> {
+async function buildMethodsmithMarketplaceDescription(_root: string): Promise<string> {
   return METHODSMITH_MARKETPLACE_DESCRIPTION
 }
 

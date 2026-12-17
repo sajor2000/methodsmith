@@ -31,6 +31,11 @@ Build a traceable manuscript package manifest. The skill wires known study artif
 5. If the deliverable is a Word manuscript, run `method-citations` before
    final packaging and include the field-bearing DOCX master plus its citation
    ledger; a flattened DOCX or static bibliography is not the editable master.
+5b. **Snippet gate.** When the citation ledger or `analysis/research-state.yaml`
+   records abstract `snippet` quotes, run `method-citations`
+   `scripts/verify_references.py audit-snippets` (`--ledger` and/or
+   `--research-state`). Treat `mismatch` as a package blocker; flag
+   `unchecked` for author review before sign-off.
 6. **Number gate.** Load the `method-numbers` skill and run its `check` on the manuscript sources, rendered copies, and tables (it reads `analysis/numbers/registry.json`). A `FAIL` exit, or a gate that could not run, blocks readiness: quote its `file:line: reason: token` lines as printed, and never add a result to the allowlist or edit the registry to make it pass.
 7. Run:
 

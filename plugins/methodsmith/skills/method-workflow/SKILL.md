@@ -96,6 +96,16 @@ Read `references/lifecycle-paths.md` for the skill sequence matching the project
 - In progress: artifact exists but is partial or ambiguous
 - Not started: no artifact found
 
+**Exploratory track.** When `analysis/research-state.yaml` exists and the SAP
+is not Done (`status: final` or `status: amended` on the plan artifact), prefer
+the Exploratory loop card from `lifecycle-paths.md` over jumping straight to
+confirmatory sprint/work steps. Print a banner such as
+`[method-workflow] Exploratory track: research-state present, SAP not locked`
+and recommend the next exploratory skill (often `method-research-state`
+validate, then `method-data-qa`, then `method-model-choice`, then SAP planning
+when ready). Once the SAP is final or amended, emit the usual project-type card;
+keep research-state as a done/wip side signal.
+
 Resolve language from the highest-confidence compatible source in this order:
 explicit current request, saved profile, saved inference, `__CE_LANG__`, then
 project files. Resolve data domain from Phase 0 signals or saved inference

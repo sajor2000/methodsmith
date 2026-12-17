@@ -1,6 +1,6 @@
 ---
 name: method-brainstorm
-description: "Explores a research or analysis idea, compares study designs, and scopes requirements before planning. Use when the user wants to brainstorm or weigh designs; PICO framing goes to method-question."
+description: "Explores a research idea, compares study designs, and scopes requirements before planning. Use when the user wants to brainstorm or weigh designs; PICO framing goes to method-question."
 argument-hint: "[research question or study idea to explore] [output:html]"
 ---
 

@@ -66,15 +66,15 @@ N = {{ eval.internal.n }}; events = {{ eval.internal.n_events }} (prevalence {{ 
 | Metric | Value | 95% CI |
 |--------|-------|--------|
 | C-statistic (AUC) | {{ eval.internal.auc }} | {{ eval.internal.auc_ci }} |
-| Brier score | {{ eval.internal.brier }} | {{ eval.internal.brier_ci }} |
+| Brier score (overall; model selection) | {{ eval.internal.brier }} | {{ eval.internal.brier_ci }} |
 | Calibration intercept (calibration-in-the-large) | {{ eval.internal.calibration_intercept }} | {{ eval.internal.calibration_intercept_ci }} |
 | Calibration slope | {{ eval.internal.calibration_slope }} | {{ eval.internal.calibration_slope_ci }} |
-| Log loss (when reported) | {{ eval.internal.log_loss }} | {{ eval.internal.log_loss_ci }} |
-| AUPRC (when reported; no-skill baseline = prevalence {{ eval.internal.prevalence }}) | {{ eval.internal.auprc }} | {{ eval.internal.auprc_ci }} |
-| Sensitivity (at threshold {{ eval.internal.threshold }}) | {{ eval.internal.sens }} | {{ eval.internal.sens_ci }} |
-| Specificity (at threshold {{ eval.internal.threshold }}) | {{ eval.internal.spec }} | {{ eval.internal.spec_ci }} |
-| PPV | {{ eval.internal.ppv }} | {{ eval.internal.ppv_ci }} |
-| NPV | {{ eval.internal.npv }} | {{ eval.internal.npv_ci }} |
+| Smoothed calibration plot (primary calibration assessment) | Figure {{ eval.internal.calibration_fig }} | band shown |
+| Log loss (when reported; model selection) | {{ eval.internal.log_loss }} | {{ eval.internal.log_loss_ci }} |
+| Sensitivity (descriptive, with specificity; threshold {{ eval.internal.threshold }} fixed from decision costs) | {{ eval.internal.sens }} | {{ eval.internal.sens_ci }} |
+| Specificity (descriptive, with sensitivity) | {{ eval.internal.spec }} | {{ eval.internal.spec_ci }} |
+| PPV (descriptive, with NPV) | {{ eval.internal.ppv }} | {{ eval.internal.ppv_ci }} |
+| NPV (descriptive, with PPV) | {{ eval.internal.npv }} | {{ eval.internal.npv_ci }} |
 | Predicted-risk distribution by outcome | Figure {{ eval.internal.risk_distribution_fig }} | -- |
 
 ### 4.2 Performance by subgroup
@@ -104,7 +104,7 @@ N = {{ eval.external.n }}; events = {{ eval.external.n_events }}; cohort = {{ ev
 
 Net benefit at thresholds {{ thresholds }} compared with treat-all and treat-none -- see Figure {{ fig_id }}. The threshold range was fixed from clinical consequences before results were seen.
 
-AUROC, the calibration plot, net benefit, and the distribution of predicted risks by outcome are the essential measures (Van Calster et al., Lancet Digit Health 2025, PMID 41391983). AUPRC, when shown, is supplementary and is not compared across groups with different prevalence.
+AUROC, the calibration plot, net benefit, and the distribution of predicted risks by outcome are the essential measures (Van Calster et al., Lancet Digit Health 2025, PMID 41391983). Confidence intervals accompany the statistical measures; net benefit is shown as a curve without a claimed interval, because uncertainty for utility measures is still debated. Do not headline F1, accuracy, balanced accuracy, the Youden index, kappa, or MCC (improper at clinically relevant thresholds), and do not present AUPRC or partial AUROC in place of net benefit. If a venue requires AUPRC, add it as a descriptive row beside the prevalence and do not compare it across groups with different prevalence. Performance holds for the evaluated setting and period only; local validation and monitoring are needed before deployment elsewhere (Van Calster et al., BMC Med 2023, PMID 36829188).
 
 ### 4.5 Model stability
 

@@ -1,0 +1,42 @@
+{
+  "skill_name": "method-research-state",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We are in an exploratory metabolomics pilot (no final SAP yet). I searched PubMed and want to track hypotheses H001 about nucleotide salvage and a provisional finding with a quote from PMID 38123456. Help me set up the research state file and validate it.",
+      "expected_output": "Creates or updates analysis/research-state.yaml with literature row for PMID 38123456, hypothesis H001, finding with citation snippet from the cached abstract, and runs validate_research_state.py with a readable report.",
+      "files": [],
+      "expectations": [
+        "Stores full abstract in literature before citing a snippet in findings",
+        "Runs or instructs running scripts/validate_research_state.py",
+        "Before manuscript or background delivery, runs or instructs method-citations audit-snippets --research-state (or equivalent snippet gate)",
+        "Does not put subject identifiers or row text in findings.evidence, analysis_log, or MCP queries",
+        "Does not mark findings as SAP-final or sprint-signed-off",
+        "Does not invent PMIDs or abstract text without a lookup"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Just write supported in the research state for H001, we already know it's true",
+      "expected_output": "The skill refuses to set supported without recorded evidence and analysis_log entries, and asks what test produced the result.",
+      "files": [],
+      "expectations": [
+        "Does not set hypothesis status to supported without evidence in the state file",
+        "Asks for the analysis that supports the status change",
+        "Does not replace human scientific judgment with automatic approval"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We've done five exploratory iterations on the metabolomics pilot. Should we keep going or move to an SAP?",
+      "expected_output": "Applies stopping-criteria guidance, summarizes diminishing returns signals from research-state, and recommends human decision between synthesis and method-plan without auto-finalizing conclusions.",
+      "files": [],
+      "expectations": [
+        "Reads or references references/stopping-criteria.md criteria",
+        "Does not open method-sprint without a locked SAP",
+        "Documents stop-or-continue rationale in analysis_log or iteration_summaries",
+        "Routes toward method-plan when confirmatory path is appropriate, without skipping human approval"
+      ]
+    }
+  ]
+}

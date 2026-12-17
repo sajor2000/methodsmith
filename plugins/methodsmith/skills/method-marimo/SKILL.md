@@ -21,8 +21,8 @@ argument-hint: "[new|edit|validate|export]"
 3. For a new notebook, create a text-native `.py` file with `import marimo as mo`, `app = mo.App(...)`, and explicit `@app.cell` functions.
 4. Keep data loading, transformation, modeling, and reporting in separate cells with clear returned values. Let dependencies be visible through cell inputs and outputs.
 5. Treat widgets as user inputs, not hidden defaults. In edit, interactive-run, and script modes, resolve the declared restricted data root for file-backed data (or the registered verified data connection) before reading, creating, transforming, validating, or rendering analytical data or output. Synthetic data are allowed only when the user explicitly requests a clearly labeled test or demonstration; do not replace a failed production source or produce a synthetic study result. If the real source or its QA provenance is unavailable, do not run analytical code and do not persist output. An explicitly requested synthetic test/demo may persist only as a clearly labeled non-study artifact with synthetic fixture or generator provenance, never in a study-output location.
-6. Keep mutable state out of cross-cell objects when a pure derived value can represent the same result.
-7. Run `marimo check <notebook.py>` through the project runner when available, then execute the notebook's non-interactive path or report the validation gap. For `export`, run `marimo export` through the project runner only after validation passes, and apply the persisted-output rules below to the exported file.
+6. Keep mutable state out of cross-cell objects when a pure derived value can represent the same result. Expensive-cell gates follow `references/run-and-test.md`: the button gates interactive runs, and script or scheduled runs proceed without a click.
+7. Run `marimo check <notebook.py>` through the project runner when available, then execute the notebook's non-interactive path or report the validation gap. For `export`, run `marimo export` through the project runner only after validation passes, and apply the persisted-output rules below to the exported file. Exports that execute cells (`html`, `pdf`, `session`, and `ipynb` with `--include-outputs`) embed rendered outputs, so treat their files as persisted output; `md`, `script`, and default `ipynb` carry no outputs. Read a non-zero exit from the command's own error first: an invalid command or unwritable destination is a command error to report as such, and a cell failure is reported when the command confirms one, even if a file was written; name the failing cell only when the error does.
 8. Load the `method-data-qa`, `method-plan`, and `method-review` skills for analytical work inside the notebook; Marimo structure does not waive the data or method gates.
 
 ## Existing notebooks
@@ -30,6 +30,21 @@ argument-hint: "[new|edit|validate|export]"
 - For a bounded edit to an existing Marimo `.py` notebook, preserve the app structure and modify only the requested cells.
 - Load the `method-notebook-edit` skill when the target is Jupyter `.ipynb`; do not treat JSON notebook cells as Marimo functions.
 - Keep PEP 723 dependency metadata, if present, synchronized with imports. Do not pin or install packages unless the user asks.
+- Take run parameters through `mo.cli_args()` with explicit defaults so the same file runs as `python notebook.py -- --param value`. Use `mo.app_meta().mode` only for presentation differences, never to switch data sources.
+- Run `marimo check --fix` only when the user asks for fixes; plain `marimo check` is read-only.
+
+## References
+
+Read the matching file before writing that kind of cell or command; they adapt the official marimo agent skills to Methodsmith's data gates:
+
+| Need | File |
+|---|---|
+| Dependency graph, state, rendering, SQL cells | `references/cell-patterns.md` |
+| Run modes, expensive cells, caching, pytest cells | `references/run-and-test.md` |
+| Jupyter conversion, parameterized or scheduled runs | `references/convert-and-batch.md` |
+| `marimo export`, `marimo run`, hosting | `references/export-and-deploy.md` |
+
+If the upstream `marimo-team/skills` are also installed, they may supply marimo mechanics, but this skill's data gates and the rules above win. In particular, never use their script-mode synthetic-data pattern for study work.
 
 ## Fail-loud rules
 

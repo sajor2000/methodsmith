@@ -24,7 +24,7 @@ import { execFileSync } from "child_process"
 import { createHash } from "crypto"
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "fs"
 import path from "path"
-import raw from "./mapping.json"
+import raw from "../../src/data/rebrand-mapping.json"
 import { loadRenameMap } from "./mapping"
 
 const map = loadRenameMap()
@@ -34,6 +34,7 @@ export const EXCLUDED_PATHS: RegExp[] = [
   /(^|\/)CHANGELOG\.md$/,
   /^docs\/(brainstorms|plans|ideation)\//,
   /^scripts\/rebrand\//,
+  /^src\/data\/rebrand-mapping\.json$/,
   /^tests\/rebrand\.test\.ts$/,
   // Seeds pre-rebrand installs; resolves current plugin paths through rewritePath.
   /^tests\/legacy-cleanup\.test\.ts$/,
