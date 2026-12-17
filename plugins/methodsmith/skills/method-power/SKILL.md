@@ -66,7 +66,8 @@ When `__CE_EFFECT_SIZE__` is absent and `--effect-size` is also absent, ask the 
 | Cluster RCT (parallel) | design effect, unequal-size correction | `clusterPower` | manual (formula in cheatsheet) |
 | Stepped-wedge cluster RCT | Hussey-Hughes | `swCRTdesign::swPwr` | manual |
 | Mixed-effects (longitudinal) | Liu/Liang | `longpower` | manual |
-| Prediction model (development) | Riley criteria (EPV >= 10 alone is too lenient) | `pmsampsize::pmsampsize` | manual |
+| Prediction model (development) | Riley criteria (EPV >= 10 alone is too lenient) | `pmsampsize::pmsampsize` | `pmsampsize` (PyPI port; verify against the R output) |
+| Prediction model (external validation or evaluation) | Riley precision criteria for O:E, calibration slope, c-statistic, and net benefit (binary outcome) | `pmvalsampsize::pmvalsampsize` (`scripts/pmvalsampsize_runner.R`) | `pmvalsampsize` PyPI port, binary outcomes (`scripts/pmvalsampsize_runner.py`) |
 | Diagnostic accuracy | exact binomial CI on sens/spec | `MKmisc` or hand-roll | `statsmodels.stats.proportion.proportion_confint` |
 | Non-inferiority | one one-sided test against margin M, prespecified α (often 0.025 in confirmatory clinical NI) | `pwr::pwr.t.test(d = (M + true_diff)/sd, sig.level = alpha, alternative = "greater")` | `TTestIndPower(..., alternative="larger")` |
 | Equivalence | TOST, prespecified α at each margin; framework-specific CI = 100(1-2α)% | `TOSTER::power_t_TOST` (replaces deprecated `powerTOSTtwo`) | manual (formula in cheatsheet); statsmodels `ttost_ind` analyses but has no TOST power solver |
@@ -85,7 +86,7 @@ Write to `analysis/power/<design>-<date>.R` or `.py`. Include:
 
 Execute the script (or print it for manual run). Capture stdout to `analysis/power/<design>-<date>.log`. Save the sweep table to `analysis/power/<design>-<date>-sweep.csv` and the plot to `<design>-<date>.png`.
 
-Completion check: recompute the point estimate with the closed-form formula in `references/formula-cheatsheet.md` for the same test and assumptions as the script. For a t-test, add `z_{1-alpha/2}^2 / 4` per arm to the z formula first (the uncorrected z formula is 4% low at d = 0.8 and 15% low at d = 1.5; the corrected one is within 2% of `power.t.test` up to d = 1.5). Script and formula must agree within 2%; otherwise stop and report the discrepancy. Round every N up (`ceiling`) at each step: per arm, then total, then dropout inflation.
+Completion check (all designs except external validation): recompute the point estimate with the closed-form formula in `references/formula-cheatsheet.md` for the same test and assumptions as the script. For a t-test, add `z_{1-alpha/2}^2 / 4` per arm to the z formula first (the uncorrected z formula is 4% low at d = 0.8 and 15% low at d = 1.5; the corrected one is within 2% of `power.t.test` up to d = 1.5). Script and formula must agree within 2%; otherwise stop and report the discrepancy. Round every N up (`ceiling`) at each step: per arm, then total, then dropout inflation.
 
 ### Step 4: Write the SAP-6 paragraph
 
@@ -115,6 +116,14 @@ The bundled `scripts/pmsampsize_runner.R` (prediction-model development path; ne
 ```bash
 SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
 Rscript "$SKILL_DIR/scripts/pmsampsize_runner.R" --type b --csrsquared 0.15 --parameters 30 --prevalence 0.18 --out analysis/power/prediction-model-sample-size.md
+```
+
+For external validation of a binary-outcome model, run `scripts/pmvalsampsize_runner.R` (CRAN `pmvalsampsize`) or `scripts/pmvalsampsize_runner.py` (PyPI `pmvalsampsize`) the same way; each emits `design=prediction-model-validation` and `n_per_arm=null`. Pass confidence-interval widths, not standard errors. The completion check for this design is different: the reported minimum equals the largest of the criterion rows; the O/E row agrees with `n = (1 - prevalence) / (prevalence * SE^2)` (the runner prints this check); and, when both languages are available, the two runners agree within 1% on the binding criterion. If they disagree, stop and report it.
+
+```bash
+SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
+Rscript "$SKILL_DIR/scripts/pmvalsampsize_runner.R" --prevalence 0.43 --cstatistic 0.77 --lpbeta 1.33,1.75 --oeciwidth 0.12 --csciwidth 0.30 --cstatciwidth 0.10 --out analysis/power/prediction-model-validation-sample-size.md
+python3 "$SKILL_DIR/scripts/pmvalsampsize_runner.py" --prevalence 0.43 --cstatistic 0.77 --lpbeta 1.33,1.75 --oeciwidth 0.12 --csciwidth 0.30 --cstatciwidth 0.10 --out analysis/power/prediction-model-validation-sample-size.md
 ```
 
 The sweep templates listed under References are starting points: copy one to `analysis/power/`, edit `params`, and run it from the project root. Neither installs anything: the R template stops if `pwr` or `ggplot2` is missing, and the Python one stops if `matplotlib numpy pandas statsmodels` are missing. Install only with the user's approval.

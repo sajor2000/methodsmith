@@ -82,6 +82,22 @@ N >= max(
 
 Continuous outcomes use FOUR criteria: the same two overfitting criteria plus precise residual SD and precise mean/intercept (Stat Med 2019;38:1262-75, PMID 30347470). Use `pmsampsize::pmsampsize()` -- it computes each criterion and reports the binding one.
 
+## Prediction model external validation (evaluation)
+
+An external validation sample targets precision, not a fixed events rule. For a binary outcome, Riley et al. (Stat Med 2021;40:4230-51, PMID 34031906; BMJ 2024;384:e074821, PMID 38253388) set criteria for the calibration measure O:E, the calibration slope, the c-statistic, and net benefit (at a stated risk threshold, when the model supports a decision). Take the largest sample that any criterion requires; the calibration slope or O:E often binds.
+
+State the confidence level and set targets as interval widths, then convert to standard errors. For the calibration slope and the c-statistic at 95%, `SE = width / (2 * 1.96)`. For O:E the interval is converted on the log scale: `SE(ln O:E) = (ln(upper) - ln(lower)) / (2 * 1.96)`, for example 0.94 to 1.06 gives 0.0306. A target SE of 0.20 means an interval about 0.78 wide, not 0.20 wide. The runners take widths and convert for you.
+
+Only the O:E criterion has a closed form (Riley et al. 2021, equation 5; phi = anticipated outcome proportion):
+
+```
+n = (1 - phi) / (phi * SE(ln O:E)^2)
+```
+
+Use it as the independent check. The calibration-slope, c-statistic, and net-benefit criteria are solved iteratively (they depend on the linear-predictor distribution, and for net benefit on the threshold): use `pmvalsampsize` and report the binding criterion. Worked check: prevalence 0.43 and an O:E width of 0.12 give SE 0.0306 and n = 1,416, matching the package; the slope row is 949 (R) or 950 (Python) and the c-statistic row 347.
+
+Inputs to prespecify: anticipated outcome proportion in the validation population, anticipated c-statistic, anticipated O:E and calibration slope, the distribution of the linear predictor, target CI widths, and risk thresholds of interest. A practical start is the optimism-adjusted performance from the development study; vary it (for example c-statistic by plus or minus 0.05, a slope below 1). Run `scripts/pmvalsampsize_runner.R` (CRAN `pmvalsampsize`) or `scripts/pmvalsampsize_runner.py` (PyPI `pmvalsampsize`, binary outcomes only); the simulation-based rows can differ by a participant or two between languages. The same calculation shows whether an already-collected dataset is adequate.
+
 ## Cluster RCT (design effect)
 
 `n_cluster_total = n_individual_RCT * design_effect`
