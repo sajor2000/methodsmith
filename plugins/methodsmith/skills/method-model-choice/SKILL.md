@@ -61,7 +61,7 @@ Do not call a recommendation final or approved. A failed data-QA or bioinformati
 
 ## Route the Model
 
-Read `references/model-routing.md` for every run. Read `references/mixed-effects.md` whenever observations are paired, repeated, clustered, nested, crossed, or longitudinal. Read `references/advanced-models.md` for survival, causal, predictive, Bayesian, joint-model, or meta-analysis branches.
+Read `references/model-routing.md` for every run. Read `references/mixed-effects.md` whenever observations are paired, repeated, clustered, nested, crossed, or longitudinal. Read `references/advanced-models.md` for survival, causal, predictive, Bayesian, joint-model, or meta-analysis branches. For prediction strategies, also read `references/performance-evaluation.md` before naming evaluation measures, thresholds, or an external validation.
 
 Choose in this order:
 

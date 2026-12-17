@@ -652,6 +652,75 @@ def calibration_plot(
     return fig, ax
 
 
+def decision_curve_plot(
+    y_true,
+    y_prob,
+    thresholds=None,
+    ax: plt.Axes | None = None,
+    label: str = "Model",
+    color: str | None = None,
+):
+    """Decision curve: net benefit of the model against treat-all and treat-none.
+
+    Net benefit at threshold t is TP/n - FP/n * t/(1 - t) (Vickers & Elkin 2006,
+    PMID 17099194). Pass a threshold range fixed from clinical consequences before
+    seeing results; the default 1%-50% is a placeholder. Call repeatedly on one
+    `ax` with different `label` values to compare models; treat-all and treat-none
+    are drawn once. Net benefit is shown without a confidence band because
+    uncertainty for utility measures is still debated (Van Calster 2025, PMID 41391983).
+    """
+    y = np.asarray(y_true, dtype=float)
+    p = np.asarray(y_prob, dtype=float)
+    t = np.linspace(0.01, 0.5, 50) if thresholds is None else np.asarray(thresholds, dtype=float)
+    if np.any(t <= 0) or np.any(t >= 1):
+        raise ValueError("thresholds must lie strictly between 0 and 1")
+    n = len(y)
+    prevalence = y.mean()
+    odds = t / (1 - t)
+    model_nb = np.array([((p >= ti) & (y == 1)).sum() / n - ((p >= ti) & (y == 0)).sum() / n * oi for ti, oi in zip(t, odds)])
+    fresh = ax is None
+    if fresh:
+        _, ax = plt.subplots(figsize=(COLUMN_WIDTHS_IN["single"], COLUMN_WIDTHS_IN["single"]))
+    fig = ax.figure
+    if fresh or not getattr(ax, "_decision_curve_refs", False):
+        ax.plot(t, prevalence - (1 - prevalence) * odds, color="gray", linewidth=0.75, linestyle="--", label="Treat all")
+        ax.axhline(0, color="black", linewidth=0.75, label="Treat none")
+        ax._decision_curve_refs = True
+        ax.set_xlabel("Threshold Probability")
+        ax.set_ylabel("Net Benefit")
+        ax.set_ylim(-0.05, max(prevalence * 1.1, 0.05))
+    ax.plot(t, model_nb, color=color or CLINICAL_PALETTE[(len(ax.lines) - 2) % len(CLINICAL_PALETTE)], label=label)
+    ax.legend(loc="upper right", frameon=False)
+    return fig, ax
+
+
+def risk_distribution_plot(
+    y_true,
+    y_prob,
+    ax: plt.Axes | None = None,
+    bins: int = 20,
+    labels: tuple[str, str] = ("No event", "Event"),
+):
+    """Distribution of predicted risk for each outcome category (density-scaled).
+
+    One of the four core evaluation plots for a binary risk model (Van Calster 2025,
+    PMID 41391983). Densities, not counts, so a rare outcome stays visible; state
+    the group sizes in the caption.
+    """
+    y = np.asarray(y_true)
+    p = np.asarray(y_prob, dtype=float)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(COLUMN_WIDTHS_IN["single"], 2.6))
+    fig = ax.figure
+    for value, name, color in ((0, labels[0], CLINICAL_PALETTE[1]), (1, labels[1], CLINICAL_PALETTE[0])):
+        ax.hist(p[y == value], bins=bins, range=(0, 1), density=True, histtype="stepfilled", alpha=0.45, color=color, label=f"{name} (n = {int((y == value).sum())})")
+    ax.set_xlim(0, 1)
+    ax.set_xlabel("Predicted Risk")
+    ax.set_ylabel("Density")
+    ax.legend(loc="upper right", frameon=False)
+    return fig, ax
+
+
 __all__ = [
     "CLINICAL_PALETTE",
     "COLUMN_WIDTHS_IN",
@@ -662,11 +731,13 @@ __all__ = [
     "apply_clinical_style",
     "available_font",
     "calibration_plot",
+    "decision_curve_plot",
     "dot_ci_plot",
     "forest_plot",
     "format_estimate_ci",
     "format_p_value",
     "km_with_risk_table",
+    "risk_distribution_plot",
     "roc_plot",
     "save_figure",
     "style_axis",

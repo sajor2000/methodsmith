@@ -82,6 +82,12 @@ N >= max(
 
 Continuous outcomes use FOUR criteria: the same two overfitting criteria plus precise residual SD and precise mean/intercept (Stat Med 2019;38:1262-75, PMID 30347470). Use `pmsampsize::pmsampsize()` -- it computes each criterion and reports the binding one.
 
+## Prediction model external validation (evaluation)
+
+An external validation sample targets precision, not a fixed events rule. For a binary outcome, Riley et al. (Stat Med 2021;40:4230-51, PMID 34031906; BMJ 2024;384:e074821, PMID 38253388) set four criteria: the calibration measure O:E, the calibration slope, the c-statistic, and net benefit (at a stated risk threshold, when the model supports a decision). Pick a target standard error (confidence-interval width) for each, then take the largest sample that any criterion requires; the calibration slope often binds.
+
+Inputs to prespecify: anticipated outcome proportion in the validation population, anticipated c-statistic, anticipated O:E and calibration slope, the distribution of the linear predictor, target CI widths, and risk thresholds of interest. A practical start is the optimism-adjusted performance from the development study; vary it (for example c-statistic by plus or minus 0.05, a slope below 1). Use `pmvalsampsize::pmvalsampsize()` (R; also Stata). The same calculation shows whether an already-collected dataset is adequate.
+
 ## Cluster RCT (design effect)
 
 `n_cluster_total = n_individual_RCT * design_effect`

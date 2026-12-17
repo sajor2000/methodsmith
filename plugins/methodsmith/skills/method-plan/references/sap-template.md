@@ -152,6 +152,10 @@ When the endpoint definition is unresolved, carry the supplied outcome wording i
 
 [How adverse events and other harms are summarized (populations, coding dictionary, grading), and the statistical software and versions used for the analysis.]
 
+### SAP-5.7: Prediction-Model Performance Plan (prediction-model studies)
+
+[Pre-specify the performance measures and plots: AUROC with interval, a smoothed calibration plot, net benefit with a decision curve over a clinically justified threshold range (with treat-all and treat-none), and a predicted-risk distribution plot by outcome (Van Calster et al., Lancet Digit Health 2025, PMID 41391983). State the decision the model supports and how any risk threshold comes from the costs of misclassification, not from maximizing Youden, accuracy, or F1 on the evaluation data; plan results across several plausible thresholds (Wynants et al., BMC Med 2019, PMID 31651317). Name the internal validation procedure for the whole modeling pipeline, any external or temporal validation, the subgroups for calibration, and the local-validation and monitoring plan. Report against TRIPOD+AI (TRIPOD-LLM when an LLM is the model). Not applicable for non-prediction designs.]
+
 ---
 
 ## SAP-6: Sample Size and Power

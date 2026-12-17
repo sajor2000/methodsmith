@@ -160,7 +160,7 @@ Each item lists the sub-items with their markers, then what to look for in analy
 - Model class instantiation, architecture details, optimiser settings, regularisation, early stopping, and hyperparameter search ranges and selection criterion, with the final configuration saved
 - Internal validation implementation (bootstrap optimism correction, nested cross-validation) separate from any hyperparameter tuning data
 - Mixed-effects or per-cluster performance code when data come from multiple centres
-- Performance code covering discrimination (AUC/C-statistic), calibration (plot, slope, intercept, Brier), and clinical utility (decision curve, net benefit), with the same measures applied to every compared model
+- Performance code covering discrimination (AUC/C-statistic), calibration (smoothed plot, slope), clinical utility (decision curve, net benefit), and risk distributions by outcome (PMID 41391983), same measures for every model; no headline F1, accuracy, or AUPRC
 - Recalibration or refitting code applied after evaluation, and the exact artefact (model object, formula, API call) used to generate evaluation predictions
 
 ### Item 13 -- Class imbalance (D;E)
@@ -272,7 +272,7 @@ Each item lists the sub-items with their markers, then what to look for in analy
 
 **What to look for in code/outputs:**
 - Performance tables with bootstrap or analytic confidence intervals for every dataset and subgroup
-- ROC or discrimination plots, calibration plots (observed versus predicted), and decision curves saved as outputs
+- Discrimination, smoothed calibration, risk-distribution, and decision-curve plots saved as outputs
 - Subgroup-specific calibration intercept and slope, not discrimination alone
 - Per-centre or per-cluster performance estimates with a heterogeneity summary when multi-site data are used
 

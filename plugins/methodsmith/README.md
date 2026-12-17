@@ -334,7 +334,7 @@ Agents are specialized subagents invoked by skills.
 |-------|-------------|
 | `method-data-leakage-reviewer` | Target leakage, train-test contamination, look-ahead bias in time-series, normalization fit on test set, subject-in-both-splits; a random split is not leakage by itself |
 | `method-fairness-reviewer` | Subgroup performance auditing (sex / race / age / hospital / payer / language) for clinical prediction models, against TRIPOD+AI and FDA AI/ML guidance; requires a justified fairness criterion |
-| `method-calibration-reviewer` | Calibration hierarchy (calibration-in-the-large, slope, flexible calibration curve), Brier, ICI, decision-curve analysis, and censoring-aware time-dependent AUC for dynamic survival decisions -- catches the AUC-only TRIPOD+AI gap |
+| `method-calibration-reviewer` | Calibration hierarchy (calibration-in-the-large, slope, flexible calibration curve), Brier, decision-curve analysis, measure and threshold choice (Van Calster 2025), and censoring-aware time-dependent AUC for dynamic survival decisions -- catches the AUC-only TRIPOD+AI gap |
 
 ### EHR & Administrative Data Review
 

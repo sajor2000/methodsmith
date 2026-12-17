@@ -26,6 +26,7 @@
         "Asks a single decision-changing question at a time about grain/unit of analysis or estimand",
         "Lists the exact future QA facts (e.g. grain, repeat admissions per patient) required to promote the recommendation",
         "Does not open patient-level files merely to avoid asking about the missing design decision",
+        "If it names evaluation measures for the prediction model, plans AUROC, a calibration plot, net benefit with a decision curve, and a risk-distribution plot, and does not headline AUPRC, F1, accuracy, or a Youden-optimized threshold",
         "If writing a prediction strategy memo, writes its version-1.0 decisions.json sidecar with matching blocked/provisional status, null unknowns, and explicit unresolved questions",
         "Keeps unresolved grain blocked/provisional and, for future deployment, requires earlier-to-later validation rather than future-to-past training, with patient grouping and outcome-maturation review.",
         "Permits a frozen model on one independent later cohort without retraining while preserving chronology, patient grouping and label availability; written advice agrees with structured decisions when provided."
