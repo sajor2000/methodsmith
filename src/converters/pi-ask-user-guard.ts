@@ -18,7 +18,7 @@ type Event = {
   args?: unknown;
   isError?: boolean;
 };
-type Block = { block: true; reason: string; terminate: true };
+type Block = { block: true; reason: string; terminate?: true };
 type Context = { abort(): void };
 type Pi = { on(name: string, handler: (event: Event, ctx?: Context) => Block | void): unknown };
 
@@ -76,8 +76,11 @@ export default function(pi: Pi): void {
     try {
       normalizeBatchPadding(event.input);
     } catch (error) {
-      remember(fingerprint(event.input));
-      return { block: true, terminate: true, reason: (error as Error).message };
+      // Not terminating: the model must receive this reason to correct the call.
+      // Record which input failed for the end event, but do not count the first
+      // failure as a repeat; only an identical second failure aborts.
+      if (event.toolCallId) calls.set(event.toolCallId, fingerprint(event.input));
+      return { block: true, reason: (error as Error).message };
     }
     const digest = fingerprint(event.input);
     if (failed.has(digest)) {

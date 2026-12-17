@@ -108,7 +108,8 @@ describe("Methodsmith Pi ask_user guard", () => {
       const input = { ...padded(), [field]: value }
       const result = g.call(input) as Block
       expect(result?.block).toBe(true)
-      expect(result?.terminate).toBe(true)
+      // The model must get a turn to correct the call, so this block does not terminate.
+      expect(result?.terminate).toBeUndefined()
       expect(input[field]).toEqual(value)
       expect(result?.reason).not.toContain("Meaningful shared context")
       expect(result?.reason).not.toContain("Meaningful choice")
@@ -248,5 +249,21 @@ describe("Methodsmith Pi ask_user guard", () => {
     // Retrying the already-normalized input is a repeat of the failed call.
     const retry = g.call(structuredClone(input), "retry") as Block
     expect(retry?.block).toBe(true)
+  })
+  test("a first conflicting batch lets the model correct it; only an identical repeat aborts", async () => {
+    const g = await guard()
+    const conflicting = () => ({ questions: questions(), context: "Meaningful shared context" })
+    const attempt = (id: string) => {
+      const input = conflicting()
+      g.start(structuredClone(input), id)
+      const result = g.call(input, id) as Block
+      expect(result?.block).toBe(true)
+      expect(result?.terminate).toBeUndefined()
+      g.end(input, true, id)
+    }
+    attempt("first")
+    expect(g.aborts.count).toBe(0)
+    attempt("second")
+    expect(g.aborts.count).toBe(1)
   })
 })
