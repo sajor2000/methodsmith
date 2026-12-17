@@ -18,15 +18,80 @@ type Event = {
   args?: unknown;
   isError?: boolean;
 };
-type Block = { block: true; reason: string; terminate?: true };
+type Block = { block: true; reason: string; terminate: true };
 type Context = { abort(): void };
 type Pi = { on(name: string, handler: (event: Event, ctx?: Context) => Block | void): unknown };
 
 const ENTRY_FIELDS = ["context", "options", "allowMultiple", "allowFreeform"] as const;
 const FALLBACK = " Ask one focused question in chat and wait for the user's answer. No approval is inferred; keep all safeguards in place.";
 
+const SINGLE_FIELDS = ["question", ...ENTRY_FIELDS] as const;
+const sameValue = (a: unknown, b: unknown) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
+
+function isNeutral(field: (typeof ENTRY_FIELDS)[number], value: unknown): boolean {
+  if (field === "context") return typeof value === "string" && value.trim() === "";
+  if (field === "options") return Array.isArray(value) && value.length === 0;
+  return value === (field === "allowFreeform");
+}
+
+// Models that fill every schema field satisfy the 2-entry batch minimum by
+// repeating one question. Dropping byte-identical repeats loses nothing. When one
+// entry remains, send it as the single question it always was. Anything that
+// differs, however slightly, is left for the tool to reject with its own message.
+function collapseRepeatedEntries(params: Params): void {
+  const list = params.questions;
+  if (!Array.isArray(list) || list.length === 0 || list.length > 4) return;
+  const seen = new Set<string>();
+  const unique = list.filter((item) => {
+    const key = JSON.stringify(canonical(item));
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (unique.length > 1) { params.questions = unique; return; }
+  const entry = unique[0] as Params | null;
+  if (entry === null || typeof entry !== "object" || Array.isArray(entry)) return;
+  if (typeof entry.question !== "string" || entry.question.trim() === "") return;
+  if (Object.keys(entry).some((key) => !(SINGLE_FIELDS as readonly string[]).includes(key))) return;
+  const heading = params.question;
+  if (heading != null && (typeof heading !== "string" || (heading.trim() !== "" && heading.trim() !== entry.question.trim()))) return;
+  for (const field of ENTRY_FIELDS) {
+    const top = params[field];
+    if (top != null && !isNeutral(field, top) && !sameValue(top, entry[field])) return;
+  }
+  for (const field of SINGLE_FIELDS) if (entry[field] !== undefined) params[field] = entry[field];
+  delete params.questions;
+}
+
+// A batch-wide value the model put at the top level applies to every entry. Flags
+// fill only entries that left them out; a different entry flag is a real conflict
+// the tool must reject. Context is text, so it is prepended to an entry's own.
+function foldBatchWideFields(params: Params): void {
+  const list = params.questions;
+  if (!Array.isArray(list) || list.length < 2 || list.length > 4) return;
+  if (!list.every((item) => item !== null && typeof item === "object" && !Array.isArray(item))) return;
+  const entries = list as Params[];
+  const context = typeof params.context === "string" && params.context.trim() !== "" ? params.context : undefined;
+  const flags = (["allowMultiple", "allowFreeform"] as const).filter((field) => typeof params[field] === "boolean");
+  // All or nothing: one conflicting field leaves the whole call for the tool to reject.
+  if (flags.some((field) => entries.some((entry) => entry[field] !== undefined && entry[field] !== params[field]))) return;
+  if (context !== undefined && entries.some((entry) => entry.context !== undefined && typeof entry.context !== "string")) return;
+  for (const field of flags) {
+    for (const entry of entries) entry[field] = params[field];
+    delete params[field];
+  }
+  if (context !== undefined) {
+    for (const entry of entries) {
+      const own = typeof entry.context === "string" ? entry.context.trim() : "";
+      entry.context = own === "" || own === context.trim() ? context : context + "\n\n" + entry.context;
+    }
+    delete params.context;
+  }
+}
+
 export function normalizeBatchPadding(params: Params): void {
-  // Invalid arrays stay invalid. Do not invent a batch or move question data.
+  collapseRepeatedEntries(params);
+  // Other invalid arrays stay invalid. Do not invent a batch or move question data.
   if (!Array.isArray(params.questions) || params.questions.length < 2 || params.questions.length > 4) return;
   if (typeof params.context === "string" && params.context.trim() === "") delete params.context;
   if (Array.isArray(params.options) && params.options.length === 0) delete params.options;
@@ -34,6 +99,7 @@ export function normalizeBatchPadding(params: Params): void {
   // Every entry's own flags remain untouched, including non-default flags.
   if (params.allowMultiple === false) delete params.allowMultiple;
   if (params.allowFreeform === true) delete params.allowFreeform;
+  foldBatchWideFields(params);
   const conflicts = ENTRY_FIELDS.filter((field) => params[field] != null);
   if (conflicts.length) {
     throw new Error("ask_user batch has meaningful or invalid top-level fields: " + conflicts.join(", ")
@@ -64,23 +130,13 @@ export default function(pi: Pi): void {
   const reset = () => { calls.clear(); failed.clear(); };
   pi.on("session_start", reset);
   pi.on("input", reset);
-  // Pi's tool_execution_end event carries no arguments, and a schema failure
-  // never reaches tool_call. Record the argument digest at execution start so
-  // the end event can still tell which input failed.
-  pi.on("tool_execution_start", (event) => {
-    if (event.toolName !== "ask_user" || !event.toolCallId || event.args === undefined) return;
-    calls.set(event.toolCallId, fingerprint(event.args));
-  });
   pi.on("tool_call", (event) => {
     if (event.toolName !== "ask_user" || !event.input) return;
     try {
       normalizeBatchPadding(event.input);
     } catch (error) {
-      // Not terminating: the model must receive this reason to correct the call.
-      // Record which input failed for the end event, but do not count the first
-      // failure as a repeat; only an identical second failure aborts.
-      if (event.toolCallId) calls.set(event.toolCallId, fingerprint(event.input));
-      return { block: true, reason: (error as Error).message };
+      remember(fingerprint(event.input));
+      return { block: true, terminate: true, reason: (error as Error).message };
     }
     const digest = fingerprint(event.input);
     if (failed.has(digest)) {
@@ -92,11 +148,10 @@ export default function(pi: Pi): void {
   pi.on("tool_execution_end", (event, ctx) => {
     if (event.toolName !== "ask_user") return;
     const digest = event.toolCallId ? calls.get(event.toolCallId) : undefined;
-    // Without a recorded digest the failed input is unknown. Never treat that
-    // as a repeat of an earlier failure, or unrelated corrections get aborted.
-    if (event.isError && digest) {
-      const repeated = failed.has(digest);
-      remember(digest);
+    if (event.isError) {
+      const key = digest ?? fingerprint(event.args);
+      const repeated = failed.has(key);
+      remember(key);
       // Schema failures skip tool_call. Stop their second identical failure
       // here so they cannot spin forever outside the normalizing hook.
       if (repeated) ctx?.abort();

@@ -35,7 +35,9 @@ const PI_AGENTS_BLOCK_BODY = `## Methodsmith (Pi compatibility)
 This block is managed by methodsmith.
 
 Send minimal \`ask_user\` arguments: omit unused optional fields rather than
-filling them with empty strings, arrays, or default flags. For multiple questions,
+filling them with empty strings, arrays, or default flags. For one question, send
+\`question\` (with its own \`context\` and \`options\`) and no \`questions\` array; never
+repeat a question to reach the two-entry minimum. For multiple questions,
 put \`context\`, \`options\`, \`allowMultiple\`, and \`allowFreeform\` inside each question
 entry. Do not also pass those fields at the top level.
 
@@ -554,4 +556,5 @@ export {
   cleanupRemovedSkills as cleanupRemovedPiSkills,
   cleanupRemovedPrompts as cleanupRemovedPiPrompts,
   cleanupRemovedExtensions as cleanupRemovedPiExtensions,
+  cleanupRemovedAgents as cleanupRemovedPiAgents,
 }

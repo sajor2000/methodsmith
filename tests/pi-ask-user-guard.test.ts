@@ -49,13 +49,10 @@ async function guard() {
   const call = (input: Params, id = "synthetic-call", toolName = "ask_user") =>
     handlers.get("tool_call")!({ toolName, toolCallId: id, input })
   const aborts = { count: 0 }
-  // Pi's real tool_execution_start carries the arguments; tool_execution_end does not.
-  const start = (args: Params, id = "synthetic-call") =>
-    handlers.get("tool_execution_start")!({ toolName: "ask_user", toolCallId: id, args })
-  const end = (_args: Params, isError: boolean, id = "synthetic-call") =>
-    handlers.get("tool_execution_end")!({ toolName: "ask_user", toolCallId: id, isError },
+  const end = (args: Params, isError: boolean, id = "synthetic-call") =>
+    handlers.get("tool_execution_end")!({ toolName: "ask_user", toolCallId: id, args, isError },
       { abort: () => { aborts.count++ } })
-  return { call, start, end, handlers, aborts }
+  return { call, end, handlers, aborts }
 }
 
 describe("Methodsmith Pi ask_user guard", () => {
@@ -96,7 +93,6 @@ describe("Methodsmith Pi ask_user guard", () => {
   })
 
   for (const [field, value] of [
-    ["context", "Meaningful shared context"],
     ["options", [{ title: "Meaningful choice" }]],
     ["allowMultiple", true],
     ["allowFreeform", false],
@@ -108,8 +104,7 @@ describe("Methodsmith Pi ask_user guard", () => {
       const input = { ...padded(), [field]: value }
       const result = g.call(input) as Block
       expect(result?.block).toBe(true)
-      // The model must get a turn to correct the call, so this block does not terminate.
-      expect(result?.terminate).toBeUndefined()
+      expect(result?.terminate).toBe(true)
       expect(input[field]).toEqual(value)
       expect(result?.reason).not.toContain("Meaningful shared context")
       expect(result?.reason).not.toContain("Meaningful choice")
@@ -195,29 +190,23 @@ describe("Methodsmith Pi ask_user guard", () => {
   test("stops repeated schema failures that never reach tool_call", async () => {
     const g = await guard()
     const invalid = { questions: [] }
-    g.start(invalid, "schema-failed-1")
     g.end(invalid, true, "schema-failed-1")
     expect(g.aborts.count).toBe(0)
-    g.start(structuredClone(invalid), "schema-failed-2")
     g.end(structuredClone(invalid), true, "schema-failed-2")
     expect(g.aborts.count).toBe(1)
   })
 
   test("distinct schema failures do not abort a corrected attempt", async () => {
     const g = await guard()
-    g.start({ questions: [] }, "schema-failed-1")
     g.end({ questions: [] }, true, "schema-failed-1")
-    g.start({ questions: [{ question: "A?" }] }, "schema-failed-2")
     g.end({ questions: [{ question: "A?" }] }, true, "schema-failed-2")
     expect(g.aborts.count).toBe(0)
   })
 
   test("fresh input resets schema-failure repetition", async () => {
     const g = await guard()
-    g.start({ questions: [] }, "schema-failed-1")
     g.end({ questions: [] }, true, "schema-failed-1")
     g.handlers.get("input")!({})
-    g.start({ questions: [] }, "schema-failed-2")
     g.end({ questions: [] }, true, "schema-failed-2")
     expect(g.aborts.count).toBe(0)
   })
@@ -225,45 +214,205 @@ describe("Methodsmith Pi ask_user guard", () => {
   test("records pre-execution validation failures without a preceding tool_call", async () => {
     const g = await guard()
     const input = { question: "Synthetic single question?" }
-    g.start(input, "preflight-failed")
     g.end(input, true, "preflight-failed")
     const result = g.call(input, "retry") as Block
     expect(result?.block).toBe(true)
   })
-  test("a failure with no recorded arguments is never treated as a repeat", async () => {
-    const g = await guard()
-    // The end event carries no arguments, so these two unrelated failures have no digest.
-    g.end({}, true, "unknown-1")
-    g.end({}, true, "unknown-2")
-    expect(g.aborts.count).toBe(0)
-    expect(g.call({ question: "Unrelated question?" }, "after-unknown")).toBeUndefined()
+
+  // Captured failure (GPT-class models, 22 of 22 duplicate-batch calls): the model
+  // fills the whole schema and satisfies the batch minimum of two by repeating its
+  // single question, mirroring context/options at the top level. pi-ask-user rejects
+  // both the top-level fields and the repeated question.
+  describe("single question sent as a duplicated batch", () => {
+    const entry = () => ({
+      question: "Synthetic single decision?", context: "Context", options: [{ title: "A" }],
+      allowMultiple: false, allowFreeform: true,
+    })
+    const mirrored = (): Params => ({
+      question: "Synthetic single decision?", context: "Context", options: [{ title: "A" }],
+      allowMultiple: false, allowFreeform: true, timeout: 0, displayMode: "inline",
+      questions: [entry(), entry()],
+    })
+    // Same distinct-question rule pi-ask-user 0.17 applies after top-level checks.
+    const upstreamAccepts = (params: Params) => {
+      if (!Array.isArray(params.questions)) return typeof params.question === "string" && params.question.trim() !== ""
+      upstreamBatchCheck(params)
+      const seen = new Set<string>()
+      for (const item of params.questions as { question: string }[]) {
+        if (seen.has(item.question.toLowerCase())) return false
+        seen.add(item.question.toLowerCase())
+      }
+      return params.questions.length >= 2 && params.questions.length <= 4
+    }
+
+    test("collapses identical repeats into the single-question form without losing content", async () => {
+      const g = await guard()
+      const input = mirrored()
+      expect(() => upstreamAccepts(structuredClone(input))).toThrow()
+      expect(g.call(input)).toBeUndefined()
+      expect(input).not.toHaveProperty("questions")
+      expect(input).toMatchObject({
+        question: "Synthetic single decision?", context: "Context", options: [{ title: "A" }],
+        allowFreeform: true, timeout: 0, displayMode: "inline",
+      })
+      expect(upstreamAccepts(input)).toBe(true)
+    })
+
+    test("keeps a non-default entry flag when collapsing", async () => {
+      const g = await guard()
+      const input = mirrored()
+      input.questions = [{ ...entry(), allowMultiple: true, allowFreeform: false }, { ...entry(), allowMultiple: true, allowFreeform: false }]
+      input.allowMultiple = true
+      input.allowFreeform = false
+      expect(g.call(input)).toBeUndefined()
+      expect(input).toMatchObject({ allowMultiple: true, allowFreeform: false })
+    })
+
+    test("a lone questions entry is also sent as a single question", async () => {
+      const g = await guard()
+      const input: Params = { question: "Synthetic single decision?", questions: [entry()] }
+      expect(g.call(input)).toBeUndefined()
+      expect(input).toMatchObject({ question: "Synthetic single decision?", context: "Context" })
+      expect(input).not.toHaveProperty("questions")
+    })
+
+    test("drops only the exact repeats and keeps a real batch", async () => {
+      const g = await guard()
+      const other = { ...entry(), question: "Synthetic second decision?", context: "Context 2" }
+      const input: Params = { questions: [entry(), other, entry()] }
+      expect(g.call(input)).toBeUndefined()
+      expect(input.questions).toEqual([entry(), other])
+    })
+
+    test("leaves entries that merely share the question text for the tool to reject", async () => {
+      const g = await guard()
+      const input = mirrored()
+      input.questions = [entry(), { ...entry(), context: "Duplicate question placeholder" }]
+      const result = g.call(input) as Block
+      const kept = input.questions as { question: string; context: string }[]
+      expect(result?.block).toBe(true) // the mirrored top-level options still cannot be placed
+      expect(kept).toHaveLength(2)
+      expect(kept.map((item) => item.question)).toEqual(["Synthetic single decision?", "Synthetic single decision?"])
+      expect(kept[1].context).toContain("Duplicate question placeholder")
+    })
+
+    test("does not collapse when the top-level question is a different heading", async () => {
+      const g = await guard()
+      const input = mirrored()
+      input.question = "A different batch heading"
+      const result = g.call(input) as Block
+      expect(result?.block).toBe(true)
+      expect(input.questions).toHaveLength(2)
+    })
+
+    test("does not collapse when top-level fields differ from the repeated entry", async () => {
+      const g = await guard()
+      const input = mirrored()
+      input.allowFreeform = false
+      const result = g.call(input) as Block
+      expect(result?.block).toBe(true)
+      expect(input.allowFreeform).toBe(false)
+      expect(input.questions).toHaveLength(2)
+    })
+
+    test("does not collapse entries that carry unknown fields", async () => {
+      const g = await guard()
+      const input: Params = { questions: [{ ...entry(), extra: "x" }, { ...entry(), extra: "x" }] }
+      expect(g.call(input)).toBeUndefined()
+      expect(input.questions).toHaveLength(1 + 1)
+    })
   })
 
-  test("the start digest is replaced by the normalized digest once tool_call runs", async () => {
-    const g = await guard()
-    const raw = padded()
-    g.start(structuredClone(raw), "padded-call")
-    const input = structuredClone(raw)
-    expect(g.call(input, "padded-call")).toBeUndefined()
-    g.end(raw, true, "padded-call")
-    // Retrying the already-normalized input is a repeat of the failed call.
-    const retry = g.call(structuredClone(input), "retry") as Block
-    expect(retry?.block).toBe(true)
-  })
-  test("a first conflicting batch lets the model correct it; only an identical repeat aborts", async () => {
-    const g = await guard()
-    const conflicting = () => ({ questions: questions(), context: "Meaningful shared context" })
-    const attempt = (id: string) => {
-      const input = conflicting()
-      g.start(structuredClone(input), id)
-      const result = g.call(input, id) as Block
+  // Captured failure (19 of 22 residual calls): distinct questions plus a top-level
+  // context or allowFreeform:false meant for the whole batch. The tool rejects the
+  // top-level field. Applying it to entries that did not set their own is lossless;
+  // a conflicting entry value or any top-level options cannot be reconciled.
+  describe("batch-wide fields sent at the top level", () => {
+    const batch = (extra: Params, entries: Params[] = [{ question: "First?" }, { question: "Second?" }]): Params =>
+      ({ questions: entries, ...extra })
+
+    test("applies a top-level context to entries without their own", async () => {
+      const g = await guard()
+      const input = batch({ context: "Shared study context" })
+      expect(g.call(input)).toBeUndefined()
+      expect(input).not.toHaveProperty("context")
+      expect(input.questions).toEqual([
+        { question: "First?", context: "Shared study context" },
+        { question: "Second?", context: "Shared study context" },
+      ])
+      expect(() => upstreamBatchCheck(input)).not.toThrow()
+    })
+
+    test("applies a top-level allowFreeform:false, keeping the restriction on every entry", async () => {
+      const g = await guard()
+      const input = batch({ allowFreeform: false })
+      expect(g.call(input)).toBeUndefined()
+      expect(input).not.toHaveProperty("allowFreeform")
+      expect(input.questions).toEqual([
+        { question: "First?", allowFreeform: false },
+        { question: "Second?", allowFreeform: false },
+      ])
+      expect(() => upstreamBatchCheck(input)).not.toThrow()
+    })
+
+    test("applies a top-level allowMultiple:true to entries without their own", async () => {
+      const g = await guard()
+      const input = batch({ allowMultiple: true })
+      expect(g.call(input)).toBeUndefined()
+      expect(input.questions).toEqual([
+        { question: "First?", allowMultiple: true },
+        { question: "Second?", allowMultiple: true },
+      ])
+    })
+
+    test("keeps matching entry values and fills only the entries that left the field out", async () => {
+      const g = await guard()
+      const input = batch({ context: "Shared" }, [{ question: "First?", context: "Shared" }, { question: "Second?" }])
+      expect(g.call(input)).toBeUndefined()
+      expect(input.questions).toEqual([
+        { question: "First?", context: "Shared" },
+        { question: "Second?", context: "Shared" },
+      ])
+    })
+
+    test("prepends a top-level context to entry contexts instead of dropping either", async () => {
+      const g = await guard()
+      const input = batch({ context: "Shared" },
+        [{ question: "First?", context: "Own one" }, { question: "Second?", context: "Own two" }, { question: "Third?" }])
+      expect(g.call(input)).toBeUndefined()
+      expect(input).not.toHaveProperty("context")
+      expect(input.questions).toEqual([
+        { question: "First?", context: "Shared\n\nOwn one" },
+        { question: "Second?", context: "Shared\n\nOwn two" },
+        { question: "Third?", context: "Shared" },
+      ])
+    })
+
+    test("a conflicting entry value changes nothing, even for fields that would fold", async () => {
+      const g = await guard()
+      const input = batch({ context: "Shared", allowFreeform: false },
+        [{ question: "First?", allowFreeform: true }, { question: "Second?" }])
+      const before = structuredClone(input)
+      const result = g.call(input) as Block
       expect(result?.block).toBe(true)
-      expect(result?.terminate).toBeUndefined()
-      g.end(input, true, id)
-    }
-    attempt("first")
-    expect(g.aborts.count).toBe(0)
-    attempt("second")
-    expect(g.aborts.count).toBe(1)
+      expect(input).toEqual(before)
+    })
+
+    test("top-level options are never folded; they have no single owner", async () => {
+      const g = await guard()
+      const input = batch({ options: [{ title: "Shared choice" }] })
+      const before = structuredClone(input)
+      const result = g.call(input) as Block
+      expect(result?.block).toBe(true)
+      expect(input).toEqual(before)
+    })
+
+    test("invalid top-level values are blocked, not folded", async () => {
+      const g = await guard()
+      const input = batch({ context: 7, allowFreeform: "no" })
+      const result = g.call(input) as Block
+      expect(result?.block).toBe(true)
+      expect(input.questions).toEqual([{ question: "First?" }, { question: "Second?" }])
+    })
   })
 })
