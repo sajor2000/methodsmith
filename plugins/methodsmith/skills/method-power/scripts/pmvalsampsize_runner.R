@@ -62,7 +62,8 @@ tab <- res$results_table
 n_final <- as.integer(res$sample_size)
 events <- as.numeric(res$events)
 crit_rows <- tab[!grepl("^Final", rownames(tab)), , drop = FALSE]
-binding <- rownames(crit_rows)[which.max(crit_rows[[1]])]
+crit_sizes <- as.integer(crit_rows[, 1])  # results_table is a matrix: take the Samp_size column
+binding <- rownames(crit_rows)[which.max(crit_sizes)]
 # Independent closed-form check of the O/E criterion: n = (1 - phi) / (phi * SE^2).
 oe_closed <- ceiling((1 - res$prevalence) / (res$prevalence * res$se_oe^2))
 oe_idx <- grep("O/E", rownames(crit_rows), fixed = TRUE)
@@ -71,9 +72,9 @@ if (length(oe_idx) == 0) {
   quit(status = 3)
 }
 oe_row <- as.integer(crit_rows[oe_idx[1], 1])
-if (n_final != max(as.integer(crit_rows[[1]])) || abs(oe_row - as.integer(oe_closed)) > 2) {
+if (n_final != max(crit_sizes) || abs(oe_row - as.integer(oe_closed)) > 2) {
   cat(sprintf("error: consistency check failed: final n = %d, largest criterion row = %d, O/E row = %d, closed-form O/E = %d\n",
-              n_final, max(as.integer(crit_rows[[1]])), oe_row, as.integer(oe_closed)), file = stderr())
+              n_final, max(crit_sizes), oe_row, as.integer(oe_closed)), file = stderr())
   quit(status = 3)
 }
 

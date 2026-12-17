@@ -61,7 +61,7 @@ doi:10.1177/0272989X18801312).
 - No 45° reference line, or no display of the distribution of predicted risks (rug or histogram)
 - A flexible curve read as precise in small validation data (fewer than roughly 200 events and 200 non-events); report weak calibration (intercept and slope) instead
 
-The plot is the primary calibration assessment. For internal validation, reporting only the calibration slope is acceptable; for external validation, require the plot with a confidence band.
+The plot is the primary calibration assessment. For internal validation, reporting only the calibration slope is acceptable; for external validation, require the plot with a confidence band (when the sample is too small for a flexible curve, grouped points with weak calibration, intercept and slope, are acceptable).
 
 Recommended: a flexible calibration curve (loess or restricted cubic spline) with a 95% band over the observed range of predictions, the distribution of predictions shown, and a 45° reference (Van Calster et al., BMC Med 2019, PMID 31842878).
 

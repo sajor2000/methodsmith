@@ -404,6 +404,29 @@ describe("external-validation sample-size runners", () => {
     }
   })
 
+  test("both runners accept a result where the calibration-slope criterion binds", async () => {
+    const slopeBinds = example.map((v, i) => (example[i - 1] === "--csciwidth" ? "0.20" : v))
+    const runs: string[][] = []
+    if (probeOk(["python3", "-c", "import pmvalsampsize"])) runs.push(["python3", path.join(scripts, "pmvalsampsize_runner.py")])
+    if (probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("pmvalsampsize", quietly = TRUE)) 0 else 1)'])) {
+      runs.push(["Rscript", path.join(scripts, "pmvalsampsize_runner.R")])
+    }
+    for (const run of runs) {
+      const work = await mkdtemp(path.join(os.tmpdir(), "pmval-slope-"))
+      try {
+        const out = path.join(work, "summary.md")
+        const proc = Bun.spawnSync([...run, ...slopeBinds, "--out", out])
+        expect(proc.exitCode).toBe(0)
+        expect(proc.stderr.toString()).not.toContain("consistency check failed")
+        const summary = await readFile(out, "utf8")
+        expect(summary).toContain("Binding criterion: Criteria 2 - C-slope")
+        expect(summary).toMatch(/Minimum sample size 213[56]/)
+      } finally {
+        await rm(work, { recursive: true, force: true })
+      }
+    }
+  })
+
   test("both runners reject a missing or doubled linear-predictor specification", async () => {
     if (probeOk(["python3", "-c", "import pmvalsampsize"])) {
       const proc = Bun.spawnSync(["python3", path.join(scripts, "pmvalsampsize_runner.py"), "--prevalence", "0.4", "--cstatistic", "0.75"])
@@ -465,8 +488,9 @@ describe("review-hardened guidance stays consistent across files", () => {
 
   test("a utility assessment does not excuse a headline F1 or accuracy, and grouped points suffice in small samples", async () => {
     const llm = await read("skills", "method-review", "references", "tripod-llm-checklist.md")
-    expect(llm).toMatch(/no headline F1 or accuracy; a utility assessment does not excuse them/)
+    expect(llm).toMatch(/no headline F1 or accuracy \(a utility assessment does not excuse them\)/)
     expect(llm).not.toMatch(/without a utility assessment/)
+    expect(llm).toMatch(/stays valid for generative tasks/)
     const reviewer = await read("agents", "method-calibration-reviewer.md")
     expect(reviewer).toMatch(/sample supports a flexible curve/)
     const ai = await read("skills", "method-review", "references", "tripod-ai-checklist.md")

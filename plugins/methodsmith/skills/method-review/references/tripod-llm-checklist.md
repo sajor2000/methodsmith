@@ -93,7 +93,7 @@ Item 6e applies only to classification and outcome-forecasting tasks; item 7a to
 | 16b | Characteristics overall, by data source or setting, and by development/evaluation split | E, H | |
 | 16c | Comparison of important clinical variables between development and evaluation data | E, H | |
 | 16d | Number of participants and outcome events in each analysis | E, H | |
-| 17 | Performance on prespecified metrics (7a) and/or human evaluation (7d) | All | CIs reported; prespecified metrics match those in the plan; no headline F1 or accuracy; a utility assessment does not excuse them |
+| 17 | Performance on prespecified metrics (7a) and/or human evaluation (7d) | All | CIs reported; prespecified metrics match those in the plan; for predictive outputs, no headline F1 or accuracy (a utility assessment does not excuse them); accuracy against a gold standard stays valid for generative tasks (7a) |
 | 18 | Results of any LLM updating, including the updated model's performance | All | |
 
 ## Discussion
