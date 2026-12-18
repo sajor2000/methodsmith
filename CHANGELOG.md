@@ -6,6 +6,45 @@ requests. For the current release status and notes, use the repository's
 open release PRs; do not hand-add release entries from feature or documentation
 work.
 
+## [5.5.0](https://github.com/sajor2000/methodsmith/compare/cli-v5.4.1...cli-v5.5.0) (2026-12-18)
+
+
+### Features
+
+* exploratory research state and OpenScientist / Matt Pocock patterns ([#184](https://github.com/sajor2000/methodsmith/issues/184)) ([8669f96](https://github.com/sajor2000/methodsmith/commit/8669f96a625e88a82c194782a3b5f6d5a2cc3b5a))
+* Factory Droid install path, study lifecycle skills, release validation gates ([#176](https://github.com/sajor2000/methodsmith/issues/176)) ([e993792](https://github.com/sajor2000/methodsmith/commit/e993792b06e7ebbff7d92fe20289c3d636c70502))
+* **marimo:** adopt official marimo patterns and Foundry boundary into skills ([276d303](https://github.com/sajor2000/methodsmith/commit/276d3032f09921d13ffbf5b7d62dcd531962113b))
+* **qc-view:** add data-QC viewer skill for tables, figures, and decisions ([913e284](https://github.com/sajor2000/methodsmith/commit/913e284dfac95191dbb8af2a48fa2be856d9e99b))
+* **qc-view:** add data-QC viewer skill with aggregate-only tables, figures, and decision records ([f3ca697](https://github.com/sajor2000/methodsmith/commit/f3ca697442fce0eda55b5cb56b03546ff1b94b25))
+
+
+### Bug Fixes
+
+* **boundary:** close remaining schema-only leak paths ([5912331](https://github.com/sajor2000/methodsmith/commit/5912331814a747824776bbf60208e6633e53d7e2))
+* **cli:** collapse repeated ask_user entries and fold batch-wide fields in the Pi guard ([#187](https://github.com/sajor2000/methodsmith/issues/187)) ([35b85c9](https://github.com/sajor2000/methodsmith/commit/35b85c9bd65a5a000c2399e6410ff22cd8c44975))
+* **cli:** fix npm packaging, deepen target/converter modules, and tighten skill disclosure ([08192b3](https://github.com/sajor2000/methodsmith/commit/08192b384c99a9a5d5807acbac5feb4a9e3b9476))
+* **cli:** fix npm packaging, deepen target/converter modules, and tighten skill disclosure ([be82edb](https://github.com/sajor2000/methodsmith/commit/be82edb53b557b68ff1425a29c931c69b16c9518))
+* **cli:** harden parser ordering, FIFO worker setup, and target dispatch ([af14e16](https://github.com/sajor2000/methodsmith/commit/af14e161b66c13e60fd7caf9a24c6f64c42e2e48))
+* **cli:** keep skill scripts executable on every harness and add a shipped-plugin harness smoke test ([#185](https://github.com/sajor2000/methodsmith/issues/185)) ([04be76e](https://github.com/sajor2000/methodsmith/commit/04be76e4af2b415fbe48d2b521d8fe01e42b816a))
+* **docs:** untrack node_modules symlink, use public setup URLs, move worked examples into setup guide ([8593c27](https://github.com/sajor2000/methodsmith/commit/8593c27957e3cab0d46c8133e9360e35b121bba4))
+* **fabric:** address review on Direct Lake security scope, Foundry gates, marimo export and run guidance ([e442950](https://github.com/sajor2000/methodsmith/commit/e442950af3e294cd0b51265257da9ce69320a3f3))
+* **fabric:** align semantic-model, pipeline, and notebook guidance with current Fabric; fix(marimo): export and parameter rules ([c4b749d](https://github.com/sajor2000/methodsmith/commit/c4b749d2547ef42a60b2bf6a7456cbfce921645f))
+* **fabric:** refresh Fabric and marimo skills; adopt upstream marimo and Foundry guidance ([1d21db9](https://github.com/sajor2000/methodsmith/commit/1d21db9f4cac373f99c90a815ef6fa8245fae6ad))
+* **hooks:** route Write through the data-boundary guard so run-state protection applies ([2742f47](https://github.com/sajor2000/methodsmith/commit/2742f477262358c50bc0d5acb00da6d3a77a9fe8))
+* **hooks:** route Write through the data-boundary guard, tidy repo hygiene ([3beebc2](https://github.com/sajor2000/methodsmith/commit/3beebc281073141308977a21794479e8ccb6eef0))
+* **model-choice:** align ML and prediction skills with Van Calster 2025, TRIPOD+AI, and TRIPOD-LLM ([#186](https://github.com/sajor2000/methodsmith/issues/186)) ([02d34c2](https://github.com/sajor2000/methodsmith/commit/02d34c2591c411137a6ef3213f33d7628d0ba253))
+* **pi:** fingerprint ask_user failures from tool_execution_start, not the argument-less end event ([c554b01](https://github.com/sajor2000/methodsmith/commit/c554b018c302b4aa1bbfac70eae64d364964fb69))
+* **pi:** let the model correct a conflicting ask_user batch; abort only on an identical repeat ([43cd884](https://github.com/sajor2000/methodsmith/commit/43cd884661dac740406194ca26f7279cf492a304))
+* **pi:** prevent ask_user batch errors and retry loops ([8228341](https://github.com/sajor2000/methodsmith/commit/8228341d675560ca159b1c30f3eed49af9ed8499))
+* **pi:** prevent ask_user batch errors and retry loops ([cb175f5](https://github.com/sajor2000/methodsmith/commit/cb175f505b6abb5f25bfa0fcc70c2924524dfc28))
+* **plan:** clarify research decisions before planning ([#175](https://github.com/sajor2000/methodsmith/issues/175)) ([893bccb](https://github.com/sajor2000/methodsmith/commit/893bccb980e4dce1345919e9f675f5a9dcbed364))
+* **qc-view:** gate identifier columns on classification, suppress small totals, keep text sentinels, UTC-safe dates, skip without pandas ([c8cb1d6](https://github.com/sajor2000/methodsmith/commit/c8cb1d664f2936f8677e843e467730998527cf82))
+* **qc-view:** list the new command in the migration tables ([820f842](https://github.com/sajor2000/methodsmith/commit/820f842b5f82981841367c016388a7a9a46c7173))
+* **qc-view:** map the new skill in the rebrand table ([46d4e29](https://github.com/sajor2000/methodsmith/commit/46d4e29e7c7a4e2c54b4978f4a06d84842038e3f))
+* **research:** correct eight scientific rigor defects ([15550e2](https://github.com/sajor2000/methodsmith/commit/15550e25f94e1b38dc9d392d2f3a101bd6e0cc31))
+* **review:** resolve scientific feedback and bind advice evidence ([#173](https://github.com/sajor2000/methodsmith/issues/173)) ([e20ee1f](https://github.com/sajor2000/methodsmith/commit/e20ee1f1591f52e51e6b241736d5ed92e2a4f984))
+* **skills:** restore cross-skill model invocation, fix stale prose, and sync visual counts ([913e40f](https://github.com/sajor2000/methodsmith/commit/913e40f4f7749494067e3080e21e7cea88bac3c5))
+
 ## [5.4.1](https://github.com/sajor2000/methodsmith/compare/cli-v5.4.0...cli-v5.4.1) (2026-10-22)
 
 
