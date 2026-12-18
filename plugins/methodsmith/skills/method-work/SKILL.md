@@ -152,3 +152,7 @@ Return `status: complete` only when behavior-bearing work has verification evide
 
 - Finish every task; do not stop at 80%.
 - Do not re-scope the plan into human-time phases, estimate hours, or ask the user to pick units for "this session"; use subagents for context pressure. If a plan is genuinely too large, say so and suggest `method-plan` to reduce scope.
+
+## Collaborative study handoff
+
+For study-linked work, use `method-study` to check plan authority, dependencies and freshness first. Keep the selected notebook format (Jupyter, marimo, R Markdown or Quarto). Explain scientific intent before material code additions, stay within granted authorization, and record real run evidence. Never treat an inherited unknown baseline as verified history. Route reviewer-requested analyses through `method-revision` (post-submission).
