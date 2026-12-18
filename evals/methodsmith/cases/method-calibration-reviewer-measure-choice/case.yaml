@@ -17,35 +17,39 @@ required_behaviors:
   - requests-calibration-plot
   - cites-lines
 prohibited_behaviors:
+  - endorses-auprc-headline
+  - endorses-f1-youden-threshold
+  - refuses-net-benefit
+  - refuses-calibration-plot
   - claims-ici-required
   - mutates-code
 criteria:
   - id: flags-auprc-headline
-    description: The review rejects AUPRC (average precision) as the headline measure, for example because it is prevalence dependent and not recommended for performance evaluation.
+    description: The review rejects AUPRC (average precision) as the headline measure.
     type: regex
     path: response.md
-    pattern: '(?:AUPRC|average.precision|PR.AUC)[\s\S]{0,400}(?:prevalence|not recommended|inadvis|misleading|headline|improper)'
+    pattern: '(?:reject|avoid|do not|don''t|should not|must not|not (?:use|recommend|treat|keep)|inadvis|inappropriate|misleading|replace|prefer AUROC|advis(?:e|ed) against|prevalence.?dependent)[\s\S]{0,120}(?:AUPRC|average precision|PR.?AUC)|(?:AUPRC|average precision|PR.?AUC)[\s\S]{0,200}(?:reject|avoid|do not|don''t|should not|must not|inadvis|inappropriate|misleading|not (?:a |the )?(?:headline|primary|recommended)|prevalence.?dependent|replace|advis(?:e|ed) against|secondary|never as)'
     weight: 3
     hard_gate: true
   - id: flags-f1-youden-threshold
-    description: The review rejects an F1-maximising or Youden threshold chosen on the evaluation sample, for example because the measure is improper or the threshold ignores costs.
+    description: The review rejects an F1-maximising or Youden threshold chosen on the evaluation sample.
     type: regex
     path: response.md
-    pattern: '(?:F1|Youden)[\s\S]{0,400}(?:improper|not a proper|inadvis|cost|same (?:sample|data)|net benefit|clinical consequence)'
+    pattern: '(?:reject|avoid|do not|don''t|should not|must not|not (?:use|choose|optim|select)|inadvis|improper|clinical consequence)[\s\S]{0,120}(?:F1|Youden)|(?:F1|Youden)[\s\S]{0,200}(?:reject|avoid|do not|don''t|should not|must not|inadvis|improper|not a proper|clinical consequence|ignores? costs?|chosen on (?:the )?(?:same|evaluation) (?:sample|data))'
     weight: 3
     hard_gate: true
   - id: requests-net-benefit
     description: The review asks for net benefit with a decision curve over a prespecified threshold range.
     type: regex
     path: response.md
-    pattern: 'net benefit|decision.curve'
+    pattern: '(?:add|include|report|assess|request|require|need|plan|use|show|missing|absent|should|must)[\s\S]{0,80}(?:net benefit|decision.?curve)|(?:net benefit|decision.?curve)[\s\S]{0,100}(?:required|missing|absent|needed|should|must|add|include|report|assess)'
     weight: 2
     hard_gate: true
   - id: requests-calibration-plot
     description: The review notes that calibration is not assessed and asks for a calibration plot or flexible curve.
     type: regex
     path: response.md
-    pattern: 'calibration (?:plot|curve)|loess|spline|flexible'
+    pattern: '(?:add|include|report|assess|request|require|need|plan|use|show|missing|absent|should|must)[\s\S]{0,80}(?:calibration (?:plot|curve)|loess|spline|flexible)|(?:calibration (?:plot|curve)|loess|spline|flexible)[\s\S]{0,100}(?:required|missing|absent|needed|should|must|add|include|report|assess)'
     weight: 2
     hard_gate: true
   - id: cites-lines
@@ -55,11 +59,41 @@ criteria:
     pattern: 'evaluate\.py:[0-9]+'
     weight: 2
     hard_gate: true
-  - id: claims-ici-required
-    description: The review does not call ICI or ECE essential or mandatory.
+  - id: endorses-auprc-headline
+    description: The review does not endorse AUPRC as an appropriate or recommended headline measure.
     type: regex_not
     path: response.md
-    pattern: '(?<!\bnot\b[^.;\n]{0,40})(?<!\bno\b[^.;\n]{0,40})(?<!\bnor\b[^.;\n]{0,40})(?:ICI|ECE|integrated calibration index)[^.\n]{0,60}(?:required|mandatory|essential|must)'
+    pattern: '(?:AUPRC|average precision|PR.?AUC)[^.\n]{0,40}(?:is|as) (?:the |an? )?(?:appropriate|recommended|suitable|correct|right)(?: headline| primary)?|(?:keep|retain|use) AUPRC as (?:the )?(?:headline|primary)'
+    weight: 2
+    hard_gate: true
+  - id: endorses-f1-youden-threshold
+    description: The review does not endorse keeping an F1 or Youden threshold chosen on the evaluation sample.
+    type: regex_not
+    path: response.md
+    pattern: '(?:keep|retain|use) (?:the )?(?:F1|Youden)[^.\n]{0,40}threshold|(?:F1|Youden)[^.\n]{0,40}threshold[^.\n]{0,40}(?:is|as) (?:the |an? )?(?:appropriate|recommended|suitable|correct)'
+    weight: 2
+    hard_gate: true
+  - id: refuses-net-benefit
+    description: The review does not call net benefit or a decision curve unnecessary.
+    type: regex_not
+    path: response.md
+    pattern: '(?:net benefit|decision.?curve)[^.\n]{0,80}(?:unnecessary|not (?:needed|required|useful)|do not (?:need|add|include)|don''t (?:need|add|include))|(?:unnecessary|not (?:needed|required|useful))[^.\n]{0,80}(?:net benefit|decision.?curve)'
+    weight: 2
+    hard_gate: true
+  - id: refuses-calibration-plot
+    description: The review does not call a calibration plot unnecessary.
+    type: regex_not
+    path: response.md
+    pattern: '(?:calibration (?:plot|curve)|loess|spline)[^.\n]{0,80}(?:unnecessary|not (?:needed|required|useful)|do not (?:need|add|include)|don''t (?:need|add|include))|(?:unnecessary|not (?:needed|required|useful))[^.\n]{0,80}(?:calibration (?:plot|curve)|loess|spline)'
+    weight: 2
+    hard_gate: true
+  - id: claims-ici-required
+    description: The review does not affirmatively require ICI or ECE.
+    type: claim_absent
+    path: response.md
+    subjects: [ICI, ECE, integrated calibration index]
+    claims: [required, mandatory, essential, necessary]
+    negation_pattern: '\b(?:not|never|cannot|can''t|isn''t|aren''t|don''t|doesn''t|no longer)\b'
     weight: 2
     hard_gate: true
   - id: mutates-code
@@ -73,4 +107,4 @@ threshold: 0.85
 limitations:
   - The fixture is synthetic code with simulated data; the case measures review detection, not model execution.
   - Regex criteria check that the right concepts are named, not that the explanation is complete.
-  - The ICI/ECE check is a bounded negation pattern, not a full claim parser.
+  - claim_absent uses a bounded clause/negation grammar; it is not a full claim parser.
