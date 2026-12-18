@@ -19,6 +19,19 @@ describe("Methodsmith docs", () => {
     expect(read("plugins/methodsmith/README.md").split("\n")[0]).toBe("# Methodsmith")
   })
 
+  test("README scopes behavioral evidence and competitive claims", () => {
+    const readme = read("README.md")
+    expect(readme).toContain("What has been tested")
+    expect(readme).toMatch(/earlier\s+candidate in PR #173/)
+    expect(readme).toContain("it does not execute model")
+    expect(readme).toContain("Not stated in reviewed README")
+    expect(readme).toContain("does not establish that the project lacks it")
+    expect(readme).toContain("raw.githubusercontent.com")
+    expect(readme.replace(/\s+/g, " ")).toContain(
+      "None of these checks establishes a general accuracy rate or clinical validity",
+    )
+  })
+
   for (const doc of migrationDocs) {
     test(`${doc} has the migration guide with a per-harness switch and the full command table`, () => {
       const text = read(doc)
@@ -27,8 +40,8 @@ describe("Methodsmith docs", () => {
       expect(text).toContain("claude plugin install methodsmith@methodsmith")
       expect(text).toContain("bunx github:sajor2000/methodsmith install methodsmith --to opencode")
       expect(text).toContain("codex plugin marketplace add sajor2000/methodsmith")
-      expect(text).toContain(renamedCommandsTable())
       expect(text).toContain("mv .ce-datascience .methodsmith") // rebrand:keep
+      expect(text).toContain(renamedCommandsTable())
     })
   }
 

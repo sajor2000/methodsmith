@@ -8,8 +8,8 @@ numbers to their analysis code. Built for clinical statistics, machine learning,
 and meta-analysis. Your team keeps scientific judgment and responsibility for
 the results.
 
-**72 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
-Code, Codex, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
+**74 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
+Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
 > supports research workflows and is not intended to diagnose, treat, cure,
@@ -63,13 +63,13 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Component | Count |
 |-----------|-------|
 | Agents | 53 |
-| Skills | 72 |
+| Skills | 74 |
 
 Publication workflows use shared artifact registries and publication profiles so tables, figures, manuscript packages, registry exports, review packs, and signoff ledgers stay consistent. The initial publication profiles are JAMA and generic biomedical.
 
 ## Platform Support
 
-The plugin is authored once and distributed across Claude Code, Codex, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
+The plugin is authored once and distributed across Claude Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 - Claude Code loads the plugin directly from `plugins/methodsmith`.
 - Claude Code plugin commands and skills are namespaced as `/methodsmith:method-*`; install optional local aliases for bare `/method-*` demo UX.
@@ -192,7 +192,7 @@ templates, data-quality tools, and provisional candidates.
 | `/method-table1` | Generate a publication-ready Table 1 shell, spec, and validation report from the SAP variables catalog; `--design rct\|observational\|descriptive` sets the comparison columns (SMD column for observational comparisons, no baseline p-values for randomized trials) |
 | `/method-figure` | Create publication figures in R (ggplot2) or Python (matplotlib, Jupyter/Marimo) in a journal-neutral clinical figure style (calibration-in-the-large via an offset model, cumulative incidence under competing risks), and validate figure manifests for source data, code, outputs, captions, alt text, and checklist traceability |
 | `/method-numbers` | Lock every manuscript, Table 1, caption, and abstract number to a registry of aggregates written by R or Python analysis code (`{{num:<id>}}` placeholders), and run a fail-closed gate that traces each number to its SAP output, script commit, and source hash |
-| `/method-journal-select` | Match a finished manuscript or abstract to candidate journals with sourced scope fit, PubMed scope-fit evidence, a legitimacy screen on indexing claims, and a ranked target with backups |
+| `/method-journal-select` | Select journals for submitting or transferring a manuscript or abstract: sourced scope fit, PubMed scope-fit evidence, a legitimacy screen on indexing claims, a ranked target with backups, and sourced per-journal author requirements (article type, word limits, required checklist) |
 | `/method-submission-package` | Build a manuscript package manifest and Quarto-ready shell from SAP, Table 1, figure, checklist, and registry artifacts |
 | `/method-citations` | Resolve PubMed/Paperclip evidence, gate the bibliography for fabricated references, and deliver a Word manuscript with editable Zotero citation fields |
 | `/method-write` | Draft, revise, or audit evidence-bound scientific manuscripts without imposing one journal's style |
@@ -418,3 +418,21 @@ cross-platform converter come from that work.
 ## License
 
 MIT
+
+
+## Collaborative study records and peer review
+
+These new workflows are under validation; full lifecycle release acceptance is pending.
+
+Use `/method-study` to inventory a new or inherited study, connect code and outputs,
+check stale dependencies, preserve submission snapshots and produce a reviewed
+status card. Jupyter, marimo, R Markdown and Quarto remain native choices.
+Use `/method-revision` to retain reviewer comments under stable IDs, link shared
+analysis changes and draft evidence-bound responses across rounds.
+
+Full records and outputs stay in approved protected storage. Shared cards contain
+reviewed identifiers and statuses. Word/Zotero and source-led manuscripts use one
+explicit master with preserved handoffs. A matching digest, successful render or
+validator pass is not human scientific approval. Notebook engines and Word/Zotero
+application checks require their local runtimes; unavailable checks stay pending.
+These workflows do not automatically upload data, push Git changes or submit papers.
