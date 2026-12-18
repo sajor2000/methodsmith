@@ -18,7 +18,7 @@ type Event = {
   args?: unknown;
   isError?: boolean;
 };
-type Block = { block: true; reason: string; terminate: true };
+type Block = { block: true; reason: string; terminate?: true };
 type Context = { abort(): void };
 type Pi = { on(name: string, handler: (event: Event, ctx?: Context) => Block | void): unknown };
 
@@ -34,10 +34,16 @@ function isNeutral(field: (typeof ENTRY_FIELDS)[number], value: unknown): boolea
   return value === (field === "allowFreeform");
 }
 
+function entryFieldMissing(entry: Params, field: (typeof ENTRY_FIELDS)[number]): boolean {
+  return entry[field] === undefined || isNeutral(field, entry[field]);
+}
+
 // Models that fill every schema field satisfy the 2-entry batch minimum by
 // repeating one question. Dropping byte-identical repeats loses nothing. When one
-// entry remains, send it as the single question it always was. Anything that
-// differs, however slightly, is left for the tool to reject with its own message.
+// entry remains, send it as the single question it always was. Compatible top-level
+// context and flags apply to the lone entry when it omitted them; a genuine conflict
+// is left for the tool to reject. Anything that differs, however slightly, is left
+// for the tool to reject with its own message.
 function collapseRepeatedEntries(params: Params): void {
   const list = params.questions;
   if (!Array.isArray(list) || list.length === 0 || list.length > 4) return;
@@ -57,9 +63,25 @@ function collapseRepeatedEntries(params: Params): void {
   if (heading != null && (typeof heading !== "string" || (heading.trim() !== "" && heading.trim() !== entry.question.trim()))) return;
   for (const field of ENTRY_FIELDS) {
     const top = params[field];
-    if (top != null && !isNeutral(field, top) && !sameValue(top, entry[field])) return;
+    if (top == null || isNeutral(field, top)) continue;
+    // Options have no single owner on a batch; inherit only when they match the entry.
+    if (field === "options") {
+      if (!sameValue(top, entry[field])) return;
+      continue;
+    }
+    if (!entryFieldMissing(entry, field) && !sameValue(top, entry[field])) return;
   }
-  for (const field of SINGLE_FIELDS) if (entry[field] !== undefined) params[field] = entry[field];
+  const inherited: Partial<Params> = {};
+  for (const field of ENTRY_FIELDS) {
+    if (field === "options") continue;
+    const top = params[field];
+    if (top == null || isNeutral(field, top)) continue;
+    if (entryFieldMissing(entry, field)) inherited[field] = top;
+  }
+  for (const field of SINGLE_FIELDS) {
+    if (entry[field] !== undefined) params[field] = entry[field];
+  }
+  Object.assign(params, inherited);
   delete params.questions;
 }
 
@@ -90,15 +112,21 @@ function foldBatchWideFields(params: Params): void {
 }
 
 export function normalizeBatchPadding(params: Params): void {
-  collapseRepeatedEntries(params);
   // Other invalid arrays stay invalid. Do not invent a batch or move question data.
+  if (!Array.isArray(params.questions) || params.questions.length < 1 || params.questions.length > 4) return;
+  if (params.questions.length >= 2) {
+    if (typeof params.context === "string" && params.context.trim() === "") delete params.context;
+    if (Array.isArray(params.options) && params.options.length === 0) delete params.options;
+    // These are the tool's documented neutral defaults, not permission choices.
+    // Every entry's own flags remain untouched, including non-default flags.
+    if (params.allowMultiple === false) delete params.allowMultiple;
+    if (params.allowFreeform === true) delete params.allowFreeform;
+    // Fold first so identical repeats that only differ by an inherited top-level
+    // flag become identical, then collapse them to the single question they are.
+    foldBatchWideFields(params);
+  }
+  collapseRepeatedEntries(params);
   if (!Array.isArray(params.questions) || params.questions.length < 2 || params.questions.length > 4) return;
-  if (typeof params.context === "string" && params.context.trim() === "") delete params.context;
-  if (Array.isArray(params.options) && params.options.length === 0) delete params.options;
-  // These are the tool's documented neutral defaults, not permission choices.
-  // Every entry's own flags remain untouched, including non-default flags.
-  if (params.allowMultiple === false) delete params.allowMultiple;
-  if (params.allowFreeform === true) delete params.allowFreeform;
   foldBatchWideFields(params);
   const conflicts = ENTRY_FIELDS.filter((field) => params[field] != null);
   if (conflicts.length) {
@@ -122,21 +150,29 @@ function fingerprint(value: unknown): string {
 
 export default function(pi: Pi): void {
   const calls = new Map<string, string>();
+  const starts = new Map<string, string>();
   const failed = new Set<string>();
   const remember = (digest: string) => {
     failed.add(digest);
     if (failed.size > 32) failed.delete(failed.values().next().value!);
   };
-  const reset = () => { calls.clear(); failed.clear(); };
+  const reset = () => { calls.clear(); starts.clear(); failed.clear(); };
   pi.on("session_start", reset);
   pi.on("input", reset);
+  // Schema failures skip tool_call. Capture args from the start event so a
+  // later end event can still identify the call; tool_execution_end has no args.
+  pi.on("tool_execution_start", (event) => {
+    if (event.toolName !== "ask_user" || !event.toolCallId || event.args === undefined) return;
+    starts.set(event.toolCallId, fingerprint(event.args));
+  });
   pi.on("tool_call", (event) => {
     if (event.toolName !== "ask_user" || !event.input) return;
     try {
       normalizeBatchPadding(event.input);
     } catch (error) {
       remember(fingerprint(event.input));
-      return { block: true, terminate: true, reason: (error as Error).message };
+      // First failure: block without terminate so the model can correct once.
+      return { block: true, reason: (error as Error).message };
     }
     const digest = fingerprint(event.input);
     if (failed.has(digest)) {
@@ -147,16 +183,21 @@ export default function(pi: Pi): void {
   });
   pi.on("tool_execution_end", (event, ctx) => {
     if (event.toolName !== "ask_user") return;
-    const digest = event.toolCallId ? calls.get(event.toolCallId) : undefined;
+    const digest = (event.toolCallId ? calls.get(event.toolCallId) : undefined)
+      ?? (event.toolCallId ? starts.get(event.toolCallId) : undefined);
     if (event.isError) {
-      const key = digest ?? fingerprint(event.args);
-      const repeated = failed.has(key);
-      remember(key);
-      // Schema failures skip tool_call. Stop their second identical failure
-      // here so they cannot spin forever outside the normalizing hook.
-      if (repeated) ctx?.abort();
+      // No digest: schema failures without a start/call fingerprint must not
+      // share one undefined key, or a second distinct failure would abort.
+      if (digest !== undefined) {
+        const repeated = failed.has(digest);
+        remember(digest);
+        if (repeated) ctx?.abort();
+      }
     }
-    if (event.toolCallId) calls.delete(event.toolCallId);
+    if (event.toolCallId) {
+      calls.delete(event.toolCallId);
+      starts.delete(event.toolCallId);
+    }
   });
 }
 `

@@ -48,11 +48,13 @@ async function guard() {
   module.default({ on: (name: string, handler: Handler) => handlers.set(name, handler) })
   const call = (input: Params, id = "synthetic-call", toolName = "ask_user") =>
     handlers.get("tool_call")!({ toolName, toolCallId: id, input })
+  const start = (args: unknown, id = "synthetic-call", toolName = "ask_user") =>
+    handlers.get("tool_execution_start")!({ toolName, toolCallId: id, args })
   const aborts = { count: 0 }
-  const end = (args: Params, isError: boolean, id = "synthetic-call") =>
+  const end = (args: Params | undefined, isError: boolean, id = "synthetic-call") =>
     handlers.get("tool_execution_end")!({ toolName: "ask_user", toolCallId: id, args, isError },
       { abort: () => { aborts.count++ } })
-  return { call, end, handlers, aborts }
+  return { call, start, end, handlers, aborts }
 }
 
 describe("Methodsmith Pi ask_user guard", () => {
@@ -104,7 +106,7 @@ describe("Methodsmith Pi ask_user guard", () => {
       const input = { ...padded(), [field]: value }
       const result = g.call(input) as Block
       expect(result?.block).toBe(true)
-      expect(result?.terminate).toBe(true)
+      expect(result?.terminate).toBeUndefined()
       expect(input[field]).toEqual(value)
       expect(result?.reason).not.toContain("Meaningful shared context")
       expect(result?.reason).not.toContain("Meaningful choice")
@@ -136,12 +138,51 @@ describe("Methodsmith Pi ask_user guard", () => {
 
   test("does not manufacture a batch from invalid question arrays", async () => {
     const g = await guard()
-    for (const value of [[], [{ question: "A?" }], "bad", null]) {
+    for (const value of [[], "bad", null]) {
       const input = { questions: value, context: "Context" }
       const before = structuredClone(input)
       g.call(input, "invalid")
       expect(input).toEqual(before)
     }
+    // A lone valid entry with batch-wide context becomes the single question it is.
+    const lone = { questions: [{ question: "A?" }], context: "Context" }
+    expect(g.call(lone)).toBeUndefined()
+    expect(lone).toMatchObject({ question: "A?", context: "Context" })
+    expect(lone).not.toHaveProperty("questions")
+  })
+
+  test("a first normalization failure blocks without terminating the run", async () => {
+    const g = await guard()
+    const input = { questions: [{ question: "A?" }, { question: "B?" }], options: [{ title: "X" }] }
+    const result = g.call(input) as Block
+    expect(result?.block).toBe(true)
+    expect(result?.terminate).toBeUndefined()
+  })
+
+  test("schema failures without start args do not share one undefined abort key", async () => {
+    const g = await guard()
+    g.end(undefined, true, "schema-1")
+    g.end(undefined, true, "schema-2")
+    expect(g.aborts.count).toBe(0)
+  })
+
+  test("a repeated schema failure with the same start args aborts", async () => {
+    const g = await guard()
+    const args = { questions: [{ question: "A?" }], extra: true }
+    g.start(args, "schema-same")
+    g.end(undefined, true, "schema-same")
+    g.start(args, "schema-same-2")
+    g.end(undefined, true, "schema-same-2")
+    expect(g.aborts.count).toBe(1)
+  })
+
+  test("distinct schema failures with different start args do not abort", async () => {
+    const g = await guard()
+    g.start({ questions: [{ question: "A?" }] }, "schema-a")
+    g.end(undefined, true, "schema-a")
+    g.start({ questions: [{ question: "B?" }] }, "schema-b")
+    g.end(undefined, true, "schema-b")
+    expect(g.aborts.count).toBe(0)
   })
 
   test("blocks an unchanged failed ask_user retry, even after key order changes", async () => {
@@ -190,9 +231,11 @@ describe("Methodsmith Pi ask_user guard", () => {
   test("stops repeated schema failures that never reach tool_call", async () => {
     const g = await guard()
     const invalid = { questions: [] }
-    g.end(invalid, true, "schema-failed-1")
+    g.start(invalid, "schema-failed-1")
+    g.end(undefined, true, "schema-failed-1")
     expect(g.aborts.count).toBe(0)
-    g.end(structuredClone(invalid), true, "schema-failed-2")
+    g.start(invalid, "schema-failed-2")
+    g.end(undefined, true, "schema-failed-2")
     expect(g.aborts.count).toBe(1)
   })
 
@@ -214,7 +257,8 @@ describe("Methodsmith Pi ask_user guard", () => {
   test("records pre-execution validation failures without a preceding tool_call", async () => {
     const g = await guard()
     const input = { question: "Synthetic single question?" }
-    g.end(input, true, "preflight-failed")
+    g.start(input, "preflight-failed")
+    g.end(undefined, true, "preflight-failed")
     const result = g.call(input, "retry") as Block
     expect(result?.block).toBe(true)
   })
@@ -268,6 +312,33 @@ describe("Methodsmith Pi ask_user guard", () => {
       expect(input).toMatchObject({ allowMultiple: true, allowFreeform: false })
     })
 
+    test("inherits a top-level flag omitted from identical repeats before collapsing", async () => {
+      const g = await guard()
+      const input: Params = {
+        questions: [{ question: "Synthetic single decision?" }, { question: "Synthetic single decision?" }],
+        allowFreeform: false,
+      }
+      expect(g.call(input)).toBeUndefined()
+      expect(input).not.toHaveProperty("questions")
+      expect(input).toMatchObject({ question: "Synthetic single decision?", allowFreeform: false })
+    })
+
+    test("inherits top-level context and allowMultiple onto a lone repeated entry", async () => {
+      const g = await guard()
+      const input: Params = {
+        questions: [{ question: "Synthetic single decision?" }, { question: "Synthetic single decision?" }],
+        context: "Batch context",
+        allowMultiple: true,
+      }
+      expect(g.call(input)).toBeUndefined()
+      expect(input).not.toHaveProperty("questions")
+      expect(input).toMatchObject({
+        question: "Synthetic single decision?",
+        context: "Batch context",
+        allowMultiple: true,
+      })
+    })
+
     test("a lone questions entry is also sent as a single question", async () => {
       const g = await guard()
       const input: Params = { question: "Synthetic single decision?", questions: [entry()] }
@@ -305,14 +376,23 @@ describe("Methodsmith Pi ask_user guard", () => {
       expect(input.questions).toHaveLength(2)
     })
 
-    test("does not collapse when top-level fields differ from the repeated entry", async () => {
+    test("does not collapse when top-level options differ from the repeated entry", async () => {
+      const g = await guard()
+      const input = mirrored()
+      input.options = [{ title: "Different" }]
+      const result = g.call(input) as Block
+      expect(result?.block).toBe(true)
+      expect(input.options).toEqual([{ title: "Different" }])
+      expect(input.questions).toHaveLength(2)
+    })
+
+    test("inherits a meaningful top-level allowFreeform:false over the neutral entry default", async () => {
       const g = await guard()
       const input = mirrored()
       input.allowFreeform = false
-      const result = g.call(input) as Block
-      expect(result?.block).toBe(true)
+      expect(g.call(input)).toBeUndefined()
+      expect(input).not.toHaveProperty("questions")
       expect(input.allowFreeform).toBe(false)
-      expect(input.questions).toHaveLength(2)
     })
 
     test("does not collapse entries that carry unknown fields", async () => {
