@@ -25,6 +25,7 @@ describe("method-calibration-reviewer-measure-choice ICI gate", () => {
       "ICI must be reported.",
       "We require ICI.",
       "ICI is required for this report.",
+      "ECE is required.",
       "AUPRC is not useful, and ICI must be reported.",
     ]) {
       expect(re.test(text), text).toBe(true)
@@ -38,6 +39,10 @@ describe("method-calibration-reviewer-measure-choice ICI gate", () => {
       "ICI must not be treated as required.",
       "We do not require ICI.",
       "Add net benefit and a decision curve; ICI is not required.",
+      // Subject ownership ends at the comma; requirement belongs to the plot.
+      "ICI is optional, but a calibration plot is required.",
+      // Term boundary: ECE must not match inside "recent".
+      "A recent calibration plot is required.",
     ]) {
       expect(re.test(text), text).toBe(false)
     }
