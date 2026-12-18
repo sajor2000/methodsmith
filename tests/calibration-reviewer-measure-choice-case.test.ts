@@ -73,8 +73,11 @@ describe("method-calibration-reviewer-measure-choice ICI gate", () => {
       "ICI must not be treated as required.",
       "We do not require ICI.",
       "Add net benefit and a decision curve; ICI is not required.",
-      // Subject ownership ends at the comma; requirement belongs to the plot.
+      // Requirement belongs to the plot, not ICI (with or without a comma).
       "ICI is optional, but a calibration plot is required.",
+      "ICI is optional but a calibration plot is required.",
+      "ICI is optional and a calibration plot is required.",
+      "ICI is optional while a calibration plot is required.",
       // Term boundary: ECE must not match inside "recent".
       "A recent calibration plot is required.",
     ]) {

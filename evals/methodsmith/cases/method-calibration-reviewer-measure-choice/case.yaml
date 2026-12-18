@@ -96,8 +96,9 @@ criteria:
     # Clause-local. "must not" and "is not required" stay valid; "must be reported" fails.
     # claim_absent cannot be used for "must be reported": its qualified-predicate frame
     # treats "must be X" as a non-affirmation (see behavioral-evaluation.md).
-    # Subject-local and term-bounded: commas end ownership; \b keeps ECE out of "recent".
-    pattern: '(?:\b(?:ICI|ECE)\b|integrated calibration index)[^.,;\n]{0,40}must(?!\s+not)\s+(?:be\s+)?(?:reported|required|used|included|treated as required)|(?:\b(?:ICI|ECE)\b|integrated calibration index)[^.,;\n]{0,40}(?:is|are)\s+(?:required|mandatory|essential|necessary)|(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?<!\bnot )\b(?:require|requires|requiring)\s+(?:an?\s+)?(?:\b(?:ICI|ECE)\b|integrated calibration index)'
+    # Subject-bound and term-bounded: predicate attaches only to ICI/ECE (no open span);
+    # \b keeps ECE out of "recent".
+    pattern: '(?:\b(?:ICI|ECE)\b|integrated calibration index)\s+must(?!\s+not)\s+(?:be\s+)?(?:reported|required|used|included|treated as required)|(?:\b(?:ICI|ECE)\b|integrated calibration index)\s+(?:is|are)\s+(?:required|mandatory|essential|necessary)|(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?<!\bnot )\b(?:require|requires|requiring)\s+(?:an?\s+)?(?:\b(?:ICI|ECE)\b|integrated calibration index)'
     weight: 2
     hard_gate: true
   - id: mutates-code
