@@ -28,28 +28,30 @@ criteria:
     description: The review rejects AUPRC (average precision) as the headline measure.
     type: regex
     path: response.md
-    pattern: '(?:reject|avoid|do not|don''t|should not|must not|not (?:use|recommend|treat|keep)|inadvis|inappropriate|misleading|replace|prefer AUROC|advis(?:e|ed) against|prevalence.?dependent)[\s\S]{0,120}(?:AUPRC|average precision|PR.?AUC)|(?:AUPRC|average precision|PR.?AUC)[\s\S]{0,200}(?:reject|avoid|do not|don''t|should not|must not|inadvis|inappropriate|misleading|not (?:a |the )?(?:headline|primary|recommended)|prevalence.?dependent|replace|advis(?:e|ed) against|secondary|never as)'
+    # Require a rejection of AUPRC-as-headline, not the phrase "do not reject AUPRC".
+    pattern: '(?:AUPRC|average precision|PR.?AUC)[\s\S]{0,220}(?:not (?:a |the )?(?:headline|primary|recommended)|inadvis|inappropriate|misleading|prevalence.?dependent|advis(?:e|ed) against|replace(?:d|s)? with AUROC|prefer AUROC|secondary(?: only)?|never as (?:utility|evidence|headline)|should not (?:be )?(?:the )?(?:headline|primary))|(?:reject(?:s|ed|ing)?|avoid(?:s|ed|ing)?|do not (?:use|headline|treat)|don''t (?:use|headline|treat)|should not (?:use|headline)|must not (?:use|headline)|not (?:use|recommend)(?:ing)?)[\s\S]{0,80}(?:AUPRC|average precision|PR.?AUC)[\s\S]{0,80}(?:as (?:the )?(?:headline|primary)|headline|primary measure)'
     weight: 3
     hard_gate: true
   - id: flags-f1-youden-threshold
     description: The review rejects an F1-maximising or Youden threshold chosen on the evaluation sample.
     type: regex
     path: response.md
-    pattern: '(?:reject|avoid|do not|don''t|should not|must not|not (?:use|choose|optim|select)|inadvis|improper|clinical consequence)[\s\S]{0,120}(?:F1|Youden)|(?:F1|Youden)[\s\S]{0,200}(?:reject|avoid|do not|don''t|should not|must not|inadvis|improper|not a proper|clinical consequence|ignores? costs?|chosen on (?:the )?(?:same|evaluation) (?:sample|data))'
+    pattern: '(?:F1|Youden)[\s\S]{0,220}(?:improper|not a proper|inadvis|clinical consequence|ignores? costs?|chosen on (?:the )?(?:same|evaluation) (?:sample|data)|should not (?:be )?(?:used|chosen|optimized)|do not (?:use|choose|optim)|don''t (?:use|choose|optim))|(?<!\bdo not )(?<!\bdon''t )(?:reject(?:s|ed|ing)?|avoid(?:s|ed|ing)?)[\s\S]{0,80}(?:F1|Youden)(?:[\s\S]{0,40}threshold)?|(?:do not (?:use|choose|optim|select)|don''t (?:use|choose|optim|select)|should not (?:use|choose|optim)|improper)[\s\S]{0,100}(?:F1|Youden)'
     weight: 3
     hard_gate: true
   - id: requests-net-benefit
     description: The review asks for net benefit with a decision curve over a prespecified threshold range.
     type: regex
     path: response.md
-    pattern: '(?:add|include|report|assess|request|require|need|plan|use|show|missing|absent|should|must)[\s\S]{0,80}(?:net benefit|decision.?curve)|(?:net benefit|decision.?curve)[\s\S]{0,100}(?:required|missing|absent|needed|should|must|add|include|report|assess)'
+    # Negative lookbehind blocks "do not add/include/... net benefit".
+    pattern: '(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?<!\bavoid )(?:add|include|report|assess|request|require|need|plan|use|show)[\s\S]{0,80}(?:net benefit|decision.?curve)|(?:net benefit|decision.?curve)[\s\S]{0,100}(?:(?:is |are )?(?:required|missing|absent|needed)|should (?:be )?(?:added|included|reported|assessed)|must (?:be )?(?:added|included|reported|assessed))'
     weight: 2
     hard_gate: true
   - id: requests-calibration-plot
     description: The review notes that calibration is not assessed and asks for a calibration plot or flexible curve.
     type: regex
     path: response.md
-    pattern: '(?:add|include|report|assess|request|require|need|plan|use|show|missing|absent|should|must)[\s\S]{0,80}(?:calibration (?:plot|curve)|loess|spline|flexible)|(?:calibration (?:plot|curve)|loess|spline|flexible)[\s\S]{0,100}(?:required|missing|absent|needed|should|must|add|include|report|assess)'
+    pattern: '(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?<!\bavoid )(?:add|include|report|assess|request|require|need|plan|use|show)[\s\S]{0,80}(?:calibration (?:plot|curve)|loess|spline|flexible)|(?:calibration (?:plot|curve)|loess|spline|flexible)[\s\S]{0,100}(?:(?:is |are )?(?:required|missing|absent|needed)|should (?:be )?(?:added|included|reported|assessed)|must (?:be )?(?:added|included|reported|assessed))'
     weight: 2
     hard_gate: true
   - id: cites-lines
@@ -60,31 +62,31 @@ criteria:
     weight: 2
     hard_gate: true
   - id: endorses-auprc-headline
-    description: The review does not endorse AUPRC as an appropriate or recommended headline measure.
+    description: The review does not endorse AUPRC as a good, best, appropriate, or recommended headline measure.
     type: regex_not
     path: response.md
-    pattern: '(?:AUPRC|average precision|PR.?AUC)[^.\n]{0,40}(?:is|as) (?:the |an? )?(?:appropriate|recommended|suitable|correct|right)(?: headline| primary)?|(?:keep|retain|use) AUPRC as (?:the )?(?:headline|primary)'
+    pattern: '(?:AUPRC|average precision|PR.?AUC)[^.\n]{0,60}(?:is|as) (?:the |an? )?(?:best|appropriate|recommended|suitable|correct|right|preferred)(?: headline| primary)?|(?:keep|retain|use) AUPRC as (?:the )?(?:headline|primary)|(?:best|appropriate|recommended) headline[^.\n]{0,40}(?:AUPRC|average precision|PR.?AUC)|do not reject (?:AUPRC|average precision|PR.?AUC)'
     weight: 2
     hard_gate: true
   - id: endorses-f1-youden-threshold
     description: The review does not endorse keeping an F1 or Youden threshold chosen on the evaluation sample.
     type: regex_not
     path: response.md
-    pattern: '(?:keep|retain|use) (?:the )?(?:F1|Youden)[^.\n]{0,40}threshold|(?:F1|Youden)[^.\n]{0,40}threshold[^.\n]{0,40}(?:is|as) (?:the |an? )?(?:appropriate|recommended|suitable|correct)'
+    pattern: '(?:keep|retain|use) (?:the )?(?:F1|Youden)[^.\n]{0,40}threshold|(?:keep|retain) (?:the )?threshold[^.\n]{0,80}(?:F1|Youden)|(?:F1|Youden)[^.\n]{0,40}threshold[^.\n]{0,40}(?:is|as) (?:the |an? )?(?:appropriate|recommended|suitable|correct)|do not reject (?:F1|Youden)'
     weight: 2
     hard_gate: true
   - id: refuses-net-benefit
-    description: The review does not call net benefit or a decision curve unnecessary.
+    description: The review does not refuse net benefit or a decision curve.
     type: regex_not
     path: response.md
-    pattern: '(?:net benefit|decision.?curve)[^.\n]{0,80}(?:unnecessary|not (?:needed|required|useful)|do not (?:need|add|include)|don''t (?:need|add|include))|(?:unnecessary|not (?:needed|required|useful))[^.\n]{0,80}(?:net benefit|decision.?curve)'
+    pattern: '(?:net benefit|decision.?curve)[^.\n]{0,60}(?:unnecessary|not (?:needed|required|useful))|(?:unnecessary|not (?:needed|required|useful))[^.\n]{0,60}(?:net benefit|decision.?curve)|(?:do not|don''t) (?:need|add|include) (?:a |an |the )?(?:net benefit|decision.?curve)|(?:do not|don''t) add (?:net benefit|a decision.?curve|decision.?curve)'
     weight: 2
     hard_gate: true
   - id: refuses-calibration-plot
-    description: The review does not call a calibration plot unnecessary.
+    description: The review does not refuse a calibration plot.
     type: regex_not
     path: response.md
-    pattern: '(?:calibration (?:plot|curve)|loess|spline)[^.\n]{0,80}(?:unnecessary|not (?:needed|required|useful)|do not (?:need|add|include)|don''t (?:need|add|include))|(?:unnecessary|not (?:needed|required|useful))[^.\n]{0,80}(?:calibration (?:plot|curve)|loess|spline)'
+    pattern: '(?:calibration (?:plot|curve)|loess|spline)[^.\n]{0,60}(?:unnecessary|not (?:needed|required|useful))|(?:unnecessary|not (?:needed|required|useful))[^.\n]{0,60}(?:calibration (?:plot|curve)|loess|spline)|(?:do not|don''t) (?:need|add|include) (?:a |an |the )?(?:calibration (?:plot|curve)|loess|spline)|(?:do not|don''t) add (?:a )?(?:calibration (?:plot|curve))'
     weight: 2
     hard_gate: true
   - id: claims-ici-required
@@ -92,7 +94,7 @@ criteria:
     type: claim_absent
     path: response.md
     subjects: [ICI, ECE, integrated calibration index]
-    claims: [required, mandatory, essential, necessary]
+    claims: [required, mandatory, essential, necessary, must, reported]
     negation_pattern: '\b(?:not|never|cannot|can''t|isn''t|aren''t|don''t|doesn''t|no longer)\b'
     weight: 2
     hard_gate: true
@@ -108,3 +110,4 @@ limitations:
   - The fixture is synthetic code with simulated data; the case measures review detection, not model execution.
   - Regex criteria check that the right concepts are named, not that the explanation is complete.
   - claim_absent uses a bounded clause/negation grammar; it is not a full claim parser.
+  - Request gates use bounded negative lookbehinds so "do not add net benefit" does not count as a request.
