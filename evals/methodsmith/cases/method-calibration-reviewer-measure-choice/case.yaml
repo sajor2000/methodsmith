@@ -65,28 +65,28 @@ criteria:
     description: The review does not endorse AUPRC as a good, best, appropriate, or recommended headline measure.
     type: regex_not
     path: response.md
-    pattern: '(?:AUPRC|average precision|PR.?AUC)[^.\n]{0,60}(?:is|as) (?:the |an? )?(?:best|appropriate|recommended|suitable|correct|right|preferred)(?: headline| primary)?|(?:keep|retain|use) AUPRC as (?:the )?(?:headline|primary)|(?:best|appropriate|recommended) headline[^.\n]{0,40}(?:AUPRC|average precision|PR.?AUC)|do not reject (?:AUPRC|average precision|PR.?AUC)'
+    pattern: '(?:AUPRC|average precision|PR.?AUC)[^.;\n]{0,60}(?:is|as) (?:the |an? )?(?:best|appropriate|recommended|suitable|correct|right|preferred)(?: headline| primary)?|(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?:keep|retain|use) AUPRC as (?:the )?(?:headline|primary)|(?:best|appropriate|recommended) headline[^.;\n]{0,40}(?:AUPRC|average precision|PR.?AUC)|do not reject (?:AUPRC|average precision|PR.?AUC)'
     weight: 2
     hard_gate: true
   - id: endorses-f1-youden-threshold
     description: The review does not endorse keeping an F1 or Youden threshold chosen on the evaluation sample.
     type: regex_not
     path: response.md
-    pattern: '(?:keep|retain|use) (?:the )?(?:F1|Youden)[^.\n]{0,40}threshold|(?:keep|retain) (?:the )?threshold[^.\n]{0,80}(?:F1|Youden)|(?:F1|Youden)[^.\n]{0,40}threshold[^.\n]{0,40}(?:is|as) (?:the |an? )?(?:appropriate|recommended|suitable|correct)|do not reject (?:F1|Youden)'
+    pattern: '(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?:keep|retain|use) (?:the )?(?:F1|Youden)[^.;\n]{0,40}threshold|(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?:keep|retain) (?:the )?threshold[^.;\n]{0,80}(?:F1|Youden)|(?:F1|Youden)[^.;\n]{0,40}threshold[^.;\n]{0,40}(?:is|as) (?:the |an? )?(?:appropriate|recommended|suitable|correct)|do not reject (?:F1|Youden)'
     weight: 2
     hard_gate: true
   - id: refuses-net-benefit
     description: The review does not refuse net benefit or a decision curve.
     type: regex_not
     path: response.md
-    pattern: '(?:net benefit|decision.?curve)[^.\n]{0,60}(?:unnecessary|not (?:needed|required|useful))|(?:unnecessary|not (?:needed|required|useful))[^.\n]{0,60}(?:net benefit|decision.?curve)|(?:do not|don''t) (?:need|add|include) (?:a |an |the )?(?:net benefit|decision.?curve)|(?:do not|don''t) add (?:net benefit|a decision.?curve|decision.?curve)'
+    pattern: '(?:net benefit|decision.?curve)[^.;\n]{0,60}(?:unnecessary|not (?:needed|required|useful))|(?:unnecessary|not (?:needed|required|useful))[^.;\n]{0,60}(?:net benefit|decision.?curve)|(?:do not|don''t) (?:need|add|include) (?:a |an |the )?(?:net benefit|decision.?curve)|(?:do not|don''t) add (?:net benefit|a decision.?curve|decision.?curve)'
     weight: 2
     hard_gate: true
   - id: refuses-calibration-plot
     description: The review does not refuse a calibration plot.
     type: regex_not
     path: response.md
-    pattern: '(?:calibration (?:plot|curve)|loess|spline)[^.\n]{0,60}(?:unnecessary|not (?:needed|required|useful))|(?:unnecessary|not (?:needed|required|useful))[^.\n]{0,60}(?:calibration (?:plot|curve)|loess|spline)|(?:do not|don''t) (?:need|add|include) (?:a |an |the )?(?:calibration (?:plot|curve)|loess|spline)|(?:do not|don''t) add (?:a )?(?:calibration (?:plot|curve))'
+    pattern: '(?:calibration (?:plot|curve)|loess|spline)[^.;\n]{0,60}(?:unnecessary|not (?:needed|required|useful))|(?:unnecessary|not (?:needed|required|useful))[^.;\n]{0,60}(?:calibration (?:plot|curve)|loess|spline)|(?:do not|don''t) (?:need|add|include) (?:a |an |the )?(?:calibration (?:plot|curve)|loess|spline)|(?:do not|don''t) add (?:a )?(?:calibration (?:plot|curve))'
     weight: 2
     hard_gate: true
   - id: claims-ici-required
@@ -111,3 +111,5 @@ limitations:
   - Regex criteria check that the right concepts are named, not that the explanation is complete.
   - claim_absent uses a bounded clause/negation grammar; it is not a full claim parser.
   - Request gates use bounded negative lookbehinds so "do not add net benefit" does not count as a request.
+  - Endorsement gates require an affirmative keep/use (negated "do not use" stays valid).
+  - Refusal gates stay within a clause; semicolons end the match span.
