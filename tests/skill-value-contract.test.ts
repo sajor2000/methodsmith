@@ -31,7 +31,7 @@ function parseFrontmatter(raw: string): Record<string, unknown> {
 }
 
 describe("methodsmith skill value contract", () => {
-  test("all skills declare value, output, Q/A boundary, and non-goal", async () => {
+  test("all skills declare value, output, Q/A boundary, and non-goal, and leave when-to-use to the description", async () => {
     const missing: string[] = []
 
     for (const file of await skillFiles()) {
@@ -40,7 +40,6 @@ describe("methodsmith skill value contract", () => {
       const requiredSnippets = [
         "## Skill Value",
         "**Problem it solves:**",
-        "**Use when:**",
         "**Output:**",
         "**Ask only if:**",
         "**Do not do:**",
@@ -49,6 +48,9 @@ describe("methodsmith skill value contract", () => {
       for (const snippet of requiredSnippets) {
         if (!content.includes(snippet)) missing.push(`${rel} missing ${snippet}`)
       }
+      // The description decides when a skill loads. Repeating it in the body
+      // costs context on every run and cannot change triggering.
+      if (content.includes("**Use when:**")) missing.push(`${rel} repeats **Use when:** in the body`)
     }
 
     expect(missing).toEqual([])
@@ -59,7 +61,6 @@ describe("methodsmith skill value contract", () => {
     const duplicates: string[] = []
     const fields = [
       "**Problem it solves:**",
-      "**Use when:**",
       "**Output:**",
       "**Do not do:**",
     ]

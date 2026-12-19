@@ -11,7 +11,6 @@ disable-model-invocation: true
 ## Skill Value
 
 - **Problem it solves:** Users need to know what changed without manually reading release metadata or GitHub history.
-- **Use when:** The user asks what changed, whether a skill shipped, or what happened in recent plugin releases.
 - **Output:** Concise release summary with version citations or a targeted answer.
 - **Ask only if:** No user question normally; use the provided release question or summarize recent releases.
 - **Do not do:** Do not perform plugin updates; route update checks to platform-specific setup guidance.

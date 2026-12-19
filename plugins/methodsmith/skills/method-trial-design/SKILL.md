@@ -9,7 +9,6 @@ argument-hint: "<endpoint and estimand>, optional: --engine rpact|gsDesign --alp
 ## Skill Value
 
 - **Problem it solves:** Group-sequential choices are often compared through disconnected scripts, screenshots, and undocumented assumptions.
-- **Use when:** A statistician needs to compare two-arm group-sequential superiority designs across effect, information-time, spending-rule, or futility scenarios.
 - **Output:** A locked design specification, exact external-engine script and log, normalized operating-characteristic table, feasible/Pareto frontier, provenance receipt, and SAP handoff.
 - **Ask only if:** The endpoint/estimand, hypothesis, effect scale, sidedness, alpha, target power, information times, or intended external engine cannot be established from the repository and conversation.
 - **Interaction:** Ask required questions with `AskUserQuestion` in Claude Code, `request_user_input` in Codex, `AskUser` in Droid, `question` in OpenCode, or `ask_user` in Gemini and Pi via `pi-ask-user`. For Pi batch questions, put `context`, `options`, `allowMultiple`, and `allowFreeform` on each `questions` entry; do not also pass them at the top level. In Claude Code, first call `ToolSearch` with `select:AskUserQuestion` when the schema is not loaded. Only when no blocking tool exists or the call errors, present numbered options in chat and wait. Never silently skip the question.

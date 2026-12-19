@@ -9,11 +9,10 @@ argument-hint: "[project idea, or path to a brief, research-question.yaml, draft
 ## Skill Value
 
 - **Problem it solves:** Studies fail at review because the goal, hypothesis, data, analysis, and journal fit were never challenged together before the SAP was written.
-- **Use when:** The user says grill me, or wants a study idea, hypothesis, or analysis plan stress-tested before planning or submission.
 - **Output:** Standalone: `docs/brainstorms/<YYYY-MM-DD>-<slug>-grill.md` with decisions and risks. In planning integration: confirmed decisions and unresolved risks returned to `method-plan`.
 - **Ask only if:** The answer is a decision only the researcher can make; look up every fact yourself first.
 - **Do not do:** Do not write the SAP, run analyses, open patient-level data, or act on the decisions before the user confirms a shared understanding.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 ## How the grill works
 

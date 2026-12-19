@@ -9,11 +9,10 @@ description: "Shows study status and the next safe skill. Use when navigating th
 ## Skill Value
 
 - **Problem it solves:** Users do not know which slash skill comes next after setup, QA, SAP, sprint, or analysis work.
-- **Use when:** The user starts or resumes a science project, feels unsure what to run next, or wants lifecycle status.
 - **Output:** Lifecycle card with detected project type, current status, and next recommended skill.
 - **Ask only if:** Only when project type remains ambiguous after scanning repo and stack-profile signals.
 - **Do not do:** Do not run lifecycle skills or modify project state.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Shows the ordered skill sequence for a science project, detects progress, and recommends the next step. Read-only guidance — does not replace any existing skill.
 

@@ -11,7 +11,6 @@ argument-hint: "[optional: validate | init]"
 ## Skill Value
 
 - **Problem it solves:** Exploratory work scatters hypotheses, literature, and provisional results across chat and ad hoc notes, with no machine-checkable link between a finding and the abstract it cites.
-- **Use when:** The study is hypothesis-generating or iterative (omics exploration, pilot analyses, discovery phase) and confirmatory `method-sprint` scope is not yet appropriate.
 - **Output:** `analysis/research-state.yaml` (created or updated) plus `analysis/research-state-validation-report.md` from the validator.
 - **Ask only if:** The research question or iteration budget is unknown and cannot be read from repo artifacts.
 - **Do not do:** Do not treat findings as confirmatory SAP outputs, do not lock estimands here, and do not sign off scientific conclusions without human judgment.

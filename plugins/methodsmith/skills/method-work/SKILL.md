@@ -10,11 +10,10 @@ argument-hint: "[Plan doc path or description of work. Blank to auto use latest 
 ## Skill Value
 
 - **Problem it solves:** Plans need disciplined execution that respects scope, tests behavior, and finishes complete work.
-- **Use when:** The user asks to work, implement, execute a plan, or continue from the latest plan document.
 - **Output:** Implemented changes, passing validation, updated task status, and shipping-ready summary.
 - **Ask only if:** Only when plan scope, branch choice, or execution-blocking ambiguity cannot be resolved from the plan and repo, when the sensitive-data boundary is unset in interactive mode, or at the shipping residual-work gate.
 - **Do not do:** Do not edit plan progress state, skip tests for behavior changes, or commit to default branch without permission.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 ## Stack Profile
 

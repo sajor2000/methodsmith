@@ -10,11 +10,10 @@ argument-hint: "<cohort name>, optional: --vocab omop|icd10|icd9|cpt|loinc|snome
 ## Skill Value
 
 - **Problem it solves:** Cohort definitions are a common source of irrecoverable bias when criteria, timing, and code lists are implicit.
-- **Use when:** The user needs an EHR, OMOP, claims, phenotype, or observational-study cohort before data QA or SAP finalization.
 - **Output:** Cohort spec YAML, concept-set files or code lists, SQL/CTE query, and CONSORT-style waterfall counts.
 - **Ask only if:** Only for cohort facts not supplied by PICO, prior research-question YAML, data source, or user prompt.
 - **Do not do:** Do not run downstream modeling or pretend a vague population is a locked cohort.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Walks the user through defining a research cohort with vocabulary-pinned concept sets and an explicit index event. Cohort definition is the most common source of unrecoverable bias in observational research; this skill makes the definition explicit, version-controlled, and replayable.
 

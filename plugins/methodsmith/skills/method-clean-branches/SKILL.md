@@ -12,11 +12,10 @@ disable-model-invocation: true
 ## Skill Value
 
 - **Problem it solves:** Stale local branches and orphaned worktrees accumulate after PRs merge or remotes are pruned.
-- **Use when:** The user asks to clean gone branches, prune local branches, or remove branches whose remotes no longer exist.
 - **Output:** A confirmed branch/worktree cleanup summary.
 - **Ask only if:** Before deleting anything, confirm the exact branches and worktrees to remove.
 - **Do not do:** Do not delete unmerged or user-owned work without confirmation.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Delete local branches whose remote tracking branch has been deleted, including any associated worktrees.
 

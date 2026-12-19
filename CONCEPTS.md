@@ -12,7 +12,7 @@ Shared vocabulary for this repository. Glossary only: not a spec, and not a plac
 
 **Router**: A skill whose job is to pick one reference or skill for a task (for example `method-fabric`) and state the route in one handoff line.
 
-**Skill Value**: The short block at the top of each skill: problem solved, when to use, output, when to ask, what not to do.
+**Skill Value**: The short block at the top of each skill: problem solved, output, when to ask, what not to do. When to use a skill is stated in its `description`.
 
 ## Research
 

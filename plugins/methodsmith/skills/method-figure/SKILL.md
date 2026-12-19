@@ -11,11 +11,10 @@ argument-hint: "[optional: --manifest analysis/publication/figures/figure-manife
 ## Skill Value
 
 - **Problem it solves:** Figures can look polished in a notebook and still fail journal typography, sizing, axis, legend, caption, or data-traceability standards, and R and Python figures in one manuscript drift apart in style.
-- **Use when:** The user asks for a manuscript figure or plot (Kaplan-Meier, forest, dot and CI, box, scatter, line, heat map, ROC, calibration, flow diagram, multi-panel), figure styling in ggplot2 or matplotlib/seaborn, a figure manifest, or figure QA.
 - **Output:** Figure exported at final column width from a saved script or notebook, in the `clinical-standard` style (or a journal override), with a manifest entry, validator report, and visual inspection notes.
 - **Ask only if:** Figure purpose, source data, figure type, panel structure, target journal, or language (R vs Python) is unclear.
 - **Do not do:** Do not invent data, type counts by hand, scale a large figure down to fit, or skip visual inspection when the harness can view images; otherwise report visual inspection as not performed.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 A figure is ready only when its source data, source code, output file, caption, alt text, SAP link, and style profile are visible in the manifest and the validator reports no blockers.
 

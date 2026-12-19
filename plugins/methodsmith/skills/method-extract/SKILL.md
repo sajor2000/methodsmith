@@ -10,11 +10,10 @@ argument-hint: "<path/to/pubmed-results.csv>, optional: --full-text-only --max 2
 ## Skill Value
 
 - **Problem it solves:** Plans cite papers but often miss the methods details needed to justify analysis choices.
-- **Use when:** The user has PubMed, Paperclip, or literature-search results and needs methods grounding.
 - **Output:** Structured methods extraction table with cohort, outcome, model, covariate, and effect-size clues.
 - **Ask only if:** Only when source set, extraction fields, or target SAP section is unclear.
 - **Do not do:** Do not treat abstracts as full-text evidence when methods are unavailable.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Reads a PubMed result CSV and produces a structured methods-comparison table for the SAP.
 

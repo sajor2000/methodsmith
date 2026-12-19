@@ -10,12 +10,11 @@ argument-hint: "<path/to/methods.csv>, optional: --metric OR|HR|RR|MD|SMD"
 ## Skill Value
 
 - **Problem it solves:** SAPs often choose effect assumptions without traceable prior evidence.
-- **Use when:** The user needs effect-size assumptions, pilot estimates, pooled estimates, or literature-derived values.
 - **Output:** Effect-size summary with sources, assumptions, uncertainty, and downstream SAP/power handoff.
 - **Ask only if:** Only when outcome scale, comparison, estimand, or source set is ambiguous.
 - **Do not do:** Do not overstate causal interpretation or replace formal meta-analysis when one is required.
 - **Formal synthesis:** Load the `method-clif-meta-analysis` skill for a complete systematic review or CLIF site-to-lead analysis. The sample-size filter and power-anchor workflow here are not review eligibility rules.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Bridges `method-extract` (which collects what prior studies REPORTED) and `method-power` (which needs a single number to plug in).
 

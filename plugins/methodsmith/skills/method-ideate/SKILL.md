@@ -10,11 +10,10 @@ argument-hint: "[feature, focus area, or constraint]"
 ## Skill Value
 
 - **Problem it solves:** Idea generation is scattered when the subject, evidence source, or evaluation lens is unclear.
-- **Use when:** The user asks for ideas, directions, research opportunities, feature concepts, or surprise-me exploration.
 - **Output:** A ranked idea set with warrants and recommended next workflow, usually method-brainstorm for selected ideas.
 - **Ask only if:** Only when the subject is too ambiguous for grounded ideation.
 - **Do not do:** Do not skip directly to implementation or present ungrounded ideas as validated plans.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 **Resolve the current year at runtime** (`date +%Y`) when dating ideation documents and checking recent ones.
 

@@ -9,11 +9,10 @@ argument-hint: "[optional: --version 2.1.0|3.0.0, --strict, --off]"
 ## Skill Value
 
 - **Problem it solves:** CLIF projects have consortium-specific invariants that generic EHR analysis workflows can violate.
-- **Use when:** The repo has CLIF_CLAUDE.md, CLIF tables, mCIDE content, CLIF remotes, or the user asks for CLIF-specific analysis.
 - **Output:** A CLIF activation signal plus language-specific CLIF workflow and validation guidance.
 - **Ask only if:** Only when CLIF signals are weak or ambiguous and activation could be wrong.
 - **Do not do:** Do not treat generic OMOP, claims, or EHR projects as CLIF without evidence.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Loads the CLIF (Common Longitudinal ICU data Format) ruleset for CLIF consortium or CLIF-derived projects so the rest of the `method-*` lifecycle respects CLIF schema, vocabularies, project layout, and PHI rules instead of treating CLIF like a generic Parquet dataset.
 

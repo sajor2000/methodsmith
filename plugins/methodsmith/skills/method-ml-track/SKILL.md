@@ -10,11 +10,10 @@ argument-hint: "[--backend mlflow|wandb|dvc|offline, --project name]"
 ## Skill Value
 
 - **Problem it solves:** ML analyses lose reproducibility when splits, seeds, metrics, and artifacts are not tracked consistently.
-- **Use when:** The user builds or reviews ML experiments, prediction models, validation runs, or tracking setup.
 - **Output:** Experiment tracking plan or scaffold with run metadata, metrics, artifacts, and reproducibility checks.
 - **Ask only if:** Only when tracking backend, task type, or required metrics cannot be inferred.
 - **Do not do:** Do not make a tracking service mandatory when local artifacts are sufficient.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Most ML papers in biomedicine are unreproducible because runs are not tracked. By the time the analyst writes the manuscript, "the version that got 0.89 AUC" is on no disk, with no record of hyperparameters or training-data hash. This skill wires tracking from day 1.
 

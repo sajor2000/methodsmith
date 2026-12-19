@@ -8,7 +8,6 @@ description: "Detects and removes generic AI-writing tells from finished scienti
 ## Skill Value
 
 - **Problem it solves:** Scientific drafts can contain generic AI phrasing, uncited attribution, vague claims, and technical synonym drift.
-- **Use when:** Drafting or reviewing any clinical or scientific manuscript text.
 - **Output:** A prioritized P0/P1/P2 anti-slop audit with direct rewrites where meaning is unambiguous.
 - **Ask only if:** A technical term, citation boundary, or manuscript section cannot be identified from the draft.
 - **Do not do:** Do not ban valid passive Methods prose or alter technical meaning for stylistic variety.

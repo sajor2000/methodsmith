@@ -9,11 +9,10 @@ argument-hint: "[path to optimization spec YAML, or describe the optimization go
 ## Skill Value
 
 - **Problem it solves:** Optimization work drifts when success metrics, samples, judges, and stopping criteria are unclear.
-- **Use when:** The user wants to optimize a prompt, workflow, model behavior, or scored process.
 - **Output:** An optimization spec, scored iterations, winning candidate, and residual risks.
 - **Ask only if:** Only when objective, sample set, scoring rubric, or acceptable tradeoff is unclear, or at the resume, baseline-approval, new-dependency, and wrap-up decision points.
 - **Do not do:** Do not optimize without a measurable target or representative cases.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 ## Data Science Guardrails
 
