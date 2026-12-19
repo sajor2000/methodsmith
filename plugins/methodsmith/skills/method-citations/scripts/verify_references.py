@@ -90,6 +90,13 @@ def normalize_doi(raw: str) -> str:
     return strip_doi_tail(doi).lower()
 
 
+def normalize_pmid(raw) -> str | None:
+    """Coerce a PMID value to a stripped string, or None when empty."""
+    if raw is None:
+        return None
+    return str(raw).strip() or None
+
+
 def clean_title(raw: str) -> str:
     """Drop numbering, identifiers and trailing punctuation from a title."""
     text = NUMBERED_PREFIX.sub("", raw.strip())
@@ -337,15 +344,15 @@ def classify(entry: dict, lookup: dict) -> dict:
             "reasons": [lookup.get("note", "lookup did not return a usable record")],
         }
 
+    pmid = normalize_pmid(entry.get("pmid"))
     pmid_unverified_reason = None
     pmid_lookup = lookup.get("pmid_lookup")
-    if entry.get("doi") and entry.get("pmid") and pmid_lookup is None:
+    if entry.get("doi") and pmid and pmid_lookup is None:
         pmid_unverified_reason = (
             "PMID %s was not checked; DOI-only lookup cannot confirm paired PMID identity"
-            % entry.get("pmid")
+            % pmid
         )
     elif pmid_lookup is not None:
-        pmid = entry.get("pmid")
         pmid_found = pmid_lookup.get("found")
         if pmid_found is False:
             return {
@@ -379,6 +386,16 @@ def classify(entry: dict, lookup: dict) -> dict:
                     "DOI and PMID resolve to conflicting years: %s versus %s"
                     % (doi_year, pmid_year)
                 )
+            doi_author = (lookup.get("author") or "").strip()
+            pmid_author = (pmid_lookup.get("author") or "").strip()
+            if doi_author and pmid_author and not same_linked_doi:
+                doi_last = tokens(doi_author.split(",")[0]) or tokens(doi_author)
+                pmid_last = tokens(pmid_author.split(",")[0]) or tokens(pmid_author)
+                if doi_last and pmid_last and not (doi_last & pmid_last):
+                    reasons.append(
+                        "DOI and PMID resolve to conflicting first authors: %r versus %r"
+                        % (doi_author, pmid_author)
+                    )
         else:
             pmid_unverified_reason = pmid_lookup.get(
                 "note",
@@ -531,6 +548,7 @@ def lookup_title(title: str) -> dict:
 
 def resolve(entry: dict, cache: dict, offline: bool) -> dict:
     """Resolve one entry, reusing and filling the cache."""
+    pmid = normalize_pmid(entry.get("pmid"))
     key = entry.get("identifier") or ("title:" + (entry.get("title") or "")[:120])
     lookup = cache.get(key)
     if lookup is None:
@@ -539,19 +557,19 @@ def resolve(entry: dict, cache: dict, offline: bool) -> dict:
         else:
             if entry.get("doi"):
                 lookup = lookup_doi(entry["doi"])
-            elif entry.get("pmid"):
-                lookup = lookup_pmid(entry["pmid"])
+            elif pmid:
+                lookup = lookup_pmid(pmid)
             else:
                 lookup = lookup_title(entry.get("title") or "")
             cache[key] = lookup
-    if entry.get("doi") and entry.get("pmid") and lookup.get("found") and "pmid_lookup" not in lookup:
-        pmid_key = "pmid:" + entry["pmid"]
+    if entry.get("doi") and pmid and lookup.get("found") and "pmid_lookup" not in lookup:
+        pmid_key = "pmid:" + pmid
         pmid_lookup = cache.get(pmid_key)
         if pmid_lookup is None:
             if offline:
-                pmid_lookup = {"found": None, "note": "offline: no cached lookup for PMID %s" % entry["pmid"]}
+                pmid_lookup = {"found": None, "note": "offline: no cached lookup for PMID %s" % pmid}
             else:
-                pmid_lookup = lookup_pmid(entry["pmid"])
+                pmid_lookup = lookup_pmid(pmid)
                 cache[pmid_key] = pmid_lookup
         lookup = dict(lookup)
         lookup["pmid_lookup"] = pmid_lookup
@@ -910,10 +928,11 @@ def main(argv=None) -> int:
                 lookups = json.load(handle)
             records = []
             for entry in entries:
+                pmid = normalize_pmid(entry.get("pmid"))
                 key = entry.get("identifier") or ("title:" + (entry.get("title") or "")[:120])
                 lookup = lookups.get(key)
-                if lookup and entry.get("doi") and entry.get("pmid") and "pmid_lookup" not in lookup:
-                    pmid_key = "pmid:" + entry["pmid"]
+                if lookup and entry.get("doi") and pmid and "pmid_lookup" not in lookup:
+                    pmid_key = "pmid:" + pmid
                     if pmid_key in lookups:
                         lookup = dict(lookup)
                         lookup["pmid_lookup"] = lookups[pmid_key]
