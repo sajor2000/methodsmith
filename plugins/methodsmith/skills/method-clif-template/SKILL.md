@@ -45,4 +45,4 @@ Check and report each item as pass, warning, or block:
 
 An audit does not certify data quality, cohort validity, disclosure safety, or consortium approval. Route those questions to `method-data-qa`, the study SAP, `method-signoff`, and the responsible CLIF POC.
 
-This audit covers template structure only. For a full repository audit that also checks dependency pins, config keys, `clifpy` usage and reimplementations, timezone handling, export gates, and reproducibility, use `method-clif-audit`.
+This audit covers template structure only. For a full repository audit that also checks dependency pins, config keys, `clifpy` usage and reimplementations, timezone handling, export gates, and reproducibility, load the `method-clif-audit` skill.

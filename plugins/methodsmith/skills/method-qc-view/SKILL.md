@@ -18,7 +18,7 @@ Turn each data-QC finding into something a person can see, understand, and decid
 
 ## Workflow
 
-1. **Collect the issues.** Read the QA report (`reports/data-qa/<extract_id>.md`, or `--report`) and list each `block` and `warn` finding with its check, variable, and bucket. With no report, offer to run the `method-data-qa` skill first, or profile the named file with the views below and treat each view's anomalies as the issue list. *Done when* you can state the issue count and the data file each issue points to.
+1. **Collect the issues.** Read the QA report (`reports/data-qa/<extract_id>.md`, or `--report`) and list each `block` and `warn` finding with its check, variable, and bucket. With no report, offer to load the `method-data-qa` skill first, or profile the named file with the views below and treat each view's anomalies as the issue list. *Done when* you can state the issue count and the data file each issue points to.
 2. **Resolve the data boundary before reading data.** Read `phi_environment.mode` in `.methodsmith/config.local.yaml` (worktree, then main checkout; legacy `compliant: true` = `approved`, `compliant: false` = `schema-only`, `sensitive_data: false` = `no-sensitive-data`; any schema-only signal wins; unreadable or unset in a headless run = `schema-only`). `approved` or `no-sensitive-data`: proceed silently. `schema-only`: aggregates only, counts under 11 suppressed, no minimum, maximum, or example values. If unset in an interactive run, ask once (`Approved endpoint: full access`, `Not approved or unsure: schema-only`, `No sensitive data: public or synthetic`). *Done when* the mode is known; pass it to every view as `--mode approved` or `--mode schema-only` (both `approved` and `no-sensitive-data` map to `approved`).
 3. **Show the evidence, one issue at a time**, blocks first, then warns; info findings only on request. Pick the display from `references/issue-displays.md`, then run the bundled view. The shell starts in the project root, so anchor the script and check it exists:
 
@@ -42,7 +42,7 @@ Turn each data-QC finding into something a person can see, understand, and decid
 
 ## Rules
 
-- Exploratory QC figures use plain defaults and a colorblind-safe palette; for a figure that will appear in a paper, hand off to the `method-figure` skill.
+- Exploratory QC figures use plain defaults and a colorblind-safe palette; for a figure that will appear in a paper, load the `method-figure` skill.
 - Never print identifiers, free text, dates of birth, or the values of a single record in `schema-only` mode, and never save row-level values to any file in any mode.
 - Show what the data shows; do not run models or tests here.
 - When the user wants an interactive view, offer the `method-marimo` skill for a notebook with the same views.

@@ -85,7 +85,7 @@ describe("sensitive-data boundary: one clause, asked once, then silent", () => {
     const setup = await read("method-setup/SKILL.md")
     const gate = setup.indexOf("### Phase 0a: Sensitive-data boundary (before any data inspection)")
     expect(gate).toBeGreaterThan(-1)
-    expect(gate).toBeLessThan(setup.indexOf("Run the `method-language-detect` skill"))
+    expect(gate).toBeLessThan(setup.indexOf("Load the `method-language-detect` skill"))
     expect(gate).toBeLessThan(setup.indexOf("### Data domain and connection signals"))
     expect(setup).toContain("`references/sensitive-data-boundary.md`")
   })

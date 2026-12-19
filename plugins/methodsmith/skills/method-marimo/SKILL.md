@@ -54,4 +54,4 @@ If the upstream `marimo-team/skills` are also installed, they may supply marimo 
 
 ## Lifecycle evidence
 
-When collaborating through a study record, use `method-study` to connect this notebook to plans, source/configuration dependencies, runs and figures. `marimo check` is structural evidence; reactive/cached output is not automatically a clean successful run. Record execution and stale descendants separately, and keep exported HTML, outputs and logs inside the approved data boundary. Explain changed cell dependencies and scientific rationale to the PI without exposing raw values.
+When collaborating through a study record, load the `method-study` skill to connect this notebook to plans, source/configuration dependencies, runs and figures. `marimo check` is structural evidence; reactive/cached output is not automatically a clean successful run. Record execution and stale descendants separately, and keep exported HTML, outputs and logs inside the approved data boundary. Explain changed cell dependencies and scientific rationale to the PI without exposing raw values.

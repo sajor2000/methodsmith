@@ -47,7 +47,7 @@ Print: `[research-question] seeding cohort from analysis/research-question.yaml;
 
 When `__CE_RESEARCH_QUESTION__` is absent, fall through to step 1 cold.
 
-**CLIF profile**: if chat context contains `__CE_CLIF__ active=true`, switch defaults. Treat `https://clif-icu.com/` and the matching `version=` + `mcide_version=` values in the CLIF handoff as the authoritative data-dictionary family. If the pair is missing, incomplete, or mixed, route to the `method-clif` skill before emitting `_category` filters.
+**CLIF profile**: if chat context contains `__CE_CLIF__ active=true`, switch defaults. Treat `https://clif-icu.com/` and the matching `version=` + `mcide_version=` values in the CLIF handoff as the authoritative data-dictionary family. If the pair is missing, incomplete, or mixed, load the `method-clif` skill before emitting `_category` filters.
 
 - Default source schema is the CLIF relational schema (read from Parquet files). Skip OMOP CTE generation; instead emit a `polars` (Python) or `arrow` + `dplyr` (R) script that reads `hospitalization.parquet`, `adt.parquet`, etc. from the `tables_path` in `config/config.json`.
 - The cohort identifier is `hospitalization_id` (VARCHAR). Persist patient-level cohort IDs only as `output/intermediate_phi/cohort_ids.parquet` after verifying that path is approved, local, non-synced, and gitignored (otherwise under the approved restricted data root) — never CSV, never with an integer cast, and never share or commit them.
@@ -158,11 +158,11 @@ If the cohort waterfall loses more than half the remaining persons at any single
 
 ## What this skill does NOT do
 
-- Does not run statistical analysis (use the `method-work` skill)
-- Does not validate the phenotype against chart review (use the `method-phenotype` skill)
+- Does not run statistical analysis (load the `method-work` skill)
+- Does not validate the phenotype against chart review (load the `method-phenotype` skill)
 - Does not validate the resulting dataset (load the `method-data-qa` skill next; the CONSORT waterfall produced here is the data-quality starting point)
 - Does not replace the SAP — the cohort spec is referenced FROM the SAP, not instead of it
-- Does not de-identify (use the `method-data-qa` skill and `method-phi-leak-reviewer` for that)
+- Does not de-identify (load the `method-data-qa` skill and `method-phi-leak-reviewer` for that)
 
 ## Handoff signal
 

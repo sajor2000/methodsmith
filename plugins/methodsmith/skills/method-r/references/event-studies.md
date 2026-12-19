@@ -22,4 +22,4 @@ If a research tool is unavailable, disclose that the method-source check could n
 
 ## Handoff
 
-Load `method-plan` to lock the design; add `method-sap` only when a complex clinical study needs the deeper claim-to-dataset schema. Then load `method-review` to audit timing, immortal-time risk, and estimator assumptions before reporting effects.
+Load the `method-plan` skill to lock the design; add `method-sap` only when a complex clinical study needs the deeper claim-to-dataset schema. Then load the `method-review` skill to audit timing, immortal-time risk, and estimator assumptions before reporting effects.

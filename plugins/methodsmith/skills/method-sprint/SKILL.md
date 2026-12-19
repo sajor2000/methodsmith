@@ -69,7 +69,7 @@ sprints:
       prior_sprint: sprint-01 (signed off 2025-04-20)
 ```
 
-6. Print a one-line summary and hand off to `method-work` with the planned-outputs list as the task seed. The user works inside the sprint as they would inside `method-work` normally; the sprint just bounds what's in scope.
+6. Print a one-line summary and load the `method-work` skill with the planned-outputs list as the task seed. The user works inside the sprint as they would inside `method-work` normally; the sprint just bounds what's in scope.
 
 ### `method-sprint close`
 

@@ -47,7 +47,7 @@ describe("method-model-choice contract", () => {
 
     expect(skill).toContain("`method-evidence-map`")
     expect(skill).toContain("`references/evidence-access.md`")
-    expect(skill).toContain("load `method-evidence-map` to acquire the evidence")
+    expect(skill).toContain("load the `method-evidence-map` skill to acquire the evidence")
     expect(evidence).toContain("PubMed as the required biomedical metadata baseline")
     expect(evidence).toContain("Paperclip as best-effort full-text deepening")
     expect(evidence).toContain("3-10 relevant methods papers")

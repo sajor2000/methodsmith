@@ -56,7 +56,7 @@ apply the project/site/DUA disclosure floor (default counts below 11), suppress
 small counts, complements and related subgroup metrics/CIs that reveal them,
 and record the review status. Null/suppressed values with a reason satisfy the
 shareable schema; they are not fabricated zeroes or missing logging failures.
-Use `method-numbers` for reportable aggregate registration and source provenance.
+Load the `method-numbers` skill for reportable aggregate registration and source provenance.
 Commit/export only reviewed aggregate summaries. Keep serialized models that
 retain training examples (for example nearest-neighbor models), SHAP arrays,
 patient-level evaluation output, row identifiers and revealing file paths out of
@@ -160,7 +160,7 @@ disclosure:
 
 ## What this skill does NOT do
 
-- Does not train models (use the `method-work` skill and write training scripts that call into the tracker)
+- Does not train models (load the `method-work` skill and write training scripts that call into the tracker)
 - Does not enforce schema at training-time -- the discipline is the analyst's. The reviewer agent (eventually) checks runs/*.yaml against schema
 - Does not version the data itself beyond hashing (use DVC for data versioning)
 - Does not push runs to a public registry
@@ -174,4 +174,4 @@ Read on demand at the step that needs them:
 
 ## Study record integration
 
-Use `method-study` to link the reviewed aggregate run summary, code/configuration, split definitions and source-version references to the study plan. Preserve this run-log schema as the authoritative run summary. Raw logs, model artifacts and data hashes stay protected unless explicitly cleared for sharing. Foundation-model runs use the same authorization, budget and provenance rules; this handoff does not authorize training or paid compute.
+Load the `method-study` skill to link the reviewed aggregate run summary, code/configuration, split definitions and source-version references to the study plan. Preserve this run-log schema as the authoritative run summary. Raw logs, model artifacts and data hashes stay protected unless explicitly cleared for sharing. Foundation-model runs use the same authorization, budget and provenance rules; this handoff does not authorize training or paid compute.

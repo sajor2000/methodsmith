@@ -3,8 +3,10 @@ import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "fs"
 import path from "path"
 import {
   APPROVED, SCHEMA_ONLY, SYNTH_ROWS, bash, call, expectAll, fixture, git, guard, helper, pluginRoot, project, py, resolve, runGuard,
-  tempDir, verdicts,
+  registerBoundaryCleanup, tempDir, verdicts,
 } from "./data-boundary-harness"
+
+registerBoundaryCleanup()
 
 describe("resolve_mode: one authority for the boundary", () => {
   test("outside a methodsmith project the mode is off", () => {

@@ -47,4 +47,4 @@ python3 "$SKILL_DIR/scripts/validate_signoff_ledger.py" --ledger analysis/signof
 
 ## Content-bound study approvals
 
-For new ledgers use schema version 2 with each entry's project-relative `artifact_path` and SHA-256 `artifact_sha256`. The validator checks current bytes; version 1 remains readable but is explicitly legacy evidence, not current content-bound approval. Use `method-study` for transitive dependency bindings and stale approvals. A hash chain or typed reviewer name does not authenticate identity or replace the actual human review. Preserve original ledgers before deliberate migration.
+For new ledgers use schema version 2 with each entry's project-relative `artifact_path` and SHA-256 `artifact_sha256`. The validator checks current bytes; version 1 remains readable but is explicitly legacy evidence, not current content-bound approval. Load the `method-study` skill for transitive dependency bindings and stale approvals. A hash chain or typed reviewer name does not authenticate identity or replace the actual human review. Preserve original ledgers before deliberate migration.

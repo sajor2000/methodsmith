@@ -15,7 +15,7 @@ argument-hint: "<one-line research question>, optional: --ideation-survivor <pat
 - **Do not do:** Do not write the SAP or run literature extraction.
 - **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
-Turns a fuzzy clinical research question into a structured `analysis/research-question.yaml` that the rest of the biomedical lifecycle reads as input. The output is a small YAML file, not a long requirements doc — for the long requirements form use the `method-brainstorm` skill. The two skills are complementary: brainstorm produces narrative requirements; this skill produces structured biomedical data.
+Turns a fuzzy clinical research question into a structured `analysis/research-question.yaml` that the rest of the biomedical lifecycle reads as input. The output is a small YAML file, not a long requirements doc — for the long requirements form load the `method-brainstorm` skill. The two skills are complementary: brainstorm produces narrative requirements; this skill produces structured biomedical data.
 
 ## When this skill activates
 
@@ -161,8 +161,8 @@ __CE_RESEARCH_QUESTION__ yaml=analysis/research-question.yaml design=<...> check
 
 - Does not run the literature search (next: `method-pubmed`); the single hit-count test of the suggested query is not a literature search
 - Does not match to a checklist (next: `method-checklist`; this skill only suggests)
-- Does not produce a long-form requirements doc (use the `method-brainstorm` skill for that)
-- Does not write the SAP (use the `method-plan` skill after the lifecycle has more inputs)
+- Does not produce a long-form requirements doc (load the `method-brainstorm` skill for that)
+- Does not write the SAP (load the `method-plan` skill after the lifecycle has more inputs)
 
 ## References
 

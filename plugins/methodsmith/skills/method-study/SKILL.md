@@ -39,21 +39,21 @@ python3 "$SKILL_DIR/scripts/study_record.py" --root "<approved protected study r
 
 ## Work and verify
 
-Load `method-notebook-standards` for narrative and topology, then the relevant notebook/language skill. Explain purpose, assumptions, inputs and expected results before each material analytical step. Preserve notebook metadata and user-selected format; never force conversion.
+Load the `method-notebook-standards` skill for narrative and topology, then the relevant notebook/language skill. Explain purpose, assumptions, inputs and expected results before each material analytical step. Preserve notebook metadata and user-selected format; never force conversion.
 
 Read `references/notebook-execution.md` when notebook execution has been explicitly authorized, before invoking `scripts/notebook_evidence.py` and before attaching a run with `record-run`.
 
 Declare all material source/config/environment dependencies before calling coverage complete. Quarto freeze/cache and marimo caches do not establish freshness; external input changes require revalidation. A `refresh` accepts a new content digest but resets execution and approval, never marks the new result verified. Record successful execution only from a matching run record plus scientific/output checks. Keep data hashes and raw evidence protected.
 
-Use `method-signoff` for named human scientific review. The study helper binds a recorded approval to current artifact and dependency evidence; a reviewer name is not authentication. Changes invalidate that binding. Do not label unrun analytical results approved merely because their file digest is current.
+Load the `method-signoff` skill for named human scientific review. The study helper binds a recorded approval to current artifact and dependency evidence; a reviewer name is not authentication. Changes invalidate that binding. Do not label unrun analytical results approved merely because their file digest is current.
 
 ## Manuscript and submission handoff
 
-Use `method-citations` to distinguish reference identity from claim support and preserve live Zotero fields. The helper's manuscript export is a byte-preserving copy, not format conversion; use the relevant renderer for conversions, register its source/output digests and reconcile external edits before replacing anything. Require actual Zotero application refresh evidence before claiming live-field compatibility.
+Load the `method-citations` skill to distinguish reference identity from claim support and preserve live Zotero fields. The helper's manuscript export is a byte-preserving copy, not format conversion; use the relevant renderer for conversions, register its source/output digests and reconcile external edits before replacing anything. Require actual Zotero application refresh evidence before claiming live-field compatibility.
 
-Use `method-journal-select` and `method-submission-package` for dated journal instructions and packaging. Preserve an explicit protected snapshot before revision or journal transfer. Snapshots copy non-data artifacts, retain data digest references, and do not constitute submission or scientific approval. Verify that large data sources have retained immutable versions separately. Existing study baselines may remain unknown.
+Load the `method-journal-select` and `method-submission-package` skills for dated journal instructions and packaging. Preserve an explicit protected snapshot before revision or journal transfer. Snapshots copy non-data artifacts, retain data digest references, and do not constitute submission or scientific approval. Verify that large data sources have retained immutable versions separately. Existing study baselines may remain unknown.
 
-Load `method-revision` for stable reviewer/comment IDs, decisions, shared changes and evidence-bound responses. Never claim a proposed or merely implemented analysis was verified or prespecified.
+Load the `method-revision` skill for stable reviewer/comment IDs, decisions, shared changes and evidence-bound responses. Never claim a proposed or merely implemented analysis was verified or prespecified.
 
 ## Share and explain
 

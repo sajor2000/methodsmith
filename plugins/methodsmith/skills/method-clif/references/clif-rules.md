@@ -128,7 +128,7 @@ To override: include `POC: @<github-handle> approved` (or `--poc-approved`) in t
 - **Distinguish aggregation targets:**
   - **Two-stage meta-analysis:** sites submit reviewed aggregate effects and same-scale uncertainty under a common estimand/model contract. Validate compatibility, independence, convergence, and site dispositions before pooling. REML is one justified estimator, not an asserted consortium-wide mandate.
   - **Federated model estimation:** iterative distributed likelihood/gradient methods or a prespecified hierarchical model require a separate algorithm and validation. Averaging site coefficients or intercepts does not rescue failed rare-outcome models and is not equivalent to fitting a global model.
-- For formal site-to-lead or literature synthesis, use `method-clif-meta-analysis`; it covers aggregate contracts, failed/suppressed sites, R/Python estimator differences, and lead-to-site feedback.
+- For formal site-to-lead or literature synthesis, load the `method-clif-meta-analysis` skill; it covers aggregate contracts, failed/suppressed sites, R/Python estimator differences, and lead-to-site feedback.
 - Site output files follow `{SITE_ID}_{descriptor}.{ext}` naming. The site identifier is always the prefix.
 - Keep aggregation separate from patient-level analysis. Use the project's approved layout; do not assert that a separate repository is universally required.
 
@@ -140,7 +140,7 @@ To override: include `POC: @<github-handle> approved` (or `--poc-approved`) in t
 4. **Preliminary results report:** methods summary, results summary, aggregated Table 1, and two primary figures before consortium release.
 5. **Share:** the PI releases the project to sites, which return only `output/final_no_phi/`.
 
-For a full repository audit against these rules, use `method-clif-audit`.
+For a full repository audit against these rules, load the `method-clif-audit` skill.
 
 ## 9b. Staged data loading
 

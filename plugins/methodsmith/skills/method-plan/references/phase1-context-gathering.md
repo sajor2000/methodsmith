@@ -27,7 +27,7 @@ The rule is strict: **actual columns and QA evidence come before SAP finalizatio
    - `analysis/cohort/` extracts, waterfall files, or concept-set outputs
    - `data/`, `input/`, `extracts/`, `analysis/data/`, Parquet/CSV/Feather files, notebooks with data reads, or query files
    - existing `__CE_DATA_PROFILE__`, `__CE_DATA_QA__`, `__CE_COHORT__`, or `__CE_CLIF__` handoff signals, and `method-data-qa` reports at `reports/data-qa/<extract_id>.md` (legacy fallback: `analysis/data-qa-report.md`)
-2. If an inspectable tabular dataset, extract, schema, or query result exists, run or load `method-data-qa` in pre-SAP column profile mode before structuring the SAP. Minimum evidence to carry forward:
+2. If an inspectable tabular dataset, extract, schema, or query result exists, run or load the `method-data-qa` skill in pre-SAP column profile mode before structuring the SAP. Minimum evidence to carry forward:
    - row count and column count
    - exact column names and observed types
    - intended or candidate grain
