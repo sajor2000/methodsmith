@@ -69,6 +69,7 @@ python3 "$SKILL_DIR/scripts/method_numbers.py" ids
 | `stale` | A source file or the producing script changed (or is gone) since registration | Rerun the producing script |
 | `untraceable` | An entry has no source files, no SAP output, or a script that was uncommitted when it ran | Register with `sources` and `sap_output`; commit the script, then rerun it |
 | `small cell` | A registered count from 1 to 10 is not suppressed | Rerun through the helper, which suppresses it |
+| `small cell` | A bare whole number from 1 to 10 is registered as an `estimate` (no `ci`, `sd` or `iqr`) | If it counts people, sites or other units, register it as `count`. If it is a statistic, pass `whole_number_reason` saying what it measures. The floor is not waived by changing the kind |
 | `refused: data path` | A path in a data directory (`data/`, `raw/`, `phi/`, ...) or the configured `data_root` | Point the gate at manuscripts and aggregate tables, never at data |
 | `nothing to check` | No files, no registry entries, or no numbers found | Point the gate at the manuscript; a gate that checks nothing does not pass |
 | `unsupported file type` | A file the gate cannot read for numbers | Check its Markdown or table source instead |
