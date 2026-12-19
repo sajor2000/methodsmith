@@ -2,7 +2,9 @@
 import { describe, expect, test } from "bun:test"
 import { mkdirSync, writeFileSync } from "fs"
 import path from "path"
-import { APPROVED, SCHEMA_ONLY, bash, expectAll, pluginRoot, project, runGuard, verdicts } from "./data-boundary-harness"
+import { APPROVED, SCHEMA_ONLY, bash, expectAll, pluginRoot, project, runGuard, verdicts, registerBoundaryCleanup } from "./data-boundary-harness"
+
+registerBoundaryCleanup()
 
 function withFile(root: string, rel: string, content: string) {
   mkdirSync(path.dirname(path.join(root, rel)), { recursive: true })
