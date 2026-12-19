@@ -8,7 +8,6 @@ description: "Drafts, revises, and audits evidence-bound manuscripts, sections, 
 ## Skill Value
 
 - **Problem it solves:** Scientific prose can sound polished while drifting from the study question, analysis, evidence, or target publication.
-- **Use when:** Planning, drafting, revising, or auditing a scientific manuscript, section, abstract, or reviewer response.
 - **Output:** Usable prose or an actionable audit, plus unresolved evidence gaps and the checks performed.
 - **Ask only if:** The deliverable, study design, target publication, or controlling source cannot be inferred and the missing choice would change the work.
 - **Do not do:** Do not invent results, citations, methods, ethics determinations, or author decisions. Do not apply one journal's rules unless that journal and article type are established.

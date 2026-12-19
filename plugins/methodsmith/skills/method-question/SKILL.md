@@ -10,11 +10,10 @@ argument-hint: "<one-line research question>, optional: --ideation-survivor <pat
 ## Skill Value
 
 - **Problem it solves:** Literature search, cohort building, and SAP writing drift when the research question is not structured.
-- **Use when:** The user has a clinical or biomedical study idea that needs PICO/FINER framing before evidence search.
 - **Output:** analysis/research-question.yaml plus __CE_RESEARCH_QUESTION__ handoff.
 - **Ask only if:** Only for missing PICO, hypothesis, feasibility, or outcome elements that cannot be inferred.
 - **Do not do:** Do not write the SAP or run literature extraction.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Turns a fuzzy clinical research question into a structured `analysis/research-question.yaml` that the rest of the biomedical lifecycle reads as input. The output is a small YAML file, not a long requirements doc — for the long requirements form load the `method-brainstorm` skill. The two skills are complementary: brainstorm produces narrative requirements; this skill produces structured biomedical data.
 

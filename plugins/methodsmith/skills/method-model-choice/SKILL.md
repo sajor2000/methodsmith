@@ -9,7 +9,6 @@ argument-hint: "<research question, SAP path, or data-profile path> [language:au
 ## Skill Value
 
 - **Problem it solves:** Model choices are often driven by software defaults or precedent instead of the estimand, outcome, data grain, dependence structure, and evidence.
-- **Use when:** A study needs a primary model, alternatives, random-effects structure, R/Python implementation scaffold, or a documented reason for choosing one method over another.
 - **Output:** `analysis/model-strategy/<slug>-model-strategy.md`, an optional stack-matched `.R` or `.py` scaffold, and a `__CE_MODEL_STRATEGY__` handoff.
 - **Ask only if:** A load-bearing input cannot be established from the request, SAP, data profile, repository, or prior handoff.
 - **Do not do:** Do not choose a final model before data grain and estimand are known, run models without authorization, install packages, fabricate language parity, or claim to replace human biostatistical approval.

@@ -10,11 +10,10 @@ argument-hint: "[--ref-fasta path, --annotation-gtf path, --check]"
 ## Skill Value
 
 - **Problem it solves:** Genomics analyses silently break when build, annotation, or contig conventions drift.
-- **Use when:** The user mentions genome build, GRCh37/38, hg19/hg38, annotation versions, liftover, or VCF/BAM compatibility.
 - **Output:** Genome-build decision record with reference sources and downstream constraints.
 - **Ask only if:** Only when build, annotation source, or target assay cannot be inferred.
 - **Do not do:** Do not run variant analysis or liftover without explicit workflow scope.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Pins the reference genome and annotation versions used in a bioinformatics study, and audits every output for build consistency. Without this, a paper claiming "we used GRCh38" can have outputs silently aligned to GRCh37 because a single tool defaulted to its bundled reference.
 

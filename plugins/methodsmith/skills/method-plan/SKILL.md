@@ -9,11 +9,10 @@ argument-hint: "[optional: feature description, study design doc, requirements d
 ## Skill Value
 
 - **Problem it solves:** Execution fails when scope, decisions, dependencies, tests, or SAP assumptions are not explicit before work starts.
-- **Use when:** The user asks to plan a feature, analysis, SAP, study, implementation, or to deepen an existing plan.
 - **Output:** A durable plan under docs/plans/ or a versioned SAP (default analysis/sap.md) with stable requirements and implementation/SAP identifiers.
 - **Ask only if:** Only when planning-critical scope, mode, source document, or decision points cannot be inferred from input and repo context.
 - **Do not do:** Do not implement code, run analysis, or treat execution-time unknowns as settled.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 **Resolve the current year at runtime** (`date +%Y`); use it when dating plans and searching for recent documentation.
 

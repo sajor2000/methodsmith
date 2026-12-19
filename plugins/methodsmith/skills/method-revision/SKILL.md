@@ -9,7 +9,6 @@ argument-hint: "[reviewer comments and protected submission baseline]"
 ## Skill Value
 
 - **Problem it solves:** Reviewer responses can claim changes without verified evidence.
-- **Use when:** Responding to journal peer review or resubmission requests.
 - **Output:** Protected round record and evidence-bound response draft.
 - **Ask only if:** A requested scientific change exceeds existing authorization.
 - **Do not do:** Do not invent a baseline, claim unrun work complete or submit automatically.

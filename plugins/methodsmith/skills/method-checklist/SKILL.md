@@ -10,11 +10,10 @@ argument-hint: "[study description, optional --interactive]"
 ## Skill Value
 
 - **Problem it solves:** Reporting requirements are often discovered too late, after the SAP or manuscript misses required design-specific items.
-- **Use when:** The user asks which checklist applies, mentions EQUATOR/reporting standards, or starts a study without a guideline.
 - **Output:** Canonical stack-profile fields for primary reporting_checklist and reporting_checklist_extensions, resolved through the evidence-backed guideline registry.
 - **Ask only if:** Only for routing facts that cannot be inferred from the research question, design, data source, or existing profile.
 - **Do not do:** Do not score a finished manuscript; reporting-checklist review happens during code/document review.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Picks the right reporting checklist(s) at PLAN time so the SAP is written against them, not corrected after the fact. Distinct from `method-reporting-checklist-reviewer` which validates AT REVIEW time -- this skill makes the upfront choice.
 

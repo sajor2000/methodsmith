@@ -8,7 +8,6 @@ description: "Runs the final gate on a manuscript, abstract, cover letter, or gr
 ## Skill Value
 
 - **Problem it solves:** Drafts can reach authors with interpretation in Methods or Results, uncited attribution, or ungrounded AI-writing patterns.
-- **Use when:** Any manuscript, abstract, cover letter, or grant-narrative draft is about to be handed off.
 - **Output:** A corrected draft plus a concise section-by-severity audit summary.
 - **Ask only if:** Section boundaries or the intended handoff scope cannot be identified from the draft.
 - **Do not do:** Do not present known P0 or section-discipline failures as finished work, and do not invent citations or claims.

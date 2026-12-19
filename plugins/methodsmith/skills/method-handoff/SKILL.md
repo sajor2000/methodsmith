@@ -9,7 +9,6 @@ argument-hint: "[create [focus] | resume [path or keywords]]"
 ## Skill Value
 
 - **Problem it solves:** Session context disappears while task constraints and verification evidence still matter.
-- **Use when:** Work must move to another agent or later session without relying on chat history.
 - **Output:** A concise, portable handoff record or a verified resume summary.
 - **Ask only if:** The requested continuity source is ambiguous or stale evidence changes the safe next action.
 - **Do not do:** Treat a handoff as authority to mutate code, expose restricted data, or bypass current validation.

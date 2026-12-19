@@ -8,7 +8,6 @@ description: "Creates an isolated git worktree for a new branch or an existing b
 ## Skill Value
 
 - **Problem it solves:** Worktree creation can duplicate existing isolation or create host-invisible state.
-- **Use when:** The user or another workflow requests isolated branch or pull-request work.
 - **Output:** The existing or newly created isolated workspace path and branch or ref.
 - **Ask only if:** Isolation creation fails and continuing in the current checkout needs explicit approval.
 - **Do not do:** Do not nest worktrees, force duplicate branch checkouts, or silently fall back to the current checkout.

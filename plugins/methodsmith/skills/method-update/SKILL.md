@@ -10,7 +10,6 @@ disable-model-invocation: true
 ## Skill Value
 
 - **Problem it solves:** Users keep running an old copy of the plugin without knowing a newer version exists or which command updates their harness.
-- **Use when:** The user asks whether methodsmith is up to date, or how to update it, in any supported harness.
 - **Output:** An installed-vs-upstream verdict where the harness exposes the installed version, and the one update command for that harness.
 - **Ask only if:** The harness cannot be identified from the session and the install location; ask which agent app they use.
 - **Do not do:** Do not run the update for the user, edit plugin caches, or move files. Updates keep the user's own skills, so never tell them to delete or move their skills first.

@@ -12,11 +12,10 @@ argument-hint: "[optional: --out-dir manuscript --format quarto]"
 ## Skill Value
 
 - **Problem it solves:** Manuscript submission packages fail when required outputs, checklist items, and provenance are scattered.
-- **Use when:** The user needs a journal/manuscript package, submission bundle, or final report handoff.
 - **Output:** A manuscript package manifest with included artifacts, missing items, and readiness notes.
 - **Ask only if:** Only when target journal, package scope, or required artifacts are unclear.
 - **Do not do:** Do not invent missing tables, figures, or manuscript claims.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Build a traceable manuscript package manifest. The skill wires known study artifacts together; it does not invent manuscript prose or scientific claims.
 

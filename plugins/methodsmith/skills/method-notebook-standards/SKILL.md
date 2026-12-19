@@ -9,7 +9,6 @@ argument-hint: "[new|extend] [notebook scope or path]"
 ## Skill Value
 
 - **Problem it solves:** Notebook logic becomes hard to review and reproduce when topology, cell responsibilities, and narrative are implicit.
-- **Use when:** Creating or materially extending a Marimo `.py`, Jupyter `.ipynb`, R Markdown `.Rmd`, or Quarto `.qmd` notebook or notebook workflow.
 - **Output:** A recorded notebook topology decision and a cell/chunk structure that is reviewable, documented, and reusable.
 - **Ask only if:** Only when new or material notebook work has no explicit master-notebook versus multi-file decision.
 - **Do not do:** Do not silently broaden a bounded existing-notebook edit into a whole-notebook rewrite.
