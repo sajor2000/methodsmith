@@ -25,7 +25,7 @@ papers, and meta-analysis; R or Python.
 approve the plan and judge the findings. Methodsmith does the drafting, running
 and checking that make the work reproducible and grounded: pre-specified SAPs,
 reviewed code, reporting checklists and numbers traced to the analysis.
-**75 skills, 53 specialist agents, and 49 reporting standards.**
+**75 skills, 53 specialist agents, and 50 reporting standards.**
 
 ```bash
 # Install in Claude Code (2.1.292 or later), then set up a project
@@ -133,7 +133,7 @@ Try the [rerunnable BCG meta-analysis example](demo/bcg-meta-analysis/) for code
 
 ## Why you can check its work
 
-- **49 reporting standards**, covering reporting guidelines, appraisal tools,
+- **50 reporting standards**, covering reporting guidelines, appraisal tools,
   and templates, encoded with their official item IDs
   (CONSORT, STROBE, PRISMA, TRIPOD+AI, TARGET and more). Only the newest version
   of each guideline can load, and a test enforces it. Sources are listed in
@@ -172,7 +172,7 @@ README reviewed for that project.
 | Built for | Biostatistics, clinical and ML research | Software engineers | Software engineers | Scientists across fields | Physician-researchers |
 | Plan -> review -> compound loop | Yes | Yes | Plans and TDD | Not stated in reviewed README | Router plus defined chains; no compound step described |
 | SAP with estimands | Yes | Not stated in reviewed README | Not stated in reviewed README | Power only | Analysis plan; estimands not stated |
-| Reporting checklists | 49, item IDs, newest version only | Not stated in reviewed README | Not stated in reviewed README | Writing aids | 49 stated (guidelines and risk-of-bias tools) |
+| Reporting checklists | 50, item IDs, newest version only | Not stated in reviewed README | Not stated in reviewed README | Writing aids | 49 stated (guidelines and risk-of-bias tools) |
 | PHI guard hook | Claude Code only; requires Python | Not stated in reviewed README | Not stated in reviewed README | Not stated in reviewed README | De-identification skill; no hook described |
 | Hosts | Claude Code, Codex, Pi, more | 14 hosts | 16 hosts | Many | Claude Code, Codex, Cursor, Copilot |
 
@@ -190,7 +190,7 @@ Use Methodsmith to set up this project, then help me plan a study of
 to make before we analyze any data.
 ```
 
-![Skill map: 30 key skills across six phases (Frame, Design, Data, Plan, Execute, Review), with guardrails for ICH E9(R1) estimands, 49 reporting checklists, 53 specialist agents, and aggregate-output guidance](docs/workflow-diagram.png)
+![Skill map: 30 key skills across six phases (Frame, Design, Data, Plan, Execute, Review), with guardrails for ICH E9(R1) estimands, 50 reporting checklists, 53 specialist agents, and aggregate-output guidance](docs/workflow-diagram.png)
 
 ## How the package works
 
@@ -257,7 +257,7 @@ not packaged as methodsmith slash skills.
 
 </details>
 
-## Reviews against 49 reporting checklists
+## Reviews against 50 reporting checklists
 
 The checklist registry records publication evidence, current versus legacy versions, and methodological roles. Reporting guidelines, appraisal tools, planning templates, and unresolved candidates are not treated as interchangeable routes; unresolved entries remain explicitly labeled rather than being presented as authoritative.
 
@@ -283,7 +283,7 @@ The checklist registry records publication evidence, current versus legacy versi
 |---|---|
 | Skills | 75 |
 | Agents | 53 |
-| Reporting checklists | 49 |
+| Reporting checklists | 50 |
 
 [See every skill and agent](plugins/methodsmith/README.md)
 

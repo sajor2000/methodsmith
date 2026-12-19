@@ -8,7 +8,7 @@ Read before drafting methods or limitations for an area-level study.
 |---|---|---|
 | Cross-sectional or ecological analysis of observational data | STROBE | Encoded; load the `method-checklist` skill |
 | Analysis of routinely collected health data (vital records, registries, administrative data) | RECORD, an extension of STROBE | Encoded; load the `method-checklist` skill |
-| A paper whose main product is health estimates for populations (life expectancy, cause-specific mortality by area) | GATHER | Not encoded. Follow the published statement (PMID 27371184) and say in the methods that it was followed |
+| A paper that synthesizes several data sources into health estimates for populations (life expectancy, cause-specific mortality by area) | GATHER | Encoded; load the `method-checklist` skill. GATHER was not written for an indicator taken from a single source for a single period |
 
 ## Limitations every area-level paper states
 

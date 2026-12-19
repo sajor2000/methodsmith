@@ -23,5 +23,5 @@ Read each source before citing it; these PMIDs are starting points, not a substi
 | Clustering practice in epidemiological research | Jansen et al. 2026, J Clin Epidemiol (PMID 41679518) |
 | Coincidence analysis in health research | Whitaker et al. 2020, Implement Sci (PMID 33308250) |
 | Ecological fallacy | Piantadosi, Byar and Green 1988, Am J Epidemiol (PMID 3282433); Pearce 2000, J Epidemiol Community Health (PMID 10814650) |
-| Reporting health estimates | GATHER statement, Stevens et al. 2016, Lancet (PMID 27371184) |
+| Reporting health estimates | GATHER statement, Stevens et al. 2016, PLoS Med (PMID 27351744) |
 | Reporting routinely collected data | RECORD statement, Benchimol et al. 2015, PLoS Med (PMID 26440803) |
