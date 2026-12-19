@@ -114,7 +114,7 @@ classes (`Table.from_file(..., clif_version="3.0")`); `ClifOrchestrator` has no
 When asked to review rather than write, check the capability map, every pitfall
 in `references/pitfalls.md`, and the installed version, and report each finding
 with `file:line`, the failure it causes, and the corrected call. For a whole
-repository audit, route to `method-clif-audit`.
+repository audit, load the `method-clif-audit` skill.
 
 ## References
 

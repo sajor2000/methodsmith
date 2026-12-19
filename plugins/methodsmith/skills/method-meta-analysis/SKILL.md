@@ -14,7 +14,7 @@ argument-hint: "<path/to/methods.csv>, optional: --metric OR|HR|RR|MD|SMD"
 - **Output:** Effect-size summary with sources, assumptions, uncertainty, and downstream SAP/power handoff.
 - **Ask only if:** Only when outcome scale, comparison, estimand, or source set is ambiguous.
 - **Do not do:** Do not overstate causal interpretation or replace formal meta-analysis when one is required.
-- **Formal synthesis:** Use `method-clif-meta-analysis` for a complete systematic review or CLIF site-to-lead analysis. The sample-size filter and power-anchor workflow here are not review eligibility rules.
+- **Formal synthesis:** Load the `method-clif-meta-analysis` skill for a complete systematic review or CLIF site-to-lead analysis. The sample-size filter and power-anchor workflow here are not review eligibility rules.
 - **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
 
 Bridges `method-extract` (which collects what prior studies REPORTED) and `method-power` (which needs a single number to plug in).
@@ -148,7 +148,7 @@ Both forms carry the selected compatibility artifact in `contract=`. `method-pow
 
 ## What this skill does NOT do
 
-- Does not do a full systematic-review meta-analysis (no risk-of-bias scoring, no PRISMA flow); that's a separate study type, use the `method-checklist` skill to register it as PRISMA
+- Does not do a full systematic-review meta-analysis (no risk-of-bias scoring, no PRISMA flow); that's a separate study type, load the `method-checklist` skill to register it as PRISMA
 - Does not invent missing uncertainty; source-reported SEs are usable without a CI, while unresolved SE/CI construction blocks that row's numeric use.
 - Does not handle network meta-analysis (use `netmeta` package directly)
 - Does not compute power (that's `method-power`)

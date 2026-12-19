@@ -94,4 +94,4 @@ Loaded on demand: `references/figure-style-guide.md` (style rules and figure-typ
 
 ## Study freshness integration
 
-When a study record exists, use `method-study` to register the figure manifest, output and producing code/run dependencies. File existence is not content identity or fresh execution. Keep source locators protected and shared references opaque. A source change marks affected figures and manuscript uses for revalidation; never make a visual preview from sensitive output without disclosure review.
+When a study record exists, load the `method-study` skill to register the figure manifest, output and producing code/run dependencies. File existence is not content identity or fresh execution. Keep source locators protected and shared references opaque. A source change marks affected figures and manuscript uses for revalidation; never make a visual preview from sensitive output without disclosure review.

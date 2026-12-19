@@ -39,8 +39,8 @@ describe("skill routing contracts", () => {
       readTree(pluginRoot),
     ])
 
-    expect(literature).toContain("Load `method-pubmed`")
-    expect(literature).toContain("Load `method-evidence-map`")
+    expect(literature).toContain("Load the `method-pubmed` skill")
+    expect(literature).toContain("Load the `method-evidence-map` skill")
     expect(pubmed).toContain("canonical biomedical metadata")
     expect(`${publicDocs}\n${pluginContent}`).not.toMatch(/PyPaperBot|SciHub/i)
   })

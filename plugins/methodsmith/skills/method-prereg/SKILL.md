@@ -154,7 +154,7 @@ The validator writes `registry-validation-report.md` into the package directory 
 ## What this skill does NOT do
 
 - Does not submit to any registry (no API integration; user pastes manually -- this is intentional, keeps secrets out)
-- Does not write the SAP (use the `method-plan` skill)
+- Does not write the SAP (load the `method-plan` skill)
 - Does not validate scientific rigor of the SAP (use the document-review pass)
 - Does not pick the registry for you when ambiguous; prompts
 

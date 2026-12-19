@@ -42,4 +42,4 @@ Supported findings may justify child hypotheses (`spawned_from`). Rejected hypot
 
 ## Handoff to confirmatory work
 
-When the human approves a direction, load `method-plan` to draft an SAP, then `method-sprint` for bounded execution. Archive exploratory state: append an `analysis_log` row `action: handoff_confirmatory` with the SAP path.
+When the human approves a direction, load the `method-plan` skill to draft an SAP, then `method-sprint` for bounded execution. Archive exploratory state: append an `analysis_log` row `action: handoff_confirmatory` with the SAP path.

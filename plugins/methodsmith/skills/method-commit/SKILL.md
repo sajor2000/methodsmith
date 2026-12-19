@@ -15,7 +15,7 @@ description: "Creates a focused conventional git commit that keeps raw data, PHI
 - **Do not do:** Do not stage unrelated files or commit directly to the default branch without following repo policy.
 - **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
 
-Create well-crafted local commit(s) from the current working tree. No push, no PR: use the `method-pr` skill for the full ship flow.
+Create well-crafted local commit(s) from the current working tree. No push, no PR: load the `method-pr` skill for the full ship flow.
 
 ## Context
 

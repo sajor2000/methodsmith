@@ -36,7 +36,7 @@ explicit current request.
 
 When the mode is unset in an interactive run, or the user asks to change the boundary or says the model endpoint changed, read `references/sensitive-data-boundary.md` and follow it; it adds the schema-only explainer. In schema-only mode, never read data-file contents during the evidence scan below: use file names, and run the schema helper named in that reference for column headings. Completion evidence: `phi_environment.mode` is saved, or a headless run is proceeding schema-only.
 
-Run the `method-language-detect` skill or apply its rules and retain its handoff:
+Load the `method-language-detect` skill or apply its rules and retain its handoff:
 
 ```text
 __CE_LANG__ primary=<python|r|both|unknown> secondary=<python|r|null> source=<auto|cached|manual>

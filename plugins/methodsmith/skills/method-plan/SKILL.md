@@ -19,7 +19,7 @@ argument-hint: "[optional: feature description, study design doc, requirements d
 
 `method-brainstorm` defines **WHAT**; `method-plan` defines **HOW** (SAP or implementation plan); `method-work` executes. A prior brainstorm is never required.
 
-`method-plan` owns the canonical versioned SAP. For complex clinical, validation, benchmarking, or observational studies, load `method-sap` to develop the claim-to-dataset schema and decision evidence inside that SAP; do not create a second competing plan. Use `method-model-choice` after data QA when the primary model, random-effects structure, or implementation path requires a traceable decision. `method-sap-workbook` owns the workbook companion; manuscript skills own final prose and citations.
+`method-plan` owns the canonical versioned SAP. For complex clinical, validation, benchmarking, or observational studies, load the `method-sap` skill to develop the claim-to-dataset schema and decision evidence inside that SAP; do not create a second competing plan. Load the `method-model-choice` skill after data QA when the primary model, random-effects structure, or implementation path requires a traceable decision. `method-sap-workbook` owns the workbook companion; manuscript skills own final prose and citations.
 
 **When directly invoked, always plan.** If input is unclear, ask or use the Phase 0.4 bootstrap; never exit the workflow. Anything that depends on changing code and seeing what happens belongs in `method-work`.
 
@@ -54,7 +54,7 @@ When SAP mode is active, Phases 0-2 (resume, source, scope, research, questions)
 Before SAP-1 background or SAP-5 methods, read `references/evidence-access.md` (PubMed/Paperclip MCP tools and rules). **Look up here:** background evidence for SAP-1 and method precedents for SAP-5.
 
 SAP-mode gates that hold regardless of what the reference says:
-- **Data profile before SAP structure (SAP Phase 2.5).** Read the `method-data-qa` profile/QA report before filling variable, missingness, cohort-size, or model sections. Inspectable data with no profile -> load `method-data-qa` in pre-SAP column profile mode first. No inspectable data -> keep `status: draft` with a GAP comment. QA blockers -> do not write a final SAP.
+- **Data profile before SAP structure (SAP Phase 2.5).** Read the `method-data-qa` profile/QA report before filling variable, missingness, cohort-size, or model sections. Inspectable data with no profile -> load the `method-data-qa` skill in pre-SAP column profile mode first. No inspectable data -> keep `status: draft` with a GAP comment. QA blockers -> do not write a final SAP.
 - **No finalization over open methodological choices.** Unresolved estimand (SAP-1.4), comparator, outcome, follow-up, adjustment, or missing-data choices keep the SAP in `status: draft`.
 - **Tabular companion required (SAP Phase 4.5).** A new SAP without the `method-sap-workbook` companion and no explicit blocker is incomplete.
 - **Human checkpoint on finalization.** Report critical/important/advisory gaps and set `status: final` only when the user accepts it and no critical gap remains.

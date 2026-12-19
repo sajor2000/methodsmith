@@ -59,4 +59,4 @@ Everything else below applies to manuscript prose largely as in the source catal
 5. P2 items are optional polish; note them but don't block delivery on P2 alone.
 6. Re-read once more for rhythm: are sentence lengths varied per `method-voice`'s architecture guidance? Two consecutive sentences of the same length and shape is fine; three or more in a row reads as machine-generated.
 
-For the combined gate across voice, section discipline, and this audit before a draft reaches an author, use `method-presubmit`.
+For the combined gate across voice, section discipline, and this audit before a draft reaches an author, load the `method-presubmit` skill.

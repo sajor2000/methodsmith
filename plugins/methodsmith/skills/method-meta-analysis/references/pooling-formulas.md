@@ -8,7 +8,7 @@ The bundled script is the authority: it pins every method in its `meta::metagen`
 | 95% CI of the pooled effect | Hartung-Knapp-Sidik-Jonkman, t with k-1 df (`method.random.ci = "HK"`) when tau^2 > 0; Wald z when tau^2 = 0 | Cochrane Handbook v6.5, section 10.10.4.4; IntHout et al., BMC Med Res Methodol 2014;14:25, PMID 24548571 |
 | 95% prediction interval | t with k-1 df (`method.predict = "V"`) | Cochrane Handbook v6.5, section 10.10.4.3; Veroniki et al., Res Synth Methods 2019;10:23-43, PMID 30129707 |
 
-For formal site-to-lead synthesis or a systematic review, use `method-clif-meta-analysis`; power-anchor filters are not review eligibility rules.
+For formal site-to-lead synthesis or a systematic review, load the `method-clif-meta-analysis` skill; power-anchor filters are not review eligibility rules.
 
 ## Inputs per study
 
