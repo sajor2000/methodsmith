@@ -170,7 +170,10 @@ bun run src/index.ts install ./plugins/methodsmith --to pi --pi-home "$HOME/.pi/
 
 Restart Pi, open the target project, and invoke `method-setup` using Pi's skill
 interface. `pi-subagents` is required for Methodsmith delegation; `pi-ask-user` enables
-the compact confirmation interaction.
+the compact confirmation interaction. Generated Pi installs include
+`methodsmith-ask-user-guard.ts` to remove empty/default batch padding, repeated copies of a single question, and batch-wide context or flags sent at the top level and block
+unchanged failed-call loops. Question choices and approval safeguards remain
+intact. Use `/reload` or restart Pi after updating.
 
 ### Keep Methodsmith updated
 
@@ -414,6 +417,12 @@ Neither add-on is required or installed automatically. Review institutional
 privacy and network policy before connecting hosted services. The canonical
 configuration examples and selection guidance are in
 [`../../docs/setup.md`](../../docs/setup.md#8-optional-research-add-ons).
+
+Editable Word citations require Zotero Desktop, the Zotero Word integration,
+access to the intended Zotero library or group, the requested citation style,
+and a host that can refresh and inspect Word fields. Zotero setup and the
+no-Zotero fallback are documented in
+[`../../docs/setup.md`](../../docs/setup.md#zotero-setup-for-editable-word-citations).
 
 ## Sensitive-data boundary
 

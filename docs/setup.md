@@ -206,6 +206,14 @@ Restart Pi, open the project, and invoke `method-setup` using Pi's normal skill
 interface. `pi-subagents` is required for Methodsmith subagent workflows; `pi-ask-user`
 is recommended for the compact setup confirmation.
 
+The generated install includes `methodsmith-ask-user-guard.ts`. For batched
+questions, it removes only blank context, empty options and neutral top-level
+flags; each question's own content and flags stay unchanged. Meaningful
+conflicting fields are blocked, not discarded. Repeating the same failed call
+is blocked until a new user turn; the agent must correct the call or ask in chat
+and wait. Tool errors and cancellations never count as approval. Use `/reload`
+or restart Pi to load an updated guard.
+
 ### What the easy installer does
 
 | Target | Installer action | Required finish |
@@ -213,7 +221,7 @@ is recommended for the compact setup confirmation.
 | Claude Code | Adds the GitHub marketplace (or this checkout with `--source`), installs `methodsmith`, turns on auto-update, and optionally creates managed bare `/method-*` aliases | Restart Claude Code, open the project or study directory, then run `/methodsmith:method-setup` or the optional `/method-setup` alias |
 | Codex | Adds the GitHub marketplace (or this checkout with `--source`) so `codex plugin marketplace upgrade` works and, when Bun is available, writes the generated agent bridge into the selected `CODEX_HOME` | Restart Codex, open `/plugins`, install **Methodsmith**, restart again, then start a new task in the target project |
 | Factory Droid | Adds the GitHub marketplace (or this checkout with `--source`) and installs Methodsmith at the selected user or project scope | Restart Droid, open the target project, then run `/method-setup` |
-| Pi | Writes generated Methodsmith skills and agents under the selected Pi home, plus a managed block in that root's `AGENTS.md` | Install `pi-subagents`, restart Pi, open the target project, then invoke `method-setup` |
+| Pi | Writes generated Methodsmith skills, agents and the question-call guard under the selected Pi home, plus a managed block in that root's `AGENTS.md` | Install `pi-subagents`, restart Pi, open the target project, then invoke `method-setup` |
 
 The installer does not configure every research project globally. The
 `method-setup` skill creates project-local configuration after the plugin is loaded.
@@ -1123,6 +1131,34 @@ installing or connecting PubMed MCP and, when permitted, Paperclip. It keeps
 PubMed identifiers and Paperclip claim evidence in a citation ledger, then uses
 Zotero-owned Word fields for the editable DOCX master. Static superscripts and
 typed bibliography entries are not treated as editable citations.
+
+### Zotero setup for editable Word citations
+
+The citation workflow requires:
+
+1. Zotero Desktop is installed, open, and synced.
+2. The intended Zotero library or group library is visible and you have the
+   required item permissions.
+3. Zotero's Word integration plugin is installed and enabled in Word or
+   LibreOffice.
+4. The requested Zotero citation style is installed.
+5. The agent can refresh the Word document and inspect its field structure.
+
+Verify the setup once before a citation run:
+
+```text
+Open Zotero Desktop.
+Open the target manuscript in Word.
+Confirm "Add/Edit Citation" and "Refresh" are available in Zotero.
+Insert and refresh a citation in a disposable copy, then confirm it remains a Zotero field.
+```
+
+Do not use the workflow on a server or host that only has Word text and PDF
+rendering. It can return a clearly labeled static review copy or ledger, but
+cannot claim an editable Zotero deliverable. Zotero items are matched by DOI,
+PMID, title, year, author, and venue; ambiguous matches, identifier conflicts,
+and unsupported claims require author review. Methodsmith does not install,
+authenticate, or silently write to Zotero, and never creates a fake Word field.
 
 Methodsmith's artifact-producing workflows currently auto-detect only the Paperclip CLI.
 PubMed MCP and Paperclip's external skill or MCP server are direct agent

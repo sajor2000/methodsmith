@@ -372,7 +372,10 @@ bun run src/index.ts install ./plugins/methodsmith --to pi --pi-home "$HOME/.pi/
 
 Restart Pi, open the project, then invoke `method-setup` with Pi's normal skill
 interface. `pi-subagents` is required for Methodsmith review/workflow delegation;
-`pi-ask-user` enables the short setup confirmation UI.
+`pi-ask-user` enables the short setup confirmation UI. The generated install also
+includes `methodsmith-ask-user-guard.ts`: it removes empty/default batch padding, repeated copies of a single question, and batch-wide context or flags sent at the top level
+and blocks repeated failed question calls. It preserves question choices and
+all approval safeguards. Use `/reload` or restart Pi after updating.
 
 ### Use the plugin after installation
 
@@ -470,6 +473,13 @@ research planning needs deeper full-text or cross-source evidence. Neither is
 required or installed automatically. Review institutional privacy and network
 policy before connecting a hosted research service. See the
 [optional research add-ons setup](docs/setup.md#8-optional-research-add-ons).
+For editable Word citations, `/method-citations` additionally requires Zotero
+Desktop, the Zotero Word plugin, access to the intended Zotero library, the
+requested citation style, and a host that can refresh and inspect Word fields.
+Setup and fallback rules are documented in
+[Zotero setup for editable Word citations](docs/setup.md#zotero-setup-for-editable-word-citations).
+Without a live Zotero/Word integration, Methodsmith stops short of claiming
+editable fields and may offer only a clearly labeled static copy or citation ledger.
 The Paperclip skill is fetched and maintained by Paperclip, not bundled with
 Methodsmith. Methodsmith workflows currently auto-detect the Paperclip CLI only; external
 MCP or provider-skill results are direct agent capabilities, not automatic Methodsmith

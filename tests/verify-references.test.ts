@@ -277,3 +277,36 @@ test("audit keeps free-text identity unverified even when the identifier resolve
   expect(report.records[0]!.verdict).toBe("OK")
   expect(report.records[0]!.identity_status).toBe("unverified")
 })
+
+test("a DOI and PMID with conflicting resolved records is MISMATCH", () => {
+  const root = workspace({
+    "entries.json": JSON.stringify([{
+      index: 1,
+      identifier: "doi:10.0000/synthetic",
+      doi: "10.0000/synthetic",
+      pmid: "12345678",
+      title: "Synthetic DOI title",
+      fields_trustworthy: true,
+    }]),
+    "lookups.json": JSON.stringify({
+      "doi:10.0000/synthetic": {
+        found: true,
+        title: "Synthetic DOI title",
+        year: "2020",
+        author: "Smith",
+        source: "CrossRef",
+        pmid_lookup: {
+          found: true,
+          title: "A completely different PubMed paper",
+          year: "1999",
+          author: "Nguyen",
+          source: "PubMed",
+        },
+      },
+    }),
+  })
+  const report = classify(root, "entries.json", "lookups.json")
+  expect(report.records[0]!.verdict).toBe("MISMATCH")
+  expect(report.records[0]!.reasons.join(" ")).toContain("conflicting titles")
+  expect(report.records[0]!.reasons.join(" ")).toContain("conflicting years")
+})

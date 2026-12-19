@@ -31,6 +31,17 @@ Authority order:
 4. Zotero fields own the editable Word citation and bibliography representation.
 5. A formatted citation string is a display/check artifact, never a substitute for a live field.
 
+## Zotero and Word prerequisites
+
+For an editable DOCX, confirm all of the following before insertion:
+
+- Zotero Desktop is installed and open, the intended library (including group library) is visible and synced, and the Word plugin is enabled.
+- The Zotero Word add-in is available in the host copy of Microsoft Word or LibreOffice and can insert a test field.
+- The requested Zotero citation style is installed and selected.
+- The intended Zotero library and item permissions are known; changing records, attachments, or library membership requires explicit user approval.
+
+Methodsmith does not install or authenticate Zotero, Zotero Browser Connector, Zotero Word integration, or Word. A document connector or host tool may expose the item picker but cannot prove fields are live unless Zotero Desktop refreshes the result and the field structure is inspected.
+
 ## Evidence access
 
 Before any literature lookup, read `references/evidence-access.md` (PubMed and Paperclip MCP tools, fallbacks, and evidence rules); never invent a citation, effect size, or guideline item.
@@ -106,12 +117,15 @@ Use `--lookup-cache <file>` to reuse or record lookups across runs, and `--offli
 
 Merge the audit's `FABRICATED` and `MISMATCH` findings into the ledger before any Zotero insertion, and stop for author review on every finding.
 
+When an entry contains both DOI and PMID, both identifiers must resolve. A DOI and PMID that point to different or contradictory records are a mismatch, even if each identifier exists. Never repair the conflict by guesswork.
+
 ## Editable Word workflow
 
 Use the document-editing workflow available in the host environment for DOCX manipulation and render QA. The citation-specific rules are:
 
 1. Copy the original DOCX to a new field-bearing master before edits.
 2. Resolve each supported PMID/DOI to the corresponding Zotero item; deduplicate by DOI, PMID, and normalized title/year before insertion.
+   Before insertion, compare DOI, PMID, title, year, first author, and venue to the candidate Zotero item. Stop if the item identity is ambiguous or if no exact, human-confirmed match is available; do not select a merely plausible item.
 3. Insert citations through Zotero's Word integration so the in-text citation and bibliography are live Zotero fields. Let Zotero own numbering, bibliography ordering, and style.
 4. Never type numeric superscripts, author-date strings, or a bibliography as the final citation representation. Those may appear only in a temporary review artifact or a flattened derivative explicitly labeled static.
 5. Refresh Zotero fields and verify that every inserted citation has a field code, a Zotero item association, and a bibliography entry.
@@ -146,6 +160,8 @@ __CE_CITATION_LEDGER__ path=<ledger-path> docx=<field-bearing-master> style=<sty
 | Audit script cannot run | Probe `python3`, `python`, `py`; if none is available, spot-check identifiers through PubMed MCP and report `unverified`, never `passed`. |
 | Paperclip unavailable | Continue with PubMed abstract or open PMC full-text evidence only and label each claim at the level read. |
 | Zotero item missing | Add an unresolved ledger record and ask the author to select or import the item; do not create a fake field. |
+| Zotero setup unavailable | Stop the editable-master claim; offer a static review copy and ledger only, and state which Zotero/Word check remains pending. |
+| Zotero item identity conflict | Do not insert; preserve DOI/PMID mismatches in the ledger and require author review or an exact item match. |
 | Word integration unavailable | Stop the editable-master claim and deliver only a clearly labeled ledger or static review copy if requested. |
 | Citation style mismatch | Preserve the field-bearing master, record the mismatch, and resolve the style in Zotero before final refresh. |
 | Render or field audit fails | Keep the source and master separate, fix the DOCX, and rerun both audits before delivery. |

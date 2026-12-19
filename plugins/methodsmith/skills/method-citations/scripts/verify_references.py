@@ -331,6 +331,36 @@ def classify(entry: dict, lookup: dict) -> dict:
             "reasons": [lookup.get("note", "lookup did not return a usable record")],
         }
 
+    pmid_lookup = lookup.get("pmid_lookup")
+    if pmid_lookup is not None:
+        pmid = entry.get("pmid")
+        pmid_found = pmid_lookup.get("found")
+        if pmid_found is False:
+            reasons.append(
+                "DOI resolves, but PMID %s was not found by PubMed" % pmid
+            )
+        elif pmid_found is True:
+            doi_title = lookup.get("title") or ""
+            pmid_title = pmid_lookup.get("title") or ""
+            if tokens(doi_title) and tokens(pmid_title):
+                if title_similarity(doi_title, pmid_title) < TITLE_MATCH_THRESHOLD:
+                    reasons.append(
+                        "DOI and PMID resolve to conflicting titles: %r versus %r"
+                        % (doi_title, pmid_title)
+                    )
+            doi_year = lookup.get("year")
+            pmid_year = pmid_lookup.get("year")
+            if doi_year and pmid_year and str(doi_year) != str(pmid_year):
+                reasons.append(
+                    "DOI and PMID resolve to conflicting years: %s versus %s"
+                    % (doi_year, pmid_year)
+                )
+        elif pmid_found is None:
+            reasons.append(
+                "PMID %s could not be checked offline; DOI-only identity is not complete"
+                % pmid
+            )
+
     # Found: compare the fields the entry claims against the record. Free-text
     # entries are exempt: their title and year were guessed out of running
     # prose, so a difference is the parser's fault, not the author's. A
@@ -464,16 +494,29 @@ def lookup_title(title: str) -> dict:
 def resolve(entry: dict, cache: dict, offline: bool) -> dict:
     """Resolve one entry, reusing and filling the cache."""
     key = entry.get("identifier") or ("title:" + (entry.get("title") or "")[:120])
-    if key in cache:
+    if key in cache and not (entry.get("doi") and entry.get("pmid")):
         return cache[key]
     if offline:
-        return {"found": None, "note": "offline: no cached lookup for this entry"}
-    if entry.get("doi"):
+        lookup = cache.get(key)
+        if lookup is None:
+            lookup = {"found": None, "note": "offline: no cached lookup for this entry"}
+    elif entry.get("doi"):
         lookup = lookup_doi(entry["doi"])
     elif entry.get("pmid"):
         lookup = lookup_pmid(entry["pmid"])
     else:
         lookup = lookup_title(entry.get("title") or "")
+    if entry.get("doi") and entry.get("pmid") and lookup.get("found"):
+        pmid_key = "pmid:" + entry["pmid"]
+        pmid_lookup = cache.get(pmid_key)
+        if pmid_lookup is None:
+            if offline:
+                pmid_lookup = {"found": None, "note": "offline: no cached lookup for PMID"}
+            else:
+                pmid_lookup = lookup_pmid(entry["pmid"])
+            cache[pmid_key] = pmid_lookup
+        lookup = dict(lookup)
+        lookup["pmid_lookup"] = pmid_lookup
     cache[key] = lookup
     return lookup
 
