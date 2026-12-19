@@ -9,7 +9,8 @@ function runtimeAvailable(args:string[]):boolean {
 const adapter=path.resolve("plugins/methodsmith/skills/method-study/scripts/notebook_evidence.py")
 const pythonReady=Bun.spawnSync(["python3","-c","import nbformat,nbclient,ipykernel"],{stdout:"pipe",stderr:"pipe"}).exitCode===0
 const available=(command:string)=>runtimeAvailable([command,"--version"])
-const rReady=runtimeAvailable(["Rscript","--vanilla","-e","quit(status=if(requireNamespace('rmarkdown',quietly=TRUE)) 0 else 1)"])
+// Rendering an Rmd to HTML needs pandoc as well as the rmarkdown package.
+const rReady=runtimeAvailable(["Rscript","--vanilla","-e","quit(status=if(requireNamespace('rmarkdown',quietly=TRUE)&&rmarkdown::pandoc_available()) 0 else 1)"])
 // Tiny seeded arithmetic checks exercise adapter wiring only. They are not
 // statistical-method recommendations, model validation, or clinical evidence.
 const pathways=[
