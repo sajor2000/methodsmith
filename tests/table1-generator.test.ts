@@ -265,4 +265,119 @@ describe("Table 1 generator", () => {
     expect(gate.stdout.toString()).toContain("PASS")
     expect(gate.exitCode).toBe(0)
   })
+
+  async function makeClusterTrial(): Promise<string> {
+    const root = await makeProject()
+    await writeFile(
+      path.join(root, "analysis", "sap-tables", "03-variables.csv"),
+      [
+        "category,variable,description,type,levels,notes",
+        "Patient Characteristic,age,Age,Fixed,,",
+        "Cluster,hospital_id,Hospital,Fixed,,",
+        "Cluster,beds,Hospital beds,Fixed,,",
+        "Cluster,occupancy_daily,Daily occupancy,Time-varying,,",
+        "Exposure,arm,Trial arm,Fixed,0/1,",
+      ].join("\n"),
+    )
+    return root
+  }
+
+  test("a cluster-randomized trial gets cluster count, cluster size, and named cluster-level rows", async () => {
+    const root = await makeClusterTrial()
+    const out = path.join(root, "analysis", "publication", "tables")
+    const run = (...extra: string[]) => Bun.spawnSync(
+      ["python3", scriptPath, "--project-root", root, "--strata", "arm", "--design", "rct", ...extra],
+    )
+
+    expect(run().exitCode).toBe(0)
+    const plain = JSON.parse(await readFile(path.join(out, "table1-spec.json"), "utf8"))
+    expect(plain.cluster).toBeNull()
+    expect(plain.rows.map((row: { variable: string }) => row.variable)).toEqual(["age"])
+
+    expect(run("--cluster-var", "hospital_id", "--cluster-level", "beds,occupancy_daily,absent").exitCode).toBe(0)
+    const spec = JSON.parse(await readFile(path.join(out, "table1-spec.json"), "utf8"))
+    const table = await readFile(path.join(out, "table1.md"), "utf8")
+    const report = await readFile(path.join(out, "table1-validation-report.md"), "utf8")
+    expect(spec.cluster).toEqual({ variable: "hospital_id", level_variables: ["beds", "occupancy_daily", "absent"], withheld: false })
+    expect(spec.rows.map((row: { variable: string; level: string }) => [row.variable, row.level])).toEqual([
+      ["n_clusters", "cluster"], ["cluster_size", "cluster"], ["beds", "cluster"], ["age", "individual"],
+    ])
+    expect(table).toContain("| Clusters, No. | Cluster | Count | {{num:table1.n_clusters.overall}} |")
+    expect(table).toContain("| Hospital beds | Cluster | Fixed | {{num:table1.beds.overall}} | TBD | Cluster-level: one record per cluster |")
+    expect(table).not.toContain("Abs. SMD")
+    expect(report).toContain("Cluster-level variable is time-varying, so it is not a baseline row: occupancy_daily")
+    expect(report).toContain("Cluster-level variable not found in the variables catalog: absent")
+    expect(report).toContain("the disclosure floor (n<11) applies to them unchanged")
+    expect(report).toContain("rerun with --withhold-cluster-rows")
+
+    const orphan = run("--cluster-level", "beds")
+    expect(orphan.exitCode).toBe(2)
+    expect(orphan.stderr.toString()).toContain("need --cluster-var")
+  })
+
+  test("a cluster count below the floor suppresses every count in the table, so the cluster rows are withheld instead", async () => {
+    const root = await makeClusterTrial()
+    const numbers = path.join(process.cwd(), "plugins", "methodsmith", "skills", "method-numbers", "scripts")
+    const cli = path.join(numbers, "method_numbers.py")
+    const out = path.join(root, "analysis", "publication", "tables")
+    await writeFile(
+      path.join(root, "analysis", "sap-tables", "03-variables.csv"),
+      [
+        "category,variable,description,type,levels,notes",
+        "Patient Characteristic,female,Female,Fixed,0/1,",
+        "Cluster,hospital_id,Hospital,Fixed,,",
+        "Cluster,beds,Hospital beds,Fixed,,",
+      ].join("\n"),
+    )
+    await writeFile(
+      path.join(root, "analysis", "sap-tables", "02-outputs.csv"),
+      "Output File,Subfolder\ntable1_cohort_characteristics.csv,tables/\n",
+    )
+    await mkdir(path.join(root, "data"), { recursive: true })
+    await writeFile(path.join(root, "data", "synthetic.csv"), "hospital_id,arm\n1,0\n")
+    const fill = (cells: string) => [
+      "import json, sys",
+      `sys.path.insert(0, ${JSON.stringify(numbers)})`,
+      "from method_numbers import register_table",
+      "spec = json.load(open('analysis/publication/tables/table1-spec.json'))",
+      `register_table('table1', ${cells}, sources=['data/synthetic.csv'], sap_output=spec['registry']['sap_output'], update=True)`,
+      "",
+    ].join("\n")
+    const female = "'female.overall': {'value': 240, 'kind': 'count', 'denominator': 500}"
+    await writeFile(path.join(root, "analysis", "fill_small.py"),
+      fill(`{${female}, 'n_clusters.overall': {'value': 12, 'kind': 'count'}, 'n_clusters.0': {'value': 6, 'kind': 'count'}}`))
+    await writeFile(path.join(root, "analysis", "fill_withheld.py"), fill(`{${female}}`))
+    const generate = (...extra: string[]) => Bun.spawnSync([
+      "python3", scriptPath, "--project-root", root, "--strata", "arm", "--design", "rct",
+      "--cluster-var", "hospital_id", "--cluster-level", "beds", ...extra,
+    ])
+    expect(generate().exitCode).toBe(0)
+    for (const args of [["init", "-q"], ["add", "-A"], ["-c", "user.email=t@example.invalid", "-c", "user.name=t", "commit", "-qm", "synthetic"]]) {
+      expect(Bun.spawnSync(["git", ...args], { cwd: root }).exitCode).toBe(0)
+    }
+
+    // The registry's own rule: the 6-cluster arm is stored suppressed and takes every related count with it.
+    expect(Bun.spawnSync(["python3", "analysis/fill_small.py"], { cwd: root }).stderr.toString()).toBe("")
+    const small = JSON.parse(await readFile(path.join(root, "analysis", "numbers", "registry.json"), "utf8")).entries
+    expect(small["table1.n_clusters.0"]).toMatchObject({ suppressed: true, value: null })
+    expect(small["table1.female.overall"]).toMatchObject({ suppressed: true, value: null })
+    await Bun.$`rm -rf ${path.join(root, "analysis", "numbers")}`.quiet()
+
+    expect(generate("--withhold-cluster-rows").exitCode).toBe(0)
+    const spec = JSON.parse(await readFile(path.join(out, "table1-spec.json"), "utf8"))
+    const report = await readFile(path.join(out, "table1-validation-report.md"), "utf8")
+    expect(spec.cluster.withheld).toBe(true)
+    expect(spec.rows.filter((row: { level: string }) => row.level === "cluster").map((row: { registry_ids: object }) => row.registry_ids))
+      .toEqual([{}, {}, {}])
+    expect(report).toContain("Cluster-level rows withheld: an arm has fewer clusters than the disclosure floor (n<11)")
+    expect(Bun.spawnSync(["python3", "analysis/fill_withheld.py"], { cwd: root }).stderr.toString()).toBe("")
+    const render = Bun.spawnSync(["python3", cli, "render", "analysis/publication/tables/table1.md", "--out", "analysis/publication/tables/table1.rendered.md"], { cwd: root })
+    expect(render.stdout.toString()).toContain("RENDERED")
+    const rendered = await readFile(path.join(out, "table1.rendered.md"), "utf8")
+    expect(rendered).toContain("| Clusters, No. | Cluster | Count | Withheld (disclosure floor) | Withheld (disclosure floor) |")
+    expect(rendered).toContain("| Hospital beds | Cluster | Fixed | Withheld (disclosure floor) | Withheld (disclosure floor) |")
+    expect(rendered).toContain("| Female | Patient Characteristic | Fixed | 240 (48.0%) |")
+    const gate = Bun.spawnSync(["python3", cli, "check", "analysis/publication/tables/table1.rendered.md"], { cwd: root })
+    expect(gate.stdout.toString()).toContain("PASS")
+  })
 })

@@ -1,0 +1,8 @@
+Category,Variable,Description,Type,Format / Values,Notes
+Exposure,arm,Randomized arm,Fixed,"{0, 1}",Hospitals were randomized
+Patient Characteristic,age,Age,Fixed,Integer years,Approximately symmetric
+Patient Characteristic,female,Female sex,Fixed,"{0, 1}",
+Cluster,hospital_id,Hospital,Fixed,Study-generated id,Unit of randomization
+Cluster,beds,Hospital beds,Fixed,Integer,One value per hospital; skewed
+Cluster,teaching,Teaching hospital,Fixed,"{0, 1}",One value per hospital
+ID,participant_id,Participant,Fixed,Study-generated id,
