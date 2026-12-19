@@ -8,7 +8,6 @@ description: "Applies a precise, clinically detached voice to Introductions, Dis
 ## Skill Value
 
 - **Problem it solves:** Clinical AI prose can blur evidence strength, authorial responsibility, and the boundary between narrative interpretation and factual reporting.
-- **Use when:** Drafting or revising an Introduction, Discussion, narrative abstract text, cover letter, grant text, or related scientific prose.
 - **Output:** Evidence-calibrated, clinically detached prose with a focused voice self-check.
 - **Ask only if:** The manuscript section or intended scientific register cannot be inferred from the supplied text.
 - **Do not do:** Do not apply interpretive voice rules to Methods or Results, and do not invent evidence or citations.

@@ -9,7 +9,6 @@ argument-hint: "[mode:agent] [blank to review current branch, or provide PR link
 ## Skill Value
 
 - **Problem it solves:** Data science code review needs correctness, testing, reproducibility, SAP drift, PHI, methods, and platform checks in one pass.
-- **Use when:** The user asks for code review, PR review, review before merge, or fixable findings on current changes.
 - **Output:** Prioritized P0-P3 findings, applied safe fixes when allowed, residual work, and verification summary.
 - **Ask only if:** Only in interactive mode when a routing decision materially changes whether to apply, defer, file, or ignore findings.
 - **Do not do:** Do not invent findings without evidence, mutate in report-only mode, or merge/push without explicit workflow routing.

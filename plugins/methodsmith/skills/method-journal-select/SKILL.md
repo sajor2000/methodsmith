@@ -9,11 +9,10 @@ argument-hint: "[path/to/manuscript or abstract] [optional: --constraints indexi
 ## Skill Value
 
 - **Problem it solves:** Target-journal choice made on habit or hearsay fails on scope mismatch and unverifiable indexing claims.
-- **Use when:** Choosing where to submit a finished or nearly finished manuscript, or ranking venues for an abstract.
 - **Output:** A ranked, sourced candidate table with a recommended target, two backups, and a per-journal next-step list.
 - **Ask only if:** Must-have constraints (indexing, access policy, fee cap, timeline) are unknown and they would change the ranking.
 - **Do not do:** Do not invent metrics, rank on unsourced cells, or choose for the author.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 ## Workflow
 

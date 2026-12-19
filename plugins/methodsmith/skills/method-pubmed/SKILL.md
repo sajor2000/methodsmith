@@ -12,11 +12,10 @@ argument-hint: "<query terms>, optional: --years 5 --study-type rct|rct-sensitiv
 ## Skill Value
 
 - **Problem it solves:** Biomedical planning needs traceable literature metadata before methods extraction or SAP justification.
-- **Use when:** The user asks for PubMed, MEDLINE, PMIDs, biomedical abstracts, or literature metadata.
 - **Output:** Structured PubMed results with PMIDs, abstracts/metadata, query details, and downstream handoff.
 - **Ask only if:** Only when no query, research-question YAML, or PICO context is available.
 - **Do not do:** Do not claim full-text coverage or replace Paperclip/full-text methods extraction.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Search PubMed/MEDLINE via NCBI E-utilities and return a structured CSV that downstream skills (`method-extract`, `method-meta-analysis`) consume. This skill owns the plugin's canonical biomedical metadata and PMID workflow; `method-lit-search` routes broader requests here when PubMed is the right source.
 

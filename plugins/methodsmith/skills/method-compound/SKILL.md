@@ -9,11 +9,10 @@ description: "Records a validated analytical approach, methods decision, or reus
 ## Skill Value
 
 - **Problem it solves:** Good methods and debugging decisions get lost after a session unless they are turned into reusable team knowledge.
-- **Use when:** The user wants to document learnings, preserve a validated approach, or compound a data science pattern.
 - **Output:** A concise solution or learning document under docs/solutions/ plus any discoverability recommendation.
 - **Ask only if:** Only to choose lightweight vs full capture, the Full-mode session-history opt-in, a targeted refresh, project-instruction discoverability changes, or the closing "What's next?" choice.
 - **Do not do:** Do not write memory files or document unvalidated speculation as a durable pattern.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Document a recently solved problem while context is fresh, as structured `docs/solutions/` docs with YAML frontmatter, coordinating parallel subagents in Full mode.
 

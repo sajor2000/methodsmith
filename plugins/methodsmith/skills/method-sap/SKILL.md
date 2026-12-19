@@ -11,8 +11,6 @@ description: "Deepens a complex SAP with a claim-to-dataset schema (scientific c
 
 **Problem it solves:** Turn a clinical or observational study idea into a traceable analysis contract instead of disconnected methods prose.
 
-**Use when:** A clinical or observational SAP needs claim-level linkage among datasets, variables, estimands, diagnostics, outputs, and evidence-backed decisions.
-
 **Output:** A linked claims, datasets, variables, analyses, diagnostics, outputs, and decision-evidence schema for the canonical SAP, or an unresolved-decisions review.
 
 **Ask only if:** Study aim, supporting dataset grain, unit of analysis, estimand, or a high-stakes method decision is not established by the supplied materials.

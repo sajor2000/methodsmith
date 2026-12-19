@@ -12,11 +12,10 @@ argument-hint: "[optional: --ledger analysis/signoff/signoff-ledger.json]"
 ## Skill Value
 
 - **Problem it solves:** Study leads need concise, auditable review packets rather than scattered outputs and informal approvals.
-- **Use when:** The user needs PI review, statistician signoff, coordinating-center handoff, or approval workflow packaging.
 - **Output:** Review pack with artifact inventory, decisions, deviations, readiness status, and signoff ledger.
 - **Ask only if:** Only when reviewer names, scope, or required artifacts are unclear.
 - **Do not do:** Do not sign off on behalf of humans or hide unresolved blockers.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Create a concise study-team handoff and validate named human approvals. This skill never marks scientific content approved without a named reviewer.
 

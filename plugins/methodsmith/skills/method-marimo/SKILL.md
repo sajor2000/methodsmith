@@ -9,7 +9,6 @@ argument-hint: "[new|edit|validate|export]"
 ## Skill Value
 
 - **Problem it solves:** Reactive notebooks can hide dependency, mutation, and execution-order mistakes when treated like plain Python scripts or Jupyter JSON.
-- **Use when:** The project has `import marimo`, a Marimo `.py` notebook, or the user asks for a reactive Python research notebook.
 - **Output:** A text-native Marimo notebook or bounded edit, with declared dependencies, validation results, and reproducibility notes.
 - **Ask only if:** The intended output, data source, or new-versus-existing-notebook boundary is unclear.
 - **Do not do:** Do not silently convert a Jupyter notebook, fabricate unavailable data, or use broad exception handling to hide a failed cell.

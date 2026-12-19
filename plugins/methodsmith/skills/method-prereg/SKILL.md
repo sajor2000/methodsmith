@@ -12,11 +12,10 @@ argument-hint: "<registry: osf|clinicaltrials|prospero|aspredicted>, optional --
 ## Skill Value
 
 - **Problem it solves:** Registry submissions need structured design, outcomes, analysis, and deviation language before work begins.
-- **Use when:** The user asks for preregistration, registry package, ClinicalTrials.gov, OSF, PROSPERO, or protocol registration.
 - **Output:** Registry-ready draft sections and a missing-information checklist.
 - **Ask only if:** Only when registry target, intervention/exposure, outcomes, or analysis timing is unclear.
 - **Do not do:** Do not submit registrations or invent sponsor/IRB details.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 ## When this skill activates
 

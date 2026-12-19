@@ -1116,10 +1116,10 @@ primary citation, PMID, DOI, verification status, and superseded versions.
 you pass `--english-only`. The [Statistical correctness](#statistical-correctness) worked example
 lists the rest.
 
-Each public skill starts with a `Skill Value` block that names the problem it
-solves, when to use it, expected output, when it should ask questions, and what
-it should not do. Use that block to choose the right slash command during a demo
-or first project walkthrough.
+Each public skill's `description` says when to use it, and its `Skill Value`
+block names the problem it solves, expected output, when it should ask
+questions, and what it should not do. Use both to choose the right slash command
+during a demo or first project walkthrough.
 
 For publication artifacts:
 

@@ -8,7 +8,6 @@ description: "Keeps Methods, Results, legends, and table footnotes factual, movi
 ## Skill Value
 
 - **Problem it solves:** Methods and Results often acquire justification, caveats, or interpretation that belongs in Discussion.
-- **Use when:** Drafting, editing, or auditing Methods, Results, figure legends, or table footnotes.
 - **Output:** A factual, past-tense section or a red-flag audit with required move-to-Discussion fixes.
 - **Ask only if:** Section boundaries or the difference between a reported fact and an interpretation is unclear.
 - **Do not do:** Do not retain retrospective or unsupported methodological justification, explain why results occurred, or soften a required section-discipline fix; preserve required or prespecified methodological rationale.

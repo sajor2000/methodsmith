@@ -10,11 +10,10 @@ argument-hint: "<start|close|status>, optional name and reviewer, e.g. start spr
 ## Skill Value
 
 - **Problem it solves:** Analysis work becomes unbounded without explicit scope, reviewer, planned outputs, and closure checks.
-- **Use when:** The user wants an auditable analysis sprint, human signoff, scoped SAP execution, or sprint closeout.
 - **Output:** Sprint log/status with scope, reviewer, planned-vs-actual outputs, and closeout findings.
 - **Ask only if:** Only when sprint name, reviewer, scope, or planned output rows are missing.
 - **Do not do:** Do not open a sprint without entry criteria or close one without checking planned outputs.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Wraps `method-work` in bounded sprints with explicit entry/exit criteria and human reviewer sign-off. The frictionless feel of `method-work` is preserved; the sprint adds structure around it so analyses can be audited unit-by-unit.
 

@@ -9,7 +9,6 @@ argument-hint: "[init|intake|status|verify|snapshot|handoff] [study root]"
 ## Skill Value
 
 - **Problem it solves:** Study artifacts drift from their producing code and scientific decisions.
-- **Use when:** Onboarding a study or checking provenance and handoffs.
 - **Output:** Protected study record, stale-evidence status and reviewed handoffs.
 - **Ask only if:** A consequential decision or approved storage boundary is missing.
 - **Do not do:** Do not infer historical execution, upload sensitive content or replace scientific approval.

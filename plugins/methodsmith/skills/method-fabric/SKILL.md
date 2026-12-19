@@ -9,7 +9,6 @@ argument-hint: "[coding|pipelines|semantic-models|ml|kql]"
 ## Skill Value
 
 - **Problem it solves:** Fabric combines several execution engines; treating it as generic Spark, SQL Server, or Power BI can produce invalid code or unsafe data handling.
-- **Use when:** The user mentions Fabric, OneLake, Lakehouse, Warehouse, Data Factory, Direct Lake, Eventhouse, or KQL.
 - **Output:** A selected Fabric route, the applicable Methodsmith guardrails, and a bounded next action.
 - **Ask only if:** The requested outcome could be implemented by more than one Fabric engine.
 - **Do not do:** Do not guess a workspace, capacity, identity, or write permission; do not move data or create cloud resources without authorization.

@@ -9,7 +9,6 @@ argument-hint: "[extract_id or data file path, optional --report reports/data-qa
 ## Skill Value
 
 - **Problem it solves:** A QA report lists findings, but a person cannot judge a data problem or choose what to do about it without seeing it.
-- **Use when:** The user wants to look at data-quality issues, understand what a finding means for the study, or decide how to handle it.
 - **Output:** One evidence table or figure per issue, a plain-language issue card with decision options, and a recorded decision file.
 - **Ask only if:** The data file, the extract id, or the person's choice for an issue cannot be inferred.
 - **Do not do:** Do not change, clean, or lock data, pick the decision for the user, or draw publication figures.

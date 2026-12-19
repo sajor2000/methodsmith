@@ -10,11 +10,10 @@ argument-hint: "<model artifact path>, optional: --eval-output path/to/eval-resu
 ## Skill Value
 
 - **Problem it solves:** Models can ship without clear intended use, validation scope, subgroup behavior, or clinical limitations.
-- **Use when:** The user asks for a model card, prediction model documentation, AI reporting artifact, or validation summary.
 - **Output:** A model card with intended use, data provenance, metrics, calibration, fairness, risks, and limitations.
 - **Ask only if:** Only when intended use, population, model type, or validation evidence is missing.
 - **Do not do:** Do not fabricate performance metrics or approval claims.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Generates a model card in the model-card framework introduced by Mitchell and colleagues (a computer-science conference paper outside PubMed; locate it through Paperclip or the publisher before citing it), adapted for clinical/biomedical use, and supports TRIPOD+AI (PMID 38626948) reporting of performance, fairness, and model availability. Look up the exact reporting-item numbers and any regulatory expectation per Evidence access rather than asserting them.
 

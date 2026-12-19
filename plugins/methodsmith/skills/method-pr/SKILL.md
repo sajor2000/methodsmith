@@ -9,11 +9,10 @@ description: "Commits, pushes, and opens or updates a pull request with a value-
 ## Skill Value
 
 - **Problem it solves:** Shipping needs a clean commit, pushed branch, and PR body that explains value rather than restating the diff.
-- **Use when:** The user asks to commit and PR, push and open PR, ship this, create a PR, or refresh a PR description.
 - **Output:** A pushed branch and open or updated PR, or a PR description when requested description-only.
 - **Ask only if:** Only when applying a PR description update, capturing evidence, or resolving branch/PR ambiguity requires user choice.
 - **Do not do:** Do not push default branches, fabricate evidence, or overwrite an existing PR body without confirmation when required.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Go from working changes to an open pull request, rewrite an existing PR description, or generate a description without touching git state. Every user-facing question below follows the Skill Value interaction rule.
 

@@ -10,11 +10,10 @@ argument-hint: "<design>, optional: --effect-size <value> --alpha 0.05 --power 0
 ## Skill Value
 
 - **Problem it solves:** Studies often proceed without transparent detectable-effect, alpha, power, attrition, or endpoint assumptions.
-- **Use when:** The user asks for power, sample size, detectable effect, feasibility, or SAP power section support.
 - **Output:** Power assumptions and calculation summary with inputs, limitations, and SAP handoff.
 - **Ask only if:** Only when design, endpoint type, effect scale, allocation, variance, or event rate is missing.
 - **Do not do:** Do not guarantee feasibility when data availability or assumptions are uncertain.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Wraps the standard power calculations behind a single command. Produces a script (so the calculation is reproducible), a sensitivity sweep (so the answer doesn't pretend to be more precise than it is), and a SAP-ready write-up.
 

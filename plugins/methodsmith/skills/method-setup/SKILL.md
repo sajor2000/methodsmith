@@ -12,7 +12,6 @@ disable-model-invocation: true
 ## Skill Value
 
 - **Problem it solves:** A project needs a usable profile without a long, irrelevant R/Python questionnaire.
-- **Use when:** Starting a project, changing its tools, or checking a corporate/locked-down environment.
 - **Output:** Project-local stack profile, detected-profile summary, health notes, and next workflow.
 - **Ask only if:** Evidence is ambiguous or a choice changes configuration, routing, or scientific scope.
 - **Do not do:** Do not silently select a language, fabricate project evidence, or run package-manager installs in locked-down mode.

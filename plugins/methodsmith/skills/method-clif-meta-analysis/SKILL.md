@@ -8,7 +8,6 @@ description: "Plans formal R/Python meta-analysis. Use when pooling CLIF site ef
 ## Skill Value
 
 - **Problem it solves:** Site and study estimates can be pooled despite incompatible targets, dependence, failed models or mismatched software methods.
-- **Use when:** Formal synthesis needs a CLIF site-to-lead contract or a literature-review protocol and R/Python analysis.
 - **Output:** Validated aggregate inputs, executable synthesis source, site/study dispositions, diagnostics and a methods/reporting package.
 - **Ask only if:** A material estimand, independence, protocol or release decision remains unresolved after reviewing supplied evidence.
 - **Do not do:** Treat checklist coverage or passing code tests as statistical or clinical approval, or centralize patient data.

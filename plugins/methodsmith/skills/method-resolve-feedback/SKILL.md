@@ -11,11 +11,10 @@ allowed-tools: Bash(gh *), Bash(git *), Read
 ## Skill Value
 
 - **Problem it solves:** PR comments need validity checks, focused fixes, and traceable replies without losing review context.
-- **Use when:** The user asks to resolve PR feedback, review comments, methodology concerns, or reviewer threads.
 - **Output:** Applied fixes, validation results, replies or resolution notes, and any remaining human decisions.
 - **Ask only if:** Only when a comment is ambiguous or changes scientific/product intent.
 - **Do not do:** Do not blindly apply reviewer suggestions that are invalid or out of scope.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Evaluate and fix PR review feedback, then reply and resolve threads. Spawns parallel agents for each thread.
 

@@ -10,11 +10,10 @@ argument-hint: "[data file path or extract_id, optional --sap path/to/sap.md]"
 ## Skill Value
 
 - **Problem it solves:** Analysis can start before grain, keys, missingness, duplicates, dates, and extract validity are understood.
-- **Use when:** The user asks to inspect columns, validate a fresh extract, compare data to cohort/SAP expectations, or check readiness.
 - **Output:** A data profile or GO/NO-GO QA report plus __CE_DATA_PROFILE__ or data-wave handoff signal.
 - **Ask only if:** Only for file paths, intended grain, key fields, or SAP/cohort links that cannot be inferred.
 - **Do not do:** Do not certify SAP correctness or run modeling.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 This skill formalizes the data-QA gate that exists between data extraction and SAP/modeling work. **No SAP finalization, coding, or modeling runs until the available data columns and QA status are documented.** A "fail" outcome blocks the pipeline; a "warn" outcome requires PI sign-off; a "pass" outcome unlocks the data lock + modeling phase. When the SAP does not exist yet, run in pre-SAP column profile mode and emit a data profile that `method-plan` uses to draft the SAP without inventing variables.
 

@@ -12,11 +12,10 @@ argument-hint: "[optional: --variables analysis/sap-tables/03-variables.csv --ou
 ## Skill Value
 
 - **Problem it solves:** Baseline tables fail when variable lists, cohort columns, formatting, and validation are not traceable.
-- **Use when:** The user asks for Table 1, baseline characteristics, demographic table, or manuscript-ready descriptive cohort table.
 - **Output:** Traceable CSV/Markdown Table 1 shell and validation report.
 - **Ask only if:** Only when baseline variable list, cohort grouping, or data source is missing.
 - **Do not do:** Do not invent variables, cohorts, or patient-level output.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Create a publication-ready Table 1 shell from declared study artifacts. The script builds the specification and shell only; it never reads patient data. Filling cells (step 3b) is agent work under this specification, done only when the SAP or user names the analytic dataset.
 
