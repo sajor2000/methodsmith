@@ -141,7 +141,7 @@ export default function Home() {
 
         <div className="ms-inventory">
           <div className="container ms-inventory__content">
-            <ul aria-label="Included in Methodsmith">
+            <ul role="list" aria-label="Included in Methodsmith">
               <li>{skillCount} skills</li>
               <li>53 specialist agents</li>
               <li>50 reporting standards</li>
