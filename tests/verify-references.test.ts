@@ -278,6 +278,186 @@ test("audit keeps free-text identity unverified even when the identifier resolve
   expect(report.records[0]!.identity_status).toBe("unverified")
 })
 
+test("a DOI and PMID with conflicting resolved records is MISMATCH", () => {
+  const root = workspace({
+    "entries.json": JSON.stringify([{
+      index: 1,
+      identifier: "doi:10.0000/synthetic",
+      doi: "10.0000/synthetic",
+      pmid: "12345678",
+      title: "Synthetic DOI title",
+      fields_trustworthy: true,
+    }]),
+    "lookups.json": JSON.stringify({
+      "doi:10.0000/synthetic": {
+        found: true,
+        title: "Synthetic DOI title",
+        year: "2020",
+        author: "Smith",
+        source: "CrossRef",
+        pmid_lookup: {
+          found: true,
+          title: "A completely different PubMed paper",
+          year: "1999",
+          author: "Nguyen",
+          source: "PubMed",
+        },
+      },
+    }),
+  })
+  const report = classify(root, "entries.json", "lookups.json")
+  expect(report.records[0]!.verdict).toBe("MISMATCH")
+  expect(report.records[0]!.reasons.join(" ")).toContain("conflicting titles")
+  expect(report.records[0]!.reasons.join(" ")).toContain("conflicting years")
+})
+
+test("a free-text entry with conflicting DOI and PMID records fails as MISMATCH", () => {
+  const root = workspace({
+    "refs.txt": "[1] Smith J. Sepsis outcomes in intensive care. JAMA. 2022. doi:10.0000/sepsis-a PMID: 22222222\n",
+    "cache.json": JSON.stringify({
+      "doi:10.0000/sepsis-a": {
+        found: true,
+        title: "Sepsis outcomes in intensive care",
+        year: "2022",
+        author: "Smith",
+        source: "CrossRef",
+      },
+      "pmid:22222222": {
+        found: true,
+        title: "Sepsis outcomes in intensive care",
+        year: "2022",
+        author: "Jones",
+        doi: "10.0000/sepsis-b",
+        source: "PubMed",
+      },
+    }),
+  })
+  const result = run(root, ["audit", "refs.txt", "--offline", "--strict", "--lookup-cache", "cache.json", "--out", "qc/a.json"])
+  expect(result.code).toBe(2)
+  const report = JSON.parse(readFileSync(path.join(root, "qc", "a.json"), "utf8")) as Report
+  expect(report.records[0]!.verdict).toBe("MISMATCH")
+  expect(report.records[0]!.reasons.join(" ")).toContain("different DOIs")
+})
+
+test("a resolved DOI paired with a non-existent PMID is FABRICATED, and uncached offline PMID is UNVERIFIED", () => {
+  const root = workspace({
+    "refs.txt": [
+      "[1] Smith J. Real DOI with hallucinated PMID. Lancet. 2020. doi:10.0000/real-a PMID: 99999999",
+      "[2] Patel R. Real DOI with uncached PMID offline. NEJM. 2021. doi:10.0000/real-b PMID: 88888888",
+      "[3] Chen L. Epub 2023 and print 2024 linked to same DOI. Chest. 2024. doi:10.0000/same-work PMID: 77777777",
+      "",
+    ].join("\n"),
+    "cache.json": JSON.stringify({
+      "doi:10.0000/real-a": { found: true, title: "Real DOI with hallucinated PMID", year: "2020", author: "Smith", source: "CrossRef" },
+      "pmid:99999999": { found: false, source: "PubMed" },
+      "doi:10.0000/real-b": { found: true, title: "Real DOI with uncached PMID offline", year: "2021", author: "Patel", source: "CrossRef" },
+      "doi:10.0000/same-work": { found: true, title: "Epub 2023 and print 2024 linked to same DOI", year: "2023", author: "Chen", source: "CrossRef" },
+      "pmid:77777777": { found: true, title: "Epub 2023 and print 2024 linked to same DOI", year: "2024", author: "Chen", doi: "10.0000/same-work", source: "PubMed" },
+    }),
+  })
+  const result = run(root, ["audit", "refs.txt", "--offline", "--lookup-cache", "cache.json", "--out", "qc/a.json"])
+  expect(result.code).toBe(2)
+  const report = JSON.parse(readFileSync(path.join(root, "qc", "a.json"), "utf8")) as Report
+  expect(report.records[0]!.verdict).toBe("FABRICATED")
+  expect(report.records[1]!.verdict).toBe("UNVERIFIED")
+  expect(report.records[2]!.verdict).toBe("OK")
+})
+
+test("a DOI and PMID with matching title and year but conflicting first authors is MISMATCH", () => {
+  const root = workspace({
+    "entries.json": JSON.stringify([{
+      index: 1,
+      identifier: "doi:10.0000/commentary",
+      doi: "10.0000/commentary",
+      pmid: "33333333",
+      title: "Sepsis outcomes in intensive care",
+      year: "2022",
+      author: "Smith",
+      fields_trustworthy: true,
+    }]),
+    "lookups.json": JSON.stringify({
+      "doi:10.0000/commentary": {
+        found: true,
+        title: "Sepsis outcomes in intensive care",
+        year: "2022",
+        author: "Smith",
+        source: "CrossRef",
+        pmid_lookup: {
+          found: true,
+          title: "Sepsis outcomes in intensive care",
+          year: "2022",
+          author: "Nguyen",
+          source: "PubMed",
+        },
+      },
+    }),
+  })
+  const report = classify(root, "entries.json", "lookups.json")
+  expect(report.records[0]!.verdict).toBe("MISMATCH")
+  expect(report.records[0]!.reasons.join(" ")).toContain("conflicting first authors")
+})
+
+test("classify coerces numeric pmid values when joining top-level pmid lookups", () => {
+  const root = workspace({
+    "entries.json": JSON.stringify([
+      {
+        index: 1,
+        identifier: "doi:10.0000/num-conflict",
+        doi: "10.0000/num-conflict",
+        pmid: 12345678,
+        title: "Synthetic DOI title",
+        year: "2020",
+        author: "Smith",
+        fields_trustworthy: true,
+      },
+      {
+        index: 2,
+        identifier: "doi:10.0000/num-match",
+        doi: "10.0000/num-match",
+        pmid: 87654321,
+        title: "Matching synthetic title",
+        year: "2021",
+        author: "Patel",
+        fields_trustworthy: true,
+      },
+    ]),
+    "lookups.json": JSON.stringify({
+      "doi:10.0000/num-conflict": {
+        found: true,
+        title: "Synthetic DOI title",
+        year: "2020",
+        author: "Smith",
+        source: "CrossRef",
+      },
+      "pmid:12345678": {
+        found: true,
+        title: "Synthetic DOI title",
+        year: "2020",
+        author: "Nguyen",
+        source: "PubMed",
+      },
+      "doi:10.0000/num-match": {
+        found: true,
+        title: "Matching synthetic title",
+        year: "2021",
+        author: "Patel",
+        source: "CrossRef",
+      },
+      "pmid:87654321": {
+        found: true,
+        title: "Matching synthetic title",
+        year: "2021",
+        author: "Patel",
+        source: "PubMed",
+      },
+    }),
+  })
+  const report = classify(root, "entries.json", "lookups.json")
+  expect(report.records[0]!.verdict).toBe("MISMATCH")
+  expect(report.records[0]!.reasons.join(" ")).toContain("conflicting first authors")
+  expect(report.records[1]!.verdict).toBe("OK")
+})
+
 describe("verify_references.py audit-snippets", () => {
   test("passes when snippets match cached abstracts in a ledger", () => {
     const root = workspace({

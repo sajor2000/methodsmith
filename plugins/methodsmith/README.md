@@ -53,10 +53,17 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Every install route, per agent | [Choose your install route](https://sajor2000.github.io/methodsmith/docs/setup#choose-your-install-route) |
 | First run and the safety gates in current workflows | [First run in a project](https://sajor2000.github.io/methodsmith/docs/setup#7-first-run-in-a-project) |
 | Optional research add-ons (PubMed MCP, Paperclip) | [Optional research add-ons](https://sajor2000.github.io/methodsmith/docs/setup#8-optional-research-add-ons) |
+| Editable Word citations (Zotero Desktop + Word plugin) | [Zotero setup for editable Word citations](https://sajor2000.github.io/methodsmith/docs/setup#zotero-setup-for-editable-word-citations) |
 | How your data is protected, and what external tools receive | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) |
 | Updating without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) and [Your own skills are safe](https://sajor2000.github.io/methodsmith/docs/setup#your-own-skills-are-safe) |
 | Moving from `ce-datascience` | [Moving from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) <!-- rebrand:keep --> |
 | Something is not working | [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
+
+Editable Word citations via `/method-citations` require Zotero Desktop, the
+Zotero Word or LibreOffice integration, access to the intended Zotero library or
+group, the target citation style, and a host that can refresh and inspect Word
+fields; without them, Methodsmith delivers only a clearly labeled static review
+copy or citation ledger.
 
 ## Components
 

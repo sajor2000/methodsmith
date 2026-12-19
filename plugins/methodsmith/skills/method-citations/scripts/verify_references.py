@@ -90,6 +90,13 @@ def normalize_doi(raw: str) -> str:
     return strip_doi_tail(doi).lower()
 
 
+def normalize_pmid(raw) -> str | None:
+    """Coerce a PMID value to a stripped string, or None when empty."""
+    if raw is None:
+        return None
+    return str(raw).strip() or None
+
+
 def clean_title(raw: str) -> str:
     """Drop numbering, identifiers and trailing punctuation from a title."""
     text = NUMBERED_PREFIX.sub("", raw.strip())
@@ -337,12 +344,74 @@ def classify(entry: dict, lookup: dict) -> dict:
             "reasons": [lookup.get("note", "lookup did not return a usable record")],
         }
 
+    pmid = normalize_pmid(entry.get("pmid"))
+    pmid_unverified_reason = None
+    pmid_lookup = lookup.get("pmid_lookup")
+    if entry.get("doi") and pmid and pmid_lookup is None:
+        pmid_unverified_reason = (
+            "PMID %s was not checked; DOI-only lookup cannot confirm paired PMID identity"
+            % pmid
+        )
+    elif pmid_lookup is not None:
+        pmid_found = pmid_lookup.get("found")
+        if pmid_found is False:
+            return {
+                "verdict": "FABRICATED",
+                "reasons": [
+                    "DOI resolved via %s, but paired pmid:%s was not found by PubMed; not proof of fabrication"
+                    % (lookup.get("source", "lookup"), pmid)
+                ],
+            }
+        elif pmid_found is True:
+            claimed_doi = normalize_doi(entry.get("doi") or "")
+            pmid_doi = normalize_doi(pmid_lookup.get("doi") or "")
+            same_linked_doi = bool(claimed_doi and pmid_doi and claimed_doi == pmid_doi)
+            if claimed_doi and pmid_doi and claimed_doi != pmid_doi:
+                reasons.append(
+                    "DOI and PMID resolve to different DOIs: %s versus PubMed DOI %s"
+                    % (claimed_doi, pmid_doi)
+                )
+            doi_title = lookup.get("title") or ""
+            pmid_title = pmid_lookup.get("title") or ""
+            if tokens(doi_title) and tokens(pmid_title):
+                if title_similarity(doi_title, pmid_title) < TITLE_MATCH_THRESHOLD:
+                    reasons.append(
+                        "DOI and PMID resolve to conflicting titles: %r versus %r"
+                        % (doi_title, pmid_title)
+                    )
+            doi_year = lookup.get("year")
+            pmid_year = pmid_lookup.get("year")
+            if doi_year and pmid_year and str(doi_year) != str(pmid_year) and not same_linked_doi:
+                reasons.append(
+                    "DOI and PMID resolve to conflicting years: %s versus %s"
+                    % (doi_year, pmid_year)
+                )
+            doi_author = (lookup.get("author") or "").strip()
+            pmid_author = (pmid_lookup.get("author") or "").strip()
+            if doi_author and pmid_author and not same_linked_doi:
+                doi_last = tokens(doi_author.split(",")[0]) or tokens(doi_author)
+                pmid_last = tokens(pmid_author.split(",")[0]) or tokens(pmid_author)
+                if doi_last and pmid_last and not (doi_last & pmid_last):
+                    reasons.append(
+                        "DOI and PMID resolve to conflicting first authors: %r versus %r"
+                        % (doi_author, pmid_author)
+                    )
+        else:
+            pmid_unverified_reason = pmid_lookup.get(
+                "note",
+                "PMID %s could not be checked; paired DOI+PMID identity is incomplete" % pmid,
+            )
+
     # Found: compare the fields the entry claims against the record. Free-text
-    # entries are exempt: their title and year were guessed out of running
-    # prose, so a difference is the parser's fault, not the author's. A
-    # resolved identifier is the whole verdict there, and the resolved record
-    # travels in the report for a human to compare by eye.
+    # entries are exempt from guessed prose-field comparisons, because their
+    # title and year were parsed out of running prose, so a difference there is
+    # the parser's fault rather than the author's. Explicit DOI+PMID conflicts
+    # still fail above before returning OK.
     if not entry.get("fields_trustworthy", True):
+        if reasons:
+            return {"verdict": "MISMATCH", "reasons": reasons}
+        if pmid_unverified_reason:
+            return {"verdict": "UNVERIFIED", "reasons": [pmid_unverified_reason]}
         return {
             "verdict": "OK",
             # Identifier resolved, but title and year were never compared:
@@ -380,6 +449,8 @@ def classify(entry: dict, lookup: dict) -> dict:
 
     if reasons:
         return {"verdict": "MISMATCH", "reasons": reasons}
+    if pmid_unverified_reason:
+        return {"verdict": "UNVERIFIED", "reasons": [pmid_unverified_reason]}
     return {
         "verdict": "OK",
         "reasons": ["resolved via %s" % lookup.get("source", "lookup")],
@@ -442,7 +513,12 @@ def lookup_pmid(pmid: str) -> dict:
     result = ((payload or {}).get("result") or {}).get(pmid)
     if not result or result.get("error"):
         return {"found": False, "source": "PubMed"}
-    return {
+    pmid_doi = None
+    for article_id in result.get("articleids") or []:
+        if (article_id.get("idtype") or "").lower() == "doi" and article_id.get("value"):
+            pmid_doi = normalize_doi(str(article_id["value"]))
+            break
+    record = {
         "found": True,
         "title": result.get("title") or "",
         "year": (result.get("pubdate") or "")[:4] or None,
@@ -450,6 +526,9 @@ def lookup_pmid(pmid: str) -> dict:
         "venue": result.get("fulljournalname") or result.get("source") or "",
         "source": "PubMed",
     }
+    if pmid_doi:
+        record["doi"] = pmid_doi
+    return record
 
 
 def lookup_title(title: str) -> dict:
@@ -469,18 +548,31 @@ def lookup_title(title: str) -> dict:
 
 def resolve(entry: dict, cache: dict, offline: bool) -> dict:
     """Resolve one entry, reusing and filling the cache."""
+    pmid = normalize_pmid(entry.get("pmid"))
     key = entry.get("identifier") or ("title:" + (entry.get("title") or "")[:120])
-    if key in cache:
-        return cache[key]
-    if offline:
-        return {"found": None, "note": "offline: no cached lookup for this entry"}
-    if entry.get("doi"):
-        lookup = lookup_doi(entry["doi"])
-    elif entry.get("pmid"):
-        lookup = lookup_pmid(entry["pmid"])
-    else:
-        lookup = lookup_title(entry.get("title") or "")
-    cache[key] = lookup
+    lookup = cache.get(key)
+    if lookup is None:
+        if offline:
+            lookup = {"found": None, "note": "offline: no cached lookup for this entry"}
+        else:
+            if entry.get("doi"):
+                lookup = lookup_doi(entry["doi"])
+            elif pmid:
+                lookup = lookup_pmid(pmid)
+            else:
+                lookup = lookup_title(entry.get("title") or "")
+            cache[key] = lookup
+    if entry.get("doi") and pmid and lookup.get("found") and "pmid_lookup" not in lookup:
+        pmid_key = "pmid:" + pmid
+        pmid_lookup = cache.get(pmid_key)
+        if pmid_lookup is None:
+            if offline:
+                pmid_lookup = {"found": None, "note": "offline: no cached lookup for PMID %s" % pmid}
+            else:
+                pmid_lookup = lookup_pmid(pmid)
+                cache[pmid_key] = pmid_lookup
+        lookup = dict(lookup)
+        lookup["pmid_lookup"] = pmid_lookup
     return lookup
 
 
@@ -836,8 +928,14 @@ def main(argv=None) -> int:
                 lookups = json.load(handle)
             records = []
             for entry in entries:
+                pmid = normalize_pmid(entry.get("pmid"))
                 key = entry.get("identifier") or ("title:" + (entry.get("title") or "")[:120])
                 lookup = lookups.get(key)
+                if lookup and entry.get("doi") and pmid and "pmid_lookup" not in lookup:
+                    pmid_key = "pmid:" + pmid
+                    if pmid_key in lookups:
+                        lookup = dict(lookup)
+                        lookup["pmid_lookup"] = lookups[pmid_key]
                 verdict = classify(entry, lookup)
                 records.append(
                     {

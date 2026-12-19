@@ -1176,6 +1176,34 @@ PubMed identifiers and Paperclip claim evidence in a citation ledger, then uses
 Zotero-owned Word fields for the editable DOCX master. Static superscripts and
 typed bibliography entries are not treated as editable citations.
 
+### Zotero setup for editable Word citations
+
+The citation workflow requires:
+
+1. Zotero Desktop is installed, open, and synced.
+2. The intended Zotero library or group library is visible and you have the
+   required item permissions.
+3. Zotero's Word integration plugin is installed and enabled in Word or
+   LibreOffice.
+4. The requested Zotero citation style is installed.
+5. The agent can refresh the Word document and inspect its field structure.
+
+Verify the setup once before a citation run:
+
+```text
+Open Zotero Desktop.
+Open the target manuscript in Word.
+Confirm "Add/Edit Citation" and "Refresh" are available in Zotero.
+Insert and refresh a citation in a disposable copy, then confirm it remains a Zotero field.
+```
+
+Do not use the workflow on a server or host that only has Word text and PDF
+rendering. It can return a clearly labeled static review copy or ledger, but
+cannot claim an editable Zotero deliverable. Zotero items are matched by DOI,
+PMID, title, year, author, and venue; ambiguous matches, identifier conflicts,
+and unsupported claims require author review. Methodsmith does not install,
+authenticate, or silently write to Zotero, and never creates a fake Word field.
+
 Methodsmith's artifact-producing workflows currently auto-detect only the Paperclip CLI.
 PubMed MCP and Paperclip's external skill or MCP server are direct agent
 capabilities; Methodsmith does not automatically translate their results into the

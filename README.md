@@ -208,10 +208,18 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | A locked-down, offline, or demo laptop | [Locked-down laptop or team demo](https://sajor2000.github.io/methodsmith/docs/setup#locked-down-laptop-or-team-demo) |
 | First run, command by command | [First run in a project](https://sajor2000.github.io/methodsmith/docs/setup#7-first-run-in-a-project) |
 | Worked examples: observational study, prediction model, omics, statistical correctness | [Worked examples](https://sajor2000.github.io/methodsmith/docs/setup#worked-examples) |
+| Optional research add-ons and editable Word citations (PubMed MCP, Paperclip, Zotero) | [Optional research add-ons](https://sajor2000.github.io/methodsmith/docs/setup#8-optional-research-add-ons) and [Zotero setup for editable Word citations](https://sajor2000.github.io/methodsmith/docs/setup#zotero-setup-for-editable-word-citations) |
 | How your data is protected, and its limits | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) and [What external tools receive](https://sajor2000.github.io/methodsmith/docs/setup#what-external-tools-receive) |
 | Updating without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) and [Your own skills are safe](https://sajor2000.github.io/methodsmith/docs/setup#your-own-skills-are-safe) |
 | Moving from `ce-datascience` | [Moving from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) | <!-- rebrand:keep -->
 | Something is not working | [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
+
+For editable Word citations, `/method-citations` requires Zotero Desktop (open
+and synced to the intended personal or group library), the Zotero Word or
+LibreOffice integration plugin, the requested citation style, and a host that
+can refresh and inspect Word fields. Without a live Zotero/Word integration,
+Methodsmith stops short of claiming editable fields and offers only a clearly
+labeled static review copy or citation ledger.
 
 ---
 
