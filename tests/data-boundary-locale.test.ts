@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { existsSync, readFileSync, writeFileSync } from "fs"
 import path from "path"
-import { APPROVED, bash, guard, pluginRoot, runGuard, verdicts } from "./data-boundary-harness"
+import { APPROVED, bash, guard, pluginRoot, registerBoundaryCleanup, runGuard, verdicts } from "./data-boundary-harness"
+
+registerBoundaryCleanup()
 import { project } from "./data-boundary-harness"
 
 const UK = "phi_environment:\n  mode: approved\n  confirmed_on: 2026-10-15\n  locale: uk\n"

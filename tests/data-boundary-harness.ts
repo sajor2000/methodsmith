@@ -31,10 +31,18 @@ function shutdownWorker() {
   try { rmSync(current.fifoDir, { recursive: true, force: true }) } catch {}
 }
 
-afterAll(() => {
-  shutdownWorker()
-  for (const dir of tempRoots) rmSync(dir, { recursive: true, force: true })
-})
+// Bun evaluates this module once per run, so an `afterAll` registered here
+// would cover only the first test file that imports it, and temp roots made by
+// later files would stay in the OS temp directory. Every test file that
+// imports this harness calls `registerBoundaryCleanup()` at its top level.
+export function registerBoundaryCleanup() {
+  afterAll(() => {
+    shutdownWorker()
+    for (const dir of tempRoots.splice(0)) {
+      try { rmSync(dir, { recursive: true, force: true }) } catch {}
+    }
+  })
+}
 
 export const SYNTH_ROWS = "record_id,patient_name,dob\nFAKE0001,Zed Testperson,1970-01-01\nFAKE0002,Yan Testperson,1971-02-02\n"
 export const NOTEBOOK_WITH_OUTPUT = JSON.stringify({

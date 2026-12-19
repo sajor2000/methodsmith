@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test"
 import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "fs"
 import os from "os"
 import path from "path"
-import { APPROVED, SCHEMA_ONLY, bash, expectAll, guard, helper, pluginRoot, project, py, runGuard, tempDir, tempRoots, verdicts } from "./data-boundary-harness"
+import { APPROVED, SCHEMA_ONLY, bash, expectAll, guard, helper, pluginRoot, project, py, runGuard, tempDir, tempRoots, verdicts, registerBoundaryCleanup } from "./data-boundary-harness"
+
+registerBoundaryCleanup()
 
 const safeRun = path.join(pluginRoot, "scripts", "method-safe-run")
 const indexer = path.join(pluginRoot, "scripts", "method-identifier-index")
