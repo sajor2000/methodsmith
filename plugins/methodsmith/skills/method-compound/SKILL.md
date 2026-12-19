@@ -100,7 +100,7 @@ Tag any memory notes that reach the final doc with "(auto memory [claude])".
 Read `references/research-subagents.md`, then dispatch with the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi; run sequentially where parallel dispatch is unavailable):
 
 - Launch **Context Analyzer**, **Solution Extractor**, and **Related Docs Finder** in parallel (background). Each returns text data only.
-- Then, only if the user opted in, invoke the `method-sessions` skill in foreground for the **Session Historian** using the tight dispatch shape in that reference. `method-sessions` owns bounded extraction and dispatches `method-session-historian` only after scratch files exist.
+- Then, only if the user opted in, load the `method-sessions` skill in foreground for the **Session Historian** using the tight dispatch shape in that reference. `method-sessions` owns bounded extraction and dispatches `method-session-historian` only after scratch files exist.
 
 ### Phase 2: Assembly & Write
 
@@ -155,7 +155,7 @@ Read `references/research-subagents.md`, then dispatch with the platform's subag
 
 ### Phase 2.5: Selective Refresh Check
 
-After writing, read `references/refresh-check.md` to decide whether to load `method-compound-refresh` with a narrow scope, ask, or only recommend it. Never run it before the new learning is written or without an argument unless the user wants a broad sweep.
+After writing, read `references/refresh-check.md` to decide whether to load the `method-compound-refresh` skill with a narrow scope, ask, or only recommend it. Never run it before the new learning is written or without an argument unless the user wants a broad sweep.
 
 ### Discoverability Check
 

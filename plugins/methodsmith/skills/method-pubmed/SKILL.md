@@ -107,10 +107,10 @@ The script already prints `__CE_PUBMED_RESULTS__ csv=<path> n=<count> query=<...
 
 ## Out of scope
 
-- Does not acquire arbitrary PDFs; use `method-evidence-map` for claim-focused lawful full-text verification
+- Does not acquire arbitrary PDFs; load the `method-evidence-map` skill for claim-focused lawful full-text verification
 - Does not extract methods from full text (next: `method-extract`)
 - Does not pool effect sizes (next-next: `method-meta-analysis`)
-- Does not create editable Word citation fields (use `method-citations`)
+- Does not create editable Word citation fields (load the `method-citations` skill)
 - Does not match to a reporting checklist (different skill: `method-checklist`)
 
 ## References

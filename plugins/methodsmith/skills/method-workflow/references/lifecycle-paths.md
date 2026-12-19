@@ -32,7 +32,7 @@ Validate `analysis/research-state.yaml` before treating exploratory findings as 
 
 ## Data-First Planning Invariant
 
-For any project with inspectable data, actual columns and QA evidence come before SAP finalization, coding, or modeling. Load the `method-data-qa` skill in pre-SAP column profile mode as the first data-touching planning step for tabular data, or `method-omics-qc` first for omics data. Use `method-model-choice` after that gate and before SAP finalization whenever the model choice is nontrivial. If no dataset exists yet, `method-plan` must keep variable/model sections provisional and list `method-data-qa` then `method-model-choice` as required next steps before `method-sap-workbook`, `method-sprint`, or `method-work`. Every new SAP must then get the biostatistics-style tabular workbook contract (`Overview`, `Outputs`, `Master Variables`) through `method-sap-workbook` before sprint/work.
+For any project with inspectable data, actual columns and QA evidence come before SAP finalization, coding, or modeling. Load the `method-data-qa` skill in pre-SAP column profile mode as the first data-touching planning step for tabular data, or `method-omics-qc` first for omics data. Load the `method-model-choice` skill after that gate and before SAP finalization whenever the model choice is nontrivial. If no dataset exists yet, `method-plan` must keep variable/model sections provisional and list `method-data-qa` then `method-model-choice` as required next steps before `method-sap-workbook`, `method-sprint`, or `method-work`. Every new SAP must then get the biostatistics-style tabular workbook contract (`Overview`, `Outputs`, `Master Variables`) through `method-sap-workbook` before sprint/work.
 
 ---
 

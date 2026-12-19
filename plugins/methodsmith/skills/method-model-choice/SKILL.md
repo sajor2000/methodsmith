@@ -76,7 +76,7 @@ Do not select the most common model in prior papers by vote. Applied precedent i
 
 ## Ground the Decision
 
-After the candidate decision questions are known, load `method-evidence-map` to acquire the evidence or consume an existing `__CE_EVIDENCE_MAP__` artifact. That skill owns PubMed/Paperclip acquisition; model strategy owns mapping its evidence to model decisions.
+After the candidate decision questions are known, load the `method-evidence-map` skill to acquire the evidence or consume an existing `__CE_EVIDENCE_MAP__` artifact. That skill owns PubMed/Paperclip acquisition; model strategy owns mapping its evidence to model decisions.
 
 ### Evidence access
 

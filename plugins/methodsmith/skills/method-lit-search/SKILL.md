@@ -23,11 +23,11 @@ Choose the narrowest route that satisfies the request. Before calling any search
 
 | Need | Route |
 |---|---|
-| PubMed/MEDLINE search, MeSH expansion, PMIDs, abstracts, or canonical biomedical metadata | Load `method-pubmed` |
-| Claim-to-source synthesis or verification that may require available lawful full text | Load `method-evidence-map` |
-| Structured extraction of methods from selected studies | Load `method-extract` |
-| Effect estimates for pooling or sample-size assumptions | Load `method-meta-analysis` |
-| Editable Word citations, DOI/PMID resolution, or Zotero field delivery | Load `method-citations` |
+| PubMed/MEDLINE search, MeSH expansion, PMIDs, abstracts, or canonical biomedical metadata | Load the `method-pubmed` skill |
+| Claim-to-source synthesis or verification that may require available lawful full text | Load the `method-evidence-map` skill |
+| Structured extraction of methods from selected studies | Load the `method-extract` skill |
+| Effect estimates for pooling or sample-size assumptions | Load the `method-meta-analysis` skill |
+| Editable Word citations, DOI/PMID resolution, or Zotero field delivery | Load the `method-citations` skill |
 | Current guidelines, regulations, software documentation, or non-biomedical sources | Search the web and prefer primary authoritative sources |
 
 If the request spans routes, run the PubMed metadata baseline first, deepen only the selected claims that need full text, and preserve identifiers and query provenance between steps.

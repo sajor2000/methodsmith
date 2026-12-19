@@ -107,8 +107,8 @@ The modal method is reported as context for `method-model-choice`, which selects
 
 - Does not download PDFs or use unauthorized mirrors (full text via open PMC or a connected Paperclip service only)
 - Does not perform formal risk-of-bias or quality appraisal (it records design and obvious bias flags only)
-- Does not pool effect sizes (use the `method-meta-analysis` skill)
-- Does not match the study to a checklist (use the `method-checklist` skill)
+- Does not pool effect sizes (load the `method-meta-analysis` skill)
+- Does not match the study to a checklist (load the `method-checklist` skill)
 
 ## References
 
