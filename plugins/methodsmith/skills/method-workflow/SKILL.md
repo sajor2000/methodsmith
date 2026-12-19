@@ -67,6 +67,10 @@ mCIDE 3.0. Do not infer 3.0 from `mCIDE/` alone or silently apply v2.1.
 **Generic EHR signals** (two or more → observational-study + generic-EHR overlay):
 - cohort, encounter, diagnosis, medication, laboratory, or vital-sign fields in active analysis files
 
+**Area-level signals** (any one → observational-study + small-area overlay; recommend `method-small-area` before SAP planning):
+- every analysis row is a place (community area, tract, ZIP code, district, county) with no person identifier
+- boundary files (`.shp`, `.geojson`, `.gpkg`) beside rate, life-expectancy, or census-indicator tables
+
 **No biomedical signals** → default to Technical / software path without asking and label the route `fallback: no biomedical project evidence`.
 
 ## Phase 1: Detect or Ask Project Type

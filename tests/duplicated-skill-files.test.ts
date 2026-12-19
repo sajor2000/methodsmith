@@ -46,6 +46,7 @@ const EVIDENCE_SKILLS = [
   "method-power", "method-checklist", "method-model-choice", "method-sap",
   "method-plan", "method-cohort", "method-phenotype", "method-omics-qc",
   "method-model-card", "method-review", "method-write", "method-presubmit",
+  "method-small-area",
 ]
 /** method-pubmed owns the E-utilities fallback, so only its fallback line may differ. */
 const OWN_FALLBACK = new Set(["method-pubmed"])
