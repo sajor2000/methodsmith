@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/setup.md"
       - "docs/*.png"
+      - "plugins/methodsmith/skills/*/SKILL.md"
       - "website/**"
       - ".github/workflows/deploy-docs.yml"
   workflow_dispatch:
