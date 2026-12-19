@@ -35,6 +35,7 @@ const EVIDENCE_SKILLS = [
   "method-review",
   "method-write",
   "method-presubmit",
+  "method-small-area",
 ]
 
 // Two PubMed MCP servers are common: the documented default

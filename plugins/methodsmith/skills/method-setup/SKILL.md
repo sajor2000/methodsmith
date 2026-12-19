@@ -1,6 +1,6 @@
 ---
 name: method-setup
-description: "Configures the project-local methodsmith profile: infers the stack, confirms defaults, offers a survey. Use when setting up or reconfiguring the plugin."
+description: "Configures the project-local methodsmith profile. Use when setting up or reconfiguring the plugin."
 argument-hint: "[--locked-down|--no-install]"
 disable-model-invocation: true
 ---

@@ -8,7 +8,7 @@ numbers to their analysis code. Built for clinical statistics, machine learning,
 and meta-analysis. Your team keeps scientific judgment and responsibility for
 the results.
 
-**74 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
+**75 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
 Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
@@ -63,7 +63,7 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Component | Count |
 |-----------|-------|
 | Agents | 53 |
-| Skills | 74 |
+| Skills | 75 |
 
 Publication workflows use shared artifact registries and publication profiles so tables, figures, manuscript packages, registry exports, review packs, and signoff ledgers stay consistent. The initial publication profiles are JAMA and generic biomedical.
 
@@ -190,6 +190,7 @@ templates, data-quality tools, and provisional candidates.
 | `/method-meta-analysis` | Pool effect-size estimates from prior literature (random-effects REML with a Hartung-Knapp CI and a k-1 df prediction interval) into a defensible assumption for `/method-power` |
 | `/method-prereg` | Generate a pre-registration form for OSF, ClinicalTrials.gov, PROSPERO, or AsPredicted from the locked SAP; its validator blocks a draft SAP, unblinded data, and a PROSPERO registration at or past data extraction |
 | `/method-table1` | Generate a publication-ready Table 1 shell, spec, and validation report from the SAP variables catalog; `--design rct\|observational\|descriptive` sets the comparison columns (SMD column for observational comparisons, no baseline p-values for randomized trials) |
+| `/method-small-area` | Plan and check area-level (ecological) studies of neighborhoods, tracts, districts, or counties: rates with intervals, age standardization, small-area life expectancy with standard errors, Arriaga gap decomposition by age and cause, place typologies with stability checks, deviant-area screens, spatial checks, and map rules |
 | `/method-figure` | Create publication figures in R (ggplot2) or Python (matplotlib, Jupyter/Marimo) in a journal-neutral clinical figure style (calibration-in-the-large via an offset model, cumulative incidence under competing risks), and validate figure manifests for source data, code, outputs, captions, alt text, and checklist traceability |
 | `/method-numbers` | Lock every manuscript, Table 1, caption, and abstract number to a registry of aggregates written by R or Python analysis code (`{{num:<id>}}` placeholders), and run a fail-closed gate that traces each number to its SAP output, script commit, and source hash |
 | `/method-journal-select` | Select journals for submitting or transferring a manuscript or abstract: sourced scope fit, PubMed scope-fit evidence, a legitimacy screen on indexing claims, a ranked target with backups, and sourced per-journal author requirements (article type, word limits, required checklist) |

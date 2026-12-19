@@ -1,0 +1,82 @@
+[
+  {
+    "query": "Compute life expectancy for each of our city's 77 community areas from deaths and population by age band, with confidence intervals",
+    "should_trigger": true
+  },
+  {
+    "query": "I want to build a typology of neighborhoods using mortality, overdose, homicide and poverty indicators - how should I cluster the census tracts and check the clusters are stable?",
+    "should_trigger": true
+  },
+  {
+    "query": "Do an Arriaga decomposition of the life expectancy gap between two districts by age and cause of death",
+    "should_trigger": true
+  },
+  {
+    "query": "which of our counties are positive deviants - living longer than their poverty rate predicts?",
+    "should_trigger": true
+  },
+  {
+    "query": "We are comparing neighborhood-level health burden between two cities with different district sizes and time windows. What do we need to watch for?",
+    "should_trigger": true
+  },
+  {
+    "query": "Should I use direct or indirect age standardization for death rates in small ZIP codes with sparse counts?",
+    "should_trigger": true
+  },
+  {
+    "query": "make a choropleth map of tract-level premature mortality and test for spatial autocorrelation",
+    "should_trigger": true
+  },
+  {
+    "query": "Our ecological study links area deprivation to mortality across 300 tracts; draft the limitations and tell me which reporting guideline applies",
+    "should_trigger": true
+  },
+  {
+    "query": "Life expectancy in a neighborhood of 3,500 people jumped 5 years in one year. Is that real?",
+    "should_trigger": true
+  },
+  {
+    "query": "Plan an area-level analysis of which combinations of neighborhood conditions are sufficient for very low life expectancy",
+    "should_trigger": true
+  },
+  {
+    "query": "Build a prediction model for 30-day readmission from patient-level EHR data",
+    "should_trigger": false
+  },
+  {
+    "query": "Define a cohort of adults with sepsis from our encounter tables and write the phenotype",
+    "should_trigger": false
+  },
+  {
+    "query": "Pool the hazard ratios from these twelve trials with a random-effects model",
+    "should_trigger": false
+  },
+  {
+    "query": "Make Table 1 of baseline characteristics for our randomized trial",
+    "should_trigger": false
+  },
+  {
+    "query": "Compute sample size for a two-arm non-inferiority trial with a 10% margin",
+    "should_trigger": false
+  },
+  {
+    "query": "Cluster single-cell RNA-seq data and annotate the cell types",
+    "should_trigger": false
+  },
+  {
+    "query": "Review this pull request for code quality before merge",
+    "should_trigger": false
+  },
+  {
+    "query": "Fit a Cox model with time-varying covariates for individual patients in the registry",
+    "should_trigger": false
+  },
+  {
+    "query": "Search PubMed for randomized trials of naloxone distribution",
+    "should_trigger": false
+  },
+  {
+    "query": "Write the methods section for our diagnostic accuracy study of a chest X-ray classifier",
+    "should_trigger": false
+  }
+]
