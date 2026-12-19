@@ -1,6 +1,6 @@
 ---
 name: method-setup
-description: "Configures the project-local methodsmith profile: infers the stack, confirms defaults, offers a survey. Use when the user asks to set up or reconfigure the plugin."
+description: "Configures the project-local methodsmith profile. Use when setting up or reconfiguring the plugin."
 argument-hint: "[--locked-down|--no-install]"
 disable-model-invocation: true
 ---
@@ -12,7 +12,6 @@ disable-model-invocation: true
 ## Skill Value
 
 - **Problem it solves:** A project needs a usable profile without a long, irrelevant R/Python questionnaire.
-- **Use when:** Starting a project, changing its tools, or checking a corporate/locked-down environment.
 - **Output:** Project-local stack profile, detected-profile summary, health notes, and next workflow.
 - **Ask only if:** Evidence is ambiguous or a choice changes configuration, routing, or scientific scope.
 - **Do not do:** Do not silently select a language, fabricate project evidence, or run package-manager installs in locked-down mode.
@@ -36,7 +35,7 @@ explicit current request.
 
 When the mode is unset in an interactive run, or the user asks to change the boundary or says the model endpoint changed, read `references/sensitive-data-boundary.md` and follow it; it adds the schema-only explainer. In schema-only mode, never read data-file contents during the evidence scan below: use file names, and run the schema helper named in that reference for column headings. Completion evidence: `phi_environment.mode` is saved, or a headless run is proceeding schema-only.
 
-Run the `method-language-detect` skill or apply its rules and retain its handoff:
+Load the `method-language-detect` skill or apply its rules and retain its handoff:
 
 ```text
 __CE_LANG__ primary=<python|r|both|unknown> secondary=<python|r|null> source=<auto|cached|manual>
@@ -152,8 +151,13 @@ For the full set of writable profile fields and their expected shapes, see `refe
 
 Write `.methodsmith/config.local.yaml` under the repository root. Preserve
 the current compatible `stack_profile` structure and include only confirmed,
-non-null values. The optional `stack_profile.inference` record is additive and
-does not require a schema migration:
+non-null values. When the installed Methodsmith plugin version is known (from
+the plugin manifest the user cites, or from a bundled `plugins/methodsmith/`
+tree in a monorepo), set `stack_profile.methodsmith_version` so `/method-sprint`
+can stamp the same value on each sprint open. After a later marketplace update,
+tell the user to run `/method-update` and accept its optional version stamp so
+config stays aligned with the loaded plugin. The optional
+`stack_profile.inference` record is additive and does not require a schema migration:
 
 ```yaml
 stack_profile:

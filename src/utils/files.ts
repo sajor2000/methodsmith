@@ -172,21 +172,6 @@ export function isSafeManagedPath(rootDir: string, candidate: unknown): candidat
 }
 
 /**
- * Resolve a colon-separated command name into a filesystem path.
- * e.g. resolveCommandPath("/commands", "ce:plan", ".md") -> "/commands/ce/plan.md"
- * Creates intermediate directories as needed.
- */
-export async function resolveCommandPath(dir: string, name: string, ext: string): Promise<string> {
-  const parts = name.split(":")
-  if (parts.length > 1) {
-    const nestedDir = path.join(dir, ...parts.slice(0, -1))
-    await ensureDir(nestedDir)
-    return path.join(nestedDir, `${parts[parts.length - 1]}${ext}`)
-  }
-  return path.join(dir, `${name}${ext}`)
-}
-
-/**
  * Destination for files a target writer installs. The default writes
  * straight to disk; an install ledger (`InstallOwnership`) records ownership
  * and backs up user-edited files before replacing them.
@@ -231,11 +216,12 @@ export async function copyDir(sourceDir: string, targetDir: string, writer: File
  */
 /**
  * Guard line injected into converted SKILL.md files whose source skill sets
- * `disable-model-invocation: true`. Non-Claude targets have no native flag for
- * this, so the constraint is carried as an explicit instruction instead of
- * being silently dropped.
+ * `disable-model-invocation: true`. Converted skills carry the constraint as
+ * an explicit instruction so it is never silently dropped. (Codex also has a
+ * native switch, `policy.allow_implicit_invocation: false` in the skill's
+ * `agents/openai.yaml`; see `hasCodexImplicitInvocationOptOut`.)
  */
-export const MANUAL_INVOCATION_GUARD =
+const MANUAL_INVOCATION_GUARD =
   "> **Manual invocation only:** run this skill only when the user explicitly requests it by name. Never auto-invoke it from context or from another skill's instructions."
 
 export async function injectManualInvocationGuard(skillMdPath: string): Promise<void> {

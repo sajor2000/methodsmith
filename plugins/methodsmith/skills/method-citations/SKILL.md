@@ -9,38 +9,35 @@ argument-hint: "[path/to/manuscript.docx or citation request] [optional: --style
 ## Skill Value
 
 - **Problem it solves:** Manuscript citations can be bibliographically plausible but unsupported, or visually correct while being static text that cannot be updated in Word.
-- **Use when:** Adding, auditing, repairing, or packaging citations for a Word manuscript or other editable DOCX deliverable.
 - **Output:** A source-traceable citation ledger and a DOCX whose in-text citations and bibliography remain editable through Zotero fields.
 - **Ask only if:** The manuscript, target citation style, Zotero library, or field-bearing Word master is unavailable and the missing choice changes the deliverable.
 - **Do not do:** Do not invent references, treat static superscripts as editable fields, write unsupported claims from abstracts as full-text findings, or silently mutate a Zotero library.
 
-This skill separates evidence verification from Word field authoring. PubMed is the canonical resolver for PMID, DOI, and bibliographic metadata. Paperclip is the full-text and claim-support layer when available. Zotero owns citation numbering, bibliography records, citation style, and live Word fields. The agent writes the document only after the evidence ledger and field strategy are explicit.
+This skill separates evidence verification from Word field authoring: PubMed resolves PMID, DOI, and bibliographic metadata; Paperclip verifies full-text claim support when available; Zotero owns numbering, bibliography records, citation style, and live Word fields.
 
 ## Required inputs and authority
 
-1. Preserve the supplied original DOCX. Work on a new field-bearing master; never overwrite the source.
-2. Identify the manuscript claims or citation markers that need support. Keep claim text separate from source metadata.
-3. Confirm the target style and whether the document uses numeric, author-date, footnote, or journal-specific citations.
-4. Confirm access to a Zotero library and the Word/Zotero integration. If Zotero fields cannot be created or verified, stop before claiming an editable citation deliverable.
+1. Preserve the original DOCX; edit only a new field-bearing master.
+2. Separate manuscript claims or citation markers from source metadata.
+3. Confirm the target style (numeric, author-date, footnote, or journal-specific).
+4. Confirm Zotero library and Word/Zotero integration access; stop before claiming an editable deliverable if live fields cannot be created or verified.
 
 Authority order:
 
-1. The manuscript and author-approved claim list define what needs citation.
-2. PubMed MCP resolves and verifies structured biomedical metadata.
-3. Paperclip full text verifies whether the source actually supports the claim.
-4. Zotero fields own the editable Word citation and bibliography representation.
+1. Manuscript and author-approved claims define what needs citation.
+2. PubMed MCP resolves structured biomedical metadata.
+3. Paperclip full text verifies claim support.
+4. Zotero fields own editable Word citations and the bibliography.
 5. A formatted citation string is a display/check artifact, never a substitute for a live field.
 
 ## Zotero and Word prerequisites
 
-For an editable DOCX, confirm all of the following before insertion:
+Before inserting into an editable DOCX, confirm:
 
-- Zotero Desktop is installed and open, the intended library (including group library) is visible and synced, and the Word plugin is enabled.
-- The Zotero Word add-in is available in the host copy of Microsoft Word or LibreOffice and can insert a test field.
-- The requested Zotero citation style is installed and selected.
-- The intended Zotero library and item permissions are known; changing records, attachments, or library membership requires explicit user approval.
+- Zotero Desktop is open, the target personal or group library is visible and synced, and the Word/LibreOffice plugin is enabled and can insert a test field.
+- The requested citation style is installed and selected, and library permissions are known (modifying Zotero records or membership requires explicit approval).
 
-Methodsmith does not install or authenticate Zotero, Zotero Browser Connector, Zotero Word integration, or Word. A document connector or host tool may expose the item picker but cannot prove fields are live unless Zotero Desktop refreshes the result and the field structure is inspected.
+Methodsmith never installs or authenticates Zotero or Word. Picker access alone cannot prove live fields without a Zotero Desktop refresh and structural field inspection.
 
 ## Evidence access
 
@@ -54,17 +51,15 @@ Before any literature lookup, read `references/evidence-access.md` (PubMed and P
 
 **MCP egress (every mode):** send PubMed, Paperclip, and other MCP or web tools only search terms, MeSH terms, PMIDs, DOIs, and titles, never data values, identifiers, row text, or data files; an endpoint approval does not cover third-party services.
 
-When a connected PubMed MCP server is available, use it rather than guessing or relying on a static web citation. Two servers are common; call by purpose with whichever spelling is connected:
+Use a connected PubMed MCP server rather than guessing or relying on static web strings (call by purpose using whichever server spelling is connected):
 
-- Search (`pubmed_search_articles` or `search_articles`) for a research question or claim cluster (query built from the claim's PICO terms; no manuscript data values).
-- Partial reference to PMID (`pubmed_lookup_citation` or `lookup_article_by_citation`) for an author/journal/year/volume/page fragment.
-- Metadata by PMID (`pubmed_fetch_articles` or `get_article_metadata`) after selecting PMIDs, to obtain the canonical title, authors, journal, year, and DOI; `pubmed_convert_ids` or `convert_article_ids` to fill a missing PMCID or DOI.
-- Full text (`pubmed_fetch_fulltext`, or `get_copyright_status` then `get_full_text_article` for open PMC) to read the claim-relevant passage; cite PubMed and include the DOI.
-- `pubmed_format_citations` (default server only) renders a citation string to check the requested style for display. It never creates the Word field, and other connectors have no formatter.
+- Search (`pubmed_search_articles` or `search_articles`) from PICO terms (never manuscript data values).
+- Partial reference to PMID (`pubmed_lookup_citation` or `lookup_article_by_citation`) for author/journal/year/page fragments.
+- Metadata (`pubmed_fetch_articles` or `get_article_metadata`) for canonical title, authors, journal, year, and DOI; `pubmed_convert_ids` or `convert_article_ids` for missing PMCID/DOI.
+- Full text (`pubmed_fetch_fulltext`, or `get_copyright_status` then `get_full_text_article` for open PMC) for claim passages; cite PubMed with DOI.
+- `pubmed_format_citations` (default server only) for display checks only; Zotero applies deliverable citation style when inserting fields.
 
-Citation style (Vancouver, APA, journal-specific) in the deliverable is applied by Zotero when the field is inserted, never by an MCP formatter or a hand-typed string.
-
-Record PMID, PMCID when present, DOI, title, authors, journal, year, query or lookup input, and a ledger status of `verified` (metadata confirmed by the metadata, citation-lookup, or ID-conversion tool above) or `unverified`. If PubMed MCP is unavailable, use the repository's `method-pubmed` workflow or an approved NCBI fallback and label the provenance accordingly.
+Record PMID, PMCID, DOI, title, authors, journal, year, query/lookup input, and `verified` or `unverified` ledger status. Without PubMed MCP, load the `method-pubmed` skill or an approved NCBI fallback and label provenance.
 
 ### 2. Verify claim support with Paperclip
 
@@ -79,7 +74,7 @@ Paperclip evidence strengthens source support; it does not replace PubMed identi
 
 ### 3. Create the citation ledger
 
-Create a local ledger beside the manuscript package, for example `manuscript/citations/citation-ledger.json` or `analysis/citations/citation-ledger.json`. Each record must include:
+Create a local ledger beside the manuscript package, for example `manuscript/citations/citation-ledger.json` or `analysis/citations/citation-ledger.json`. Use a top-level `records` array (alias: `citations`) for claim rows; optional top-level `literature` holds cached abstracts for snippet gates. Each record must include:
 
 - stable key and manuscript location;
 - claim text or claim summary;
@@ -102,22 +97,32 @@ SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
 python3 "$SKILL_DIR/scripts/verify_references.py" audit path/to/bibliography.bib --out qc/reference_audit.json
 ```
 
-If `python3` is unavailable, probe `python` then `py`; if none is available, resolve a sample of identifiers through the PubMed MCP metadata tools in step 1 and report the sweep as `unverified`, never as passed.
+If `python3` is unavailable, probe `python` then `py`; otherwise spot-check identifiers via PubMed MCP and report `unverified`, never passed.
 
-The script resolves every DOI through CrossRef then OpenAlex and every PMID through PubMed, then classifies each entry:
+The script resolves DOIs (CrossRef then OpenAlex) and PMIDs (PubMed) into:
 
-- `OK` — the identifier resolves and the claimed title, year, and first author match;
-- `MISMATCH` — the identifier resolves but a claimed field differs; the record's true values travel in the report for the author to compare;
-- `UNVERIFIED` — no identifier, or no record could be fetched; carry that status into the ledger, never a silent OK;
-- `FABRICATED` — the DOI or PMID was not found by the consulted resolvers (legacy wire label; not proof of fabrication or search completeness). Such a reference blocks delivery: the script exits 2.
+- `OK` — identifier resolves and claimed title, year, and first author match;
+- `MISMATCH` — identifier resolves but a claimed field differs (resolved values are reported);
+- `UNVERIFIED` — no identifier or lookup unavailable (keep unverified in the ledger, never OK);
+- `FABRICATED` — identifier not found by consulted resolvers (legacy wire label, not proof of fabrication; exits 2 and blocks delivery).
 
-Entries parsed from free prose carry a guessed title and year, so the script compares their identifier only and attaches the resolved record for a human to compare; do not mark such an entry MISMATCH on the parser's guess. Their `identity_status` stays `unverified` until that human comparison happens.
+Free-prose entries carry guessed titles/years, so only identifiers are compared and `identity_status` stays `unverified` until human comparison. Pass `--lookup-cache <file>` to cache lookups, `--offline` to classify from cache only, and `--strict` to also exit 2 on `MISMATCH`.
 
-Use `--lookup-cache <file>` to reuse or record lookups across runs, and `--offline` to classify from a populated cache when the network is unavailable. Add `--strict` to also fail on MISMATCH.
+Merge `FABRICATED` and `MISMATCH` findings into the ledger before Zotero insertion and stop for author review. When an entry contains both DOI and PMID, both identifiers must resolve to the same work; conflicting records or an unresolvable paired identifier block insertion and must never be repaired by guesswork.
 
-Merge the audit's `FABRICATED` and `MISMATCH` findings into the ledger before any Zotero insertion, and stop for author review on every finding.
+### 5. Gate abstract snippets against cached text
 
-When an entry contains both DOI and PMID, both identifiers must resolve. A DOI and PMID that point to different or contradictory records are a mismatch, even if each identifier exists. Never repair the conflict by guesswork.
+When a ledger record or exploratory `analysis/research-state.yaml` finding cites an abstract with a `snippet` quote, verify the quote appears in the cached abstract before delivery. This is offline: it does not call PubMed.
+
+```bash
+SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
+python3 "$SKILL_DIR/scripts/verify_references.py" audit-snippets --ledger manuscript/citations/citation-ledger.json --out qc/snippet_audit.json
+python3 "$SKILL_DIR/scripts/verify_references.py" audit-snippets --research-state analysis/research-state.yaml
+```
+
+Statuses: `verified` and `verified_normalized` pass; `mismatch` fails (exit 2); `unchecked` means the PMID is missing from the literature cache or the abstract field is empty — add the abstract to the ledger `literature` array or to `research-state.yaml` `literature` before citing. Use `--strict` to also fail on `unchecked`.
+
+For exploratory work, run the same command after updating findings; `/method-research-state` also validates snippets when its bundled validator runs.
 
 ## Editable Word workflow
 
@@ -125,7 +130,7 @@ Use the document-editing workflow available in the host environment for DOCX man
 
 1. Copy the original DOCX to a new field-bearing master before edits.
 2. Resolve each supported PMID/DOI to the corresponding Zotero item; deduplicate by DOI, PMID, and normalized title/year before insertion.
-   Before insertion, compare DOI, PMID, title, year, first author, and venue to the candidate Zotero item. Stop if the item identity is ambiguous or if no exact, human-confirmed match is available; do not select a merely plausible item.
+   Before insertion, compare DOI, PMID, title, year, first author, and venue to the candidate Zotero item. Stop if the Zotero item identity is ambiguous or if no exact, human-confirmed match is available; do not select a merely plausible item.
 3. Insert citations through Zotero's Word integration so the in-text citation and bibliography are live Zotero fields. Let Zotero own numbering, bibliography ordering, and style.
 4. Never type numeric superscripts, author-date strings, or a bibliography as the final citation representation. Those may appear only in a temporary review artifact or a flattened derivative explicitly labeled static.
 5. Refresh Zotero fields and verify that every inserted citation has a field code, a Zotero item association, and a bibliography entry.
@@ -156,7 +161,7 @@ __CE_CITATION_LEDGER__ path=<ledger-path> docx=<field-bearing-master> style=<sty
 
 | Condition | Response |
 |---|---|
-| PubMed MCP unavailable | Use `method-pubmed` or an approved NCBI fallback and label provenance; do not fabricate a PMID. |
+| PubMed MCP unavailable | Load the `method-pubmed` skill or an approved NCBI fallback and label provenance; do not fabricate a PMID. |
 | Audit script cannot run | Probe `python3`, `python`, `py`; if none is available, spot-check identifiers through PubMed MCP and report `unverified`, never `passed`. |
 | Paperclip unavailable | Continue with PubMed abstract or open PMC full-text evidence only and label each claim at the level read. |
 | Zotero item missing | Add an unresolved ledger record and ask the author to select or import the item; do not create a fake field. |
@@ -177,4 +182,4 @@ __CE_CITATION_LEDGER__ path=<ledger-path> docx=<field-bearing-master> style=<sty
 
 Record identity status separately from support for each manuscript claim. The verifier's additive `identity_status`, `claim_support` and `access_level` fields distinguish metadata checks from evidence review. Its legacy `FABRICATED` wire label means identifier not found by consulted resolvers; it does not prove fabrication or search completeness. A real DOI may still support the wrong claim. Record the consulted passage/location, source version, access level (metadata-only, abstract-only or full-text), and supported/unsupported/unverified outcome in the citation ledger. Abstract-only access cannot verify full-text-dependent claims; never invent a quotation.
 
-Use `method-study` for one manuscript master and explicit source/export digests. Never flatten Zotero fields in the master. Quarto CSL rendering does not guarantee editable Zotero fields. Structural DOCX checks and actual Zotero Refresh are distinct; leave the application check pending when unavailable. Preserve external edits and reconcile them before regeneration.
+Load the `method-study` skill for one manuscript master and explicit source/export digests. Never flatten Zotero fields in the master. Quarto CSL rendering does not guarantee editable Zotero fields. Structural DOCX checks and actual Zotero Refresh are distinct; leave the application check pending when unavailable. Preserve external edits and reconcile them before regeneration.

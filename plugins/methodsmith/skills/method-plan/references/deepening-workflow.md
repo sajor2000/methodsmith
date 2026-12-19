@@ -134,16 +134,16 @@ Use fully-qualified agent names inside Task calls.
 **System-Wide Impact**
 - `method-architecture-strategist` for cross-boundary effects, interface surfaces, and architectural knock-on impact
 - Add the specific specialist that matches the risk:
-  - `method-performance-oracle` for scalability, latency, throughput, and resource-risk analysis
-  - `method-security-sentinel` for auth, validation, exploit surfaces, and security boundary review
+  - `method-performance-reviewer` (planning review mode — evaluate proposed scalability, latency, throughput, and unmeasured scaling risks without requiring diff evidence)
+  - `method-security-reviewer` (planning review mode — evaluate proposed auth, ownership, validation, exploit surfaces, and security boundary gaps without requiring diff evidence)
   - `method-data-mapping-reviewer` for persistent data mappings, consistency, and data lifecycle risks
 
 **Risks & Dependencies / Operational Notes**
 - Use the specialist that matches the actual risk:
-  - `method-security-sentinel` for security, auth, privacy, and exploit risk
+  - `method-security-reviewer` (planning review mode — evaluate proposed security, auth, ownership, privacy, and exploit risks without requiring diff evidence)
   - `method-data-mapping-reviewer` for persistent data safety, mappings, constraints, and transformation risk
   - `method-reliability-reviewer` for rollout checks, rollback planning, and operational verification
-  - `method-performance-oracle` for capacity, latency, and scaling concerns
+  - `method-performance-reviewer` (planning review mode — evaluate proposed capacity, latency, and unmeasured scaling concerns without requiring diff evidence)
 
 **Agent Prompt Shape:**
 
@@ -186,7 +186,7 @@ Refer to the echoed absolute path as `<scratch-dir>` throughout the rest of this
 
 ## 5.3.6 Run Targeted Research
 
-Launch the selected agents in parallel using the execution mode chosen above. If the current platform does not support parallel dispatch, run them sequentially instead. Omit the `mode` parameter when dispatching so the user's configured permission settings apply.
+Launch the selected agents in parallel using the execution mode chosen above. Start each sub-agent with a fresh context window, not a fork of this conversation. If the current platform does not support parallel dispatch, run them sequentially instead. Omit the `mode` parameter when dispatching so the user's configured permission settings apply.
 
 Prefer local repo and institutional evidence first. Use external research only when the gap cannot be closed responsibly from repo context or already-cited sources.
 

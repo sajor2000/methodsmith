@@ -181,6 +181,12 @@ export const STALE_AGENT_NAMES = [
   "spec-flow-analyzer",
   "testing-reviewer",
   "web-researcher",
+
+  // Retired duplicate agents (replaced by method-performance-reviewer / method-security-reviewer)
+  "ce-performance-oracle",
+  "ce-security-sentinel",
+  "method-performance-oracle",
+  "method-security-sentinel",
 ]
 
 /** Old prompt wrapper names (we no longer generate workflow prompts). */
@@ -353,6 +359,18 @@ const LEGACY_ONLY_AGENT_DESCRIPTIONS: Record<string, string> = {
     "Systematically reproduces and validates bug reports to confirm whether reported behavior is an actual bug. Use when you receive a bug report or issue that needs verification.",
   "lint":
     "Use this agent when you need to run linting and code quality checks on Ruby and ERB files. Run before pushing to origin.",
+  "performance-oracle":
+    "Analyzes code for performance bottlenecks, algorithmic complexity, database queries, memory usage, and scalability. Use after implementing features or when performance concerns arise.",
+  "ce-performance-oracle":
+    "Analyzes code for performance bottlenecks, algorithmic complexity, database queries, memory usage, and scalability. Use after implementing features or when performance concerns arise.",
+  "method-performance-oracle":
+    "Analyzes code for performance bottlenecks, algorithmic complexity, database queries, memory usage, and scalability. Use after implementing features or when performance concerns arise.",
+  "security-sentinel":
+    "Performs security audits for vulnerabilities, input validation, auth/authz, hardcoded secrets, and OWASP compliance. Use when reviewing code for security issues or before deployment.",
+  "ce-security-sentinel":
+    "Performs security audits for vulnerabilities, input validation, auth/authz, hardcoded secrets, and OWASP compliance. Use when reviewing code for security issues or before deployment.",
+  "method-security-sentinel":
+    "Performs security audits for vulnerabilities, input validation, auth/authz, hardcoded secrets, and OWASP compliance. Use when reviewing code for security issues or before deployment.",
 }
 // rebrand:keep-end
 

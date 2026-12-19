@@ -1,6 +1,6 @@
 ---
 name: method-adversarial-review
-description: "Challenges a high-stakes analysis diff or plan with an adversarial pass and, when available, a cross-model (Claude/Codex) reviewer. Use when the user asks for an adversarial or cross-model review."
+description: "Challenges a high-stakes analysis diff or plan with an adversarial pass and a cross-model reviewer when available. Use when the user asks for an adversarial or cross-model review."
 argument-hint: "[target:auto|code|plan] [peer:auto|claude|codex|local] [depth:quick|auto|deep] [diff base, PR URL, or plan path]"
 ---
 
@@ -9,7 +9,6 @@ argument-hint: "[target:auto|code|plan] [peer:auto|claude|codex|local] [depth:qu
 ## Skill Value
 
 - **Problem it solves:** A single harness can share the same blind spots as the author; an independent peer review challenges failure modes and load-bearing assumptions.
-- **Use when:** The user asks for adversarial code review, adversarial plan review, an independent Claude/Codex review, or a high-consequence pre-merge challenge.
 - **Output:** A read-only synthesis with local and peer coverage, evidence-backed findings, disagreements, residual risks, and verification gaps.
 - **Ask only if:** Target selection is ambiguous, the active harness cannot be inferred for `peer:auto`, or a named peer is unavailable (retry later or continue local-only).
 - **Do not do:** Do not edit the target, install MCP servers, expose credentials, or report a peer review that did not run.

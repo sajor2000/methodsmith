@@ -9,11 +9,10 @@ argument-hint: "[path to optimization spec YAML, or describe the optimization go
 ## Skill Value
 
 - **Problem it solves:** Optimization work drifts when success metrics, samples, judges, and stopping criteria are unclear.
-- **Use when:** The user wants to optimize a prompt, workflow, model behavior, or scored process.
 - **Output:** An optimization spec, scored iterations, winning candidate, and residual risks.
 - **Ask only if:** Only when objective, sample set, scoring rubric, or acceptable tradeoff is unclear, or at the resume, baseline-approval, new-dependency, and wrap-up decision points.
 - **Do not do:** Do not optimize without a measurable target or representative cases.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 ## Data Science Guardrails
 
@@ -156,7 +155,7 @@ If no hypotheses remain or none are runnable, go to Phase 4.
 
 `serial` mode runs one experiment to completion before selecting the next; `parallel` mode dispatches the full batch concurrently. Fill `references/experiment-prompt-template.md` with: iteration and spec name; hypothesis and category; current best and baseline metrics; mutable and immutable scope; constraints and approved dependencies; the last 10 experiments as concise summaries.
 
-**Worktree backend:** create the worktree with `experiment-worktree.sh create` (`optimize-exp/<spec_name>/exp-<NNN>`), apply port parameterization if configured (env vars for the measurement script), then dispatch a subagent with the filled prompt in that worktree:
+**Worktree backend:** create the worktree with `experiment-worktree.sh create` (`optimize-exp/<spec_name>/exp-<NNN>`), apply port parameterization if configured (env vars for the measurement script), then dispatch a fresh context subagent (not a fork) with the filled prompt in that worktree:
 
 ```bash
 SKILL_DIR="<absolute path of the directory containing this SKILL.md>";

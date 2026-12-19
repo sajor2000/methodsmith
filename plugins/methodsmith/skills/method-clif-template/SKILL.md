@@ -9,7 +9,6 @@ argument-hint: "[init <empty-directory> | audit [project-directory]] [--version 
 ## Skill Value
 
 - **Problem it solves:** New CLIF projects need a consistent, consortium-readable structure without accidentally copying PHI, weakening output controls, or mixing dictionary families.
-- **Use when:** Creating a new CLIF analysis repository from the official template or auditing an existing template-derived project.
 - **Output:** An initialized project skeleton or a structural audit with explicit readiness and remediation findings.
 - **Ask only if:** The requested destination, CLIF/mCIDE family, or intent to replace a non-empty directory is ambiguous.
 - **Do not do:** Do not clone into a non-empty directory, copy clinical tables, infer a CLIF version, or place row-level data in shared output paths.
@@ -46,4 +45,4 @@ Check and report each item as pass, warning, or block:
 
 An audit does not certify data quality, cohort validity, disclosure safety, or consortium approval. Route those questions to `method-data-qa`, the study SAP, `method-signoff`, and the responsible CLIF POC.
 
-This audit covers template structure only. For a full repository audit that also checks dependency pins, config keys, `clifpy` usage and reimplementations, timezone handling, export gates, and reproducibility, use `method-clif-audit`.
+This audit covers template structure only. For a full repository audit that also checks dependency pins, config keys, `clifpy` usage and reimplementations, timezone handling, export gates, and reproducibility, load the `method-clif-audit` skill.

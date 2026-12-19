@@ -10,7 +10,6 @@ argument-hint: "[optional: --off]"
 ## Skill Value
 
 - **Problem it solves:** Setup and workflow routing need repo evidence before asking users about language preference.
-- **Use when:** Another skill needs language evidence, or the user asks what stack the repo appears to use.
 - **Output:** __CE_LANG__ with primary, secondary, and source fields.
 - **Ask only if:** No user question normally; detection is evidence-only.
 - **Do not do:** Do not treat detection as final user preference when later IDE or explicit user choices narrow the stack.
@@ -71,4 +70,4 @@ If no reliable signals are found:
 
 ## References
 
-@./references/detection-rules.md — Signal weights, thresholds, and tie-break rules
+- `references/detection-rules.md` — Signal weights, thresholds, and tie-break rules; read on every classification run.

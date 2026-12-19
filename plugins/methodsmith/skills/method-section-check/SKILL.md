@@ -8,7 +8,6 @@ description: "Keeps Methods, Results, legends, and table footnotes factual, movi
 ## Skill Value
 
 - **Problem it solves:** Methods and Results often acquire justification, caveats, or interpretation that belongs in Discussion.
-- **Use when:** Drafting, editing, or auditing Methods, Results, figure legends, or table footnotes.
 - **Output:** A factual, past-tense section or a red-flag audit with required move-to-Discussion fixes.
 - **Ask only if:** Section boundaries or the difference between a reported fact and an interpretation is unclear.
 - **Do not do:** Do not retain retrospective or unsupported methodological justification, explain why results occurred, or soften a required section-discipline fix; preserve required or prespecified methodological rationale.
@@ -63,4 +62,4 @@ Legends and footnotes follow Results rules, not Discussion rules — they are th
 4. Re-read the section once more with the red-flag list open. Zero unsupported matches is the bar, not "fewer" matches; a match that states required or prespecified rationale stays.
 5. Only after this pass is a Methods or Results draft ready to hand to an author. This step is mandatory, not optional, and applies even to sections the user has not explicitly asked you to audit — audit by default whenever you produce or edit Methods/Results text.
 
-For the full pre-delivery gate across the whole manuscript (Methods/Results discipline plus voice plus AI-tell removal), use `method-presubmit`.
+For the full pre-delivery gate across the whole manuscript (Methods/Results discipline plus voice plus AI-tell removal), load the `method-presubmit` skill.

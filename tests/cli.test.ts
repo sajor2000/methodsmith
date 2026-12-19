@@ -205,6 +205,8 @@ describe("CLI", () => {
     const agents = await fs.readFile(path.join(piHome, "AGENTS.md"), "utf8")
     expect(agents).toContain("pi-subagents")
     expect(agents).toContain("pi-ask-user")
+    expect(agents).toContain("never repeat the unchanged")
+    expect(await exists(path.join(piHome, "extensions", "methodsmith-ask-user-guard.ts"))).toBe(true)
   })
 
   test("install rejects native marketplace-only plugin targets", async () => {

@@ -10,11 +10,10 @@ argument-hint: "<design>, optional: --effect-size <value> --alpha 0.05 --power 0
 ## Skill Value
 
 - **Problem it solves:** Studies often proceed without transparent detectable-effect, alpha, power, attrition, or endpoint assumptions.
-- **Use when:** The user asks for power, sample size, detectable effect, feasibility, or SAP power section support.
 - **Output:** Power assumptions and calculation summary with inputs, limitations, and SAP handoff.
 - **Ask only if:** Only when design, endpoint type, effect scale, allocation, variance, or event rate is missing.
 - **Do not do:** Do not guarantee feasibility when data availability or assumptions are uncertain.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Wraps the standard power calculations behind a single command. Produces a script (so the calculation is reproducible), a sensitivity sweep (so the answer doesn't pretend to be more precise than it is), and a SAP-ready write-up.
 
@@ -66,7 +65,8 @@ When `__CE_EFFECT_SIZE__` is absent and `--effect-size` is also absent, ask the 
 | Cluster RCT (parallel) | design effect, unequal-size correction | `clusterPower` | manual (formula in cheatsheet) |
 | Stepped-wedge cluster RCT | Hussey-Hughes | `swCRTdesign::swPwr` | manual |
 | Mixed-effects (longitudinal) | Liu/Liang | `longpower` | manual |
-| Prediction model (development) | Riley criteria (EPV >= 10 alone is too lenient) | `pmsampsize::pmsampsize` | manual |
+| Prediction model (development) | Riley criteria (EPV >= 10 alone is too lenient) | `pmsampsize::pmsampsize` | `pmsampsize` (PyPI port; verify against the R output) |
+| Prediction model (external validation or evaluation) | Riley precision criteria for O:E, calibration slope, c-statistic, and net benefit (binary outcome) | `pmvalsampsize::pmvalsampsize` (`scripts/pmvalsampsize_runner.R`) | `pmvalsampsize` PyPI port, binary outcomes (`scripts/pmvalsampsize_runner.py`) |
 | Diagnostic accuracy | exact binomial CI on sens/spec | `MKmisc` or hand-roll | `statsmodels.stats.proportion.proportion_confint` |
 | Non-inferiority | one one-sided test against margin M, prespecified α (often 0.025 in confirmatory clinical NI) | `pwr::pwr.t.test(d = (M + true_diff)/sd, sig.level = alpha, alternative = "greater")` | `TTestIndPower(..., alternative="larger")` |
 | Equivalence | TOST, prespecified α at each margin; framework-specific CI = 100(1-2α)% | `TOSTER::power_t_TOST` (replaces deprecated `powerTOSTtwo`) | manual (formula in cheatsheet); statsmodels `ttost_ind` analyses but has no TOST power solver |
@@ -85,7 +85,7 @@ Write to `analysis/power/<design>-<date>.R` or `.py`. Include:
 
 Execute the script (or print it for manual run). Capture stdout to `analysis/power/<design>-<date>.log`. Save the sweep table to `analysis/power/<design>-<date>-sweep.csv` and the plot to `<design>-<date>.png`.
 
-Completion check: recompute the point estimate with the closed-form formula in `references/formula-cheatsheet.md` for the same test and assumptions as the script. For a t-test, add `z_{1-alpha/2}^2 / 4` per arm to the z formula first (the uncorrected z formula is 4% low at d = 0.8 and 15% low at d = 1.5; the corrected one is within 2% of `power.t.test` up to d = 1.5). Script and formula must agree within 2%; otherwise stop and report the discrepancy. Round every N up (`ceiling`) at each step: per arm, then total, then dropout inflation.
+Completion check (all designs except external validation): recompute the point estimate with the closed-form formula in `references/formula-cheatsheet.md` for the same test and assumptions as the script. For a t-test, add `z_{1-alpha/2}^2 / 4` per arm to the z formula first (the uncorrected z formula is 4% low at d = 0.8 and 15% low at d = 1.5; the corrected one is within 2% of `power.t.test` up to d = 1.5). Script and formula must agree within 2%; otherwise stop and report the discrepancy. Round every N up (`ceiling`) at each step: per arm, then total, then dropout inflation.
 
 ### Step 4: Write the SAP-6 paragraph
 
@@ -100,7 +100,7 @@ across d = 0.30 to d = 0.50 yields required total N from 128 to 352 before attri
 No interim efficacy or sample-size re-estimation analysis is planned.
 ```
 
-Reference the prior literature explicitly by PMID/DOI with the level read so the assumption is auditable, and label every remaining default (dropout, ICC, allocation) as an assumption. Choose the target difference as both clinically important and realistic (DELTA2 guidance, Cook et al. BMJ 2018;363:k3750, PMID 30560792); published effects are selected, so a pooled literature estimate may overstate the benefit (for a protective HR, the realistic target is closer to 1). Do not promise an interim look or sample-size re-estimation: any adaptation needs a prespecified, type-I-error-controlling design (route to `method-trial-design` for two-arm group-sequential designs).
+Reference the prior literature explicitly by PMID/DOI with the level read so the assumption is auditable, and label every remaining default (dropout, ICC, allocation) as an assumption. Choose the target difference as both clinically important and realistic (DELTA2 guidance, Cook et al. BMJ 2018;363:k3750, PMID 30560792); published effects are selected, so a pooled literature estimate may overstate the benefit (for a protective HR, the realistic target is closer to 1). Do not promise an interim look or sample-size re-estimation: any adaptation needs a prespecified, type-I-error-controlling design (load the `method-trial-design` skill for two-arm group-sequential designs).
 
 ### Step 5: Emit signal
 
@@ -117,6 +117,14 @@ SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
 Rscript "$SKILL_DIR/scripts/pmsampsize_runner.R" --type b --csrsquared 0.15 --parameters 30 --prevalence 0.18 --out analysis/power/prediction-model-sample-size.md
 ```
 
+For external validation of a binary-outcome model, run `scripts/pmvalsampsize_runner.R` (CRAN `pmvalsampsize`) or `scripts/pmvalsampsize_runner.py` (PyPI `pmvalsampsize`) the same way; each emits `design=prediction-model-validation` and `n_per_arm=null`. Pass confidence-interval widths, not standard errors. The completion check for this design is different: the reported minimum equals the largest of the criterion rows; the O/E row agrees with `n = (1 - prevalence) / (prevalence * SE^2)` (the runner prints this check); and, when both languages are available, the two runners agree within 1% on the binding criterion. If they disagree, stop and report it.
+
+```bash
+SKILL_DIR="<absolute path of the directory containing this SKILL.md>";
+Rscript "$SKILL_DIR/scripts/pmvalsampsize_runner.R" --prevalence 0.43 --cstatistic 0.77 --lpbeta 1.33,1.75 --oeciwidth 0.12 --csciwidth 0.30 --cstatciwidth 0.10 --out analysis/power/prediction-model-validation-sample-size.md
+python3 "$SKILL_DIR/scripts/pmvalsampsize_runner.py" --prevalence 0.43 --cstatistic 0.77 --lpbeta 1.33,1.75 --oeciwidth 0.12 --csciwidth 0.30 --cstatciwidth 0.10 --out analysis/power/prediction-model-validation-sample-size.md
+```
+
 The sweep templates listed under References are starting points: copy one to `analysis/power/`, edit `params`, and run it from the project root. Neither installs anything: the R template stops if `pwr` or `ggplot2` is missing, and the Python one stops if `matplotlib numpy pandas statsmodels` are missing. Install only with the user's approval.
 
 ## What this skill does NOT do
@@ -129,6 +137,5 @@ The sweep templates listed under References are starting points: copy one to `an
 
 ## References
 
-@./references/formula-cheatsheet.md
-
-Sweep templates (copy, edit `params`, run from the project root): `references/sensitivity-sweep-template.R`, `references/sensitivity-sweep-template.py`.
+- `references/formula-cheatsheet.md` — closed-form sample-size and power formulas; read when deriving or auditing hand calculations.
+- Sweep templates (copy, edit `params`, run from the project root): `references/sensitivity-sweep-template.R`, `references/sensitivity-sweep-template.py`.

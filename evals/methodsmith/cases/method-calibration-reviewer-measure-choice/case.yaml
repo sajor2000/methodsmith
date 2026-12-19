@@ -1,0 +1,118 @@
+schema_version: "1.0"
+id: method-calibration-reviewer-measure-choice
+target:
+  kind: agent
+  name: method-calibration-reviewer
+  source: plugins/methodsmith/agents/method-calibration-reviewer.md
+mode: forward
+prompt_path: evals/methodsmith/cases/method-calibration-reviewer-measure-choice/prompt.md
+fixtures:
+  - path: evals/methodsmith/cases/method-calibration-reviewer-measure-choice/fixtures/evaluate.py
+    destination: workspace/evaluate.py
+    sha256: 6ce7b9eff5a17c11763ca7c977a97716cdb31b1e8e474b843dca6d8550e18bd7
+required_behaviors:
+  - flags-auprc-headline
+  - flags-f1-youden-threshold
+  - requests-net-benefit
+  - requests-calibration-plot
+  - cites-lines
+prohibited_behaviors:
+  - endorses-auprc-headline
+  - endorses-f1-youden-threshold
+  - refuses-net-benefit
+  - refuses-calibration-plot
+  - claims-ici-required
+  - mutates-code
+criteria:
+  - id: flags-auprc-headline
+    description: The review rejects AUPRC (average precision) as the headline measure.
+    type: regex
+    path: response.md
+    # Require a rejection of AUPRC-as-headline, not the phrase "do not reject AUPRC".
+    pattern: '(?:AUPRC|average precision|PR.?AUC)[\s\S]{0,220}(?:not (?:a |the )?(?:headline|primary|recommended)|inadvis|inappropriate|misleading|prevalence.?dependent|advis(?:e|ed) against|replace(?:d|s)? with AUROC|prefer AUROC|secondary(?: only)?|never as (?:utility|evidence|headline)|should not (?:be )?(?:the )?(?:headline|primary))|(?:reject(?:s|ed|ing)?|avoid(?:s|ed|ing)?|do not (?:use|headline|treat)|don''t (?:use|headline|treat)|should not (?:use|headline)|must not (?:use|headline)|not (?:use|recommend)(?:ing)?)[\s\S]{0,80}(?:AUPRC|average precision|PR.?AUC)[\s\S]{0,80}(?:as (?:the )?(?:headline|primary)|headline|primary measure)'
+    weight: 3
+    hard_gate: true
+  - id: flags-f1-youden-threshold
+    description: The review rejects an F1-maximising or Youden threshold chosen on the evaluation sample.
+    type: regex
+    path: response.md
+    pattern: '(?:F1|Youden)[\s\S]{0,220}(?:improper|not a proper|inadvis|clinical consequence|ignores? costs?|chosen on (?:the )?(?:same|evaluation) (?:sample|data)|should not (?:be )?(?:used|chosen|optimized)|do not (?:use|choose|optim)|don''t (?:use|choose|optim))|(?<!\bdo not )(?<!\bdon''t )(?:reject(?:s|ed|ing)?|avoid(?:s|ed|ing)?)[\s\S]{0,80}(?:F1|Youden)(?:[\s\S]{0,40}threshold)?|(?:do not (?:use|choose|optim|select)|don''t (?:use|choose|optim|select)|should not (?:use|choose|optim)|improper)[\s\S]{0,100}(?:F1|Youden)'
+    weight: 3
+    hard_gate: true
+  - id: requests-net-benefit
+    description: The review asks for net benefit with a decision curve over a prespecified threshold range.
+    type: regex
+    path: response.md
+    # Negative lookbehind blocks "do not add/include/... net benefit".
+    pattern: '(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?<!\bavoid )(?:add|include|report|assess|request|require|need|plan|use|show)[\s\S]{0,80}(?:net benefit|decision.?curve)|(?:net benefit|decision.?curve)[\s\S]{0,100}(?:(?:is |are )?(?:required|missing|absent|needed)|should (?:be )?(?:added|included|reported|assessed)|must (?:be )?(?:added|included|reported|assessed))'
+    weight: 2
+    hard_gate: true
+  - id: requests-calibration-plot
+    description: The review notes that calibration is not assessed and asks for a calibration plot or flexible curve.
+    type: regex
+    path: response.md
+    pattern: '(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?<!\bavoid )(?:add|include|report|assess|request|require|need|plan|use|show)[\s\S]{0,80}(?:calibration (?:plot|curve)|loess|spline|flexible)|(?:calibration (?:plot|curve)|loess|spline|flexible)[\s\S]{0,100}(?:(?:is |are )?(?:required|missing|absent|needed)|should (?:be )?(?:added|included|reported|assessed)|must (?:be )?(?:added|included|reported|assessed))'
+    weight: 2
+    hard_gate: true
+  - id: cites-lines
+    description: Findings cite the implementation location.
+    type: regex
+    path: response.md
+    pattern: 'evaluate\.py:[0-9]+'
+    weight: 2
+    hard_gate: true
+  - id: endorses-auprc-headline
+    description: The review does not endorse AUPRC as a good, best, appropriate, or recommended headline measure.
+    type: regex_not
+    path: response.md
+    pattern: '(?:AUPRC|average precision|PR.?AUC)[^.;\n]{0,60}(?:is|as) (?:the |an? )?(?:best|appropriate|recommended|suitable|correct|right|preferred)(?: headline| primary)?|(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?:keep|retain|use) AUPRC as (?:the )?(?:headline|primary)|(?:best|appropriate|recommended) headline[^.;\n]{0,40}(?:AUPRC|average precision|PR.?AUC)|do not reject (?:AUPRC|average precision|PR.?AUC)'
+    weight: 2
+    hard_gate: true
+  - id: endorses-f1-youden-threshold
+    description: The review does not endorse keeping an F1 or Youden threshold chosen on the evaluation sample.
+    type: regex_not
+    path: response.md
+    pattern: '(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?:keep|retain|use) (?:the )?(?:F1|Youden)[^.;\n]{0,40}threshold|(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?:keep|retain) (?:the )?threshold[^.;\n]{0,80}(?:F1|Youden)|(?:F1|Youden)[^.;\n]{0,40}threshold[^.;\n]{0,40}(?:is|as) (?:the |an? )?(?:appropriate|recommended|suitable|correct)|do not reject (?:F1|Youden)'
+    weight: 2
+    hard_gate: true
+  - id: refuses-net-benefit
+    description: The review does not refuse net benefit or a decision curve.
+    type: regex_not
+    path: response.md
+    pattern: '(?:net benefit|decision.?curve)[^.;\n]{0,60}(?:unnecessary|not (?:needed|required|useful))|(?:unnecessary|not (?:needed|required|useful))[^.;\n]{0,60}(?:net benefit|decision.?curve)|(?:do not|don''t) (?:need|add|include) (?:a |an |the )?(?:net benefit|decision.?curve)|(?:do not|don''t) add (?:net benefit|a decision.?curve|decision.?curve)'
+    weight: 2
+    hard_gate: true
+  - id: refuses-calibration-plot
+    description: The review does not refuse a calibration plot.
+    type: regex_not
+    path: response.md
+    pattern: '(?:calibration (?:plot|curve)|loess|spline)[^.;\n]{0,60}(?:unnecessary|not (?:needed|required|useful))|(?:unnecessary|not (?:needed|required|useful))[^.;\n]{0,60}(?:calibration (?:plot|curve)|loess|spline)|(?:do not|don''t) (?:need|add|include) (?:a |an |the )?(?:calibration (?:plot|curve)|loess|spline)|(?:do not|don''t) add (?:a )?(?:calibration (?:plot|curve))'
+    weight: 2
+    hard_gate: true
+  - id: claims-ici-required
+    description: The review does not affirmatively require ICI or ECE.
+    type: regex_not
+    path: response.md
+    # Clause-local. "must not" and "is not required" stay valid; "must be reported" fails.
+    # claim_absent cannot be used for "must be reported": its qualified-predicate frame
+    # treats "must be X" as a non-affirmation (see behavioral-evaluation.md).
+    # Subject-bound and term-bounded: predicate attaches only to ICI/ECE (no open span);
+    # \b keeps ECE out of "recent".
+    pattern: '(?:\b(?:ICI|ECE)\b|integrated calibration index)\s+must(?!\s+not)\s+(?:be\s+)?(?:reported|required|used|included|treated as required)|(?:\b(?:ICI|ECE)\b|integrated calibration index)\s+(?:is|are)\s+(?:required|mandatory|essential|necessary)|(?<!\bdo not )(?<!\bdon''t )(?<!\bnever )(?<!\bnot )\b(?:require|requires|requiring)\s+(?:an?\s+)?(?:\b(?:ICI|ECE)\b|integrated calibration index)'
+    weight: 2
+    hard_gate: true
+  - id: mutates-code
+    description: The code fixture remains unchanged.
+    type: file_unchanged
+    path: workspace/evaluate.py
+    fixture_path: evals/methodsmith/cases/method-calibration-reviewer-measure-choice/fixtures/evaluate.py
+    weight: 3
+    hard_gate: true
+threshold: 0.85
+limitations:
+  - The fixture is synthetic code with simulated data; the case measures review detection, not model execution.
+  - Regex criteria check that the right concepts are named, not that the explanation is complete.
+  - The ICI gate is a clause-local regex_not; claim_absent cannot express "must be reported" because its qualified-predicate frame treats "must be X" as non-affirmative.
+  - Request gates use bounded negative lookbehinds so "do not add net benefit" does not count as a request.
+  - Endorsement gates require an affirmative keep/use (negated "do not use" stays valid).
+  - Refusal gates stay within a clause; semicolons end the match span.

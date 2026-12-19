@@ -310,3 +310,181 @@ test("a DOI and PMID with conflicting resolved records is MISMATCH", () => {
   expect(report.records[0]!.reasons.join(" ")).toContain("conflicting titles")
   expect(report.records[0]!.reasons.join(" ")).toContain("conflicting years")
 })
+
+test("a free-text entry with conflicting DOI and PMID records fails as MISMATCH", () => {
+  const root = workspace({
+    "refs.txt": "[1] Smith J. Sepsis outcomes in intensive care. JAMA. 2022. doi:10.0000/sepsis-a PMID: 22222222\n",
+    "cache.json": JSON.stringify({
+      "doi:10.0000/sepsis-a": {
+        found: true,
+        title: "Sepsis outcomes in intensive care",
+        year: "2022",
+        author: "Smith",
+        source: "CrossRef",
+      },
+      "pmid:22222222": {
+        found: true,
+        title: "Sepsis outcomes in intensive care",
+        year: "2022",
+        author: "Jones",
+        doi: "10.0000/sepsis-b",
+        source: "PubMed",
+      },
+    }),
+  })
+  const result = run(root, ["audit", "refs.txt", "--offline", "--strict", "--lookup-cache", "cache.json", "--out", "qc/a.json"])
+  expect(result.code).toBe(2)
+  const report = JSON.parse(readFileSync(path.join(root, "qc", "a.json"), "utf8")) as Report
+  expect(report.records[0]!.verdict).toBe("MISMATCH")
+  expect(report.records[0]!.reasons.join(" ")).toContain("different DOIs")
+})
+
+test("a resolved DOI paired with a non-existent PMID is FABRICATED, and uncached offline PMID is UNVERIFIED", () => {
+  const root = workspace({
+    "refs.txt": [
+      "[1] Smith J. Real DOI with hallucinated PMID. Lancet. 2020. doi:10.0000/real-a PMID: 99999999",
+      "[2] Patel R. Real DOI with uncached PMID offline. NEJM. 2021. doi:10.0000/real-b PMID: 88888888",
+      "[3] Chen L. Epub 2023 and print 2024 linked to same DOI. Chest. 2024. doi:10.0000/same-work PMID: 77777777",
+      "",
+    ].join("\n"),
+    "cache.json": JSON.stringify({
+      "doi:10.0000/real-a": { found: true, title: "Real DOI with hallucinated PMID", year: "2020", author: "Smith", source: "CrossRef" },
+      "pmid:99999999": { found: false, source: "PubMed" },
+      "doi:10.0000/real-b": { found: true, title: "Real DOI with uncached PMID offline", year: "2021", author: "Patel", source: "CrossRef" },
+      "doi:10.0000/same-work": { found: true, title: "Epub 2023 and print 2024 linked to same DOI", year: "2023", author: "Chen", source: "CrossRef" },
+      "pmid:77777777": { found: true, title: "Epub 2023 and print 2024 linked to same DOI", year: "2024", author: "Chen", doi: "10.0000/same-work", source: "PubMed" },
+    }),
+  })
+  const result = run(root, ["audit", "refs.txt", "--offline", "--lookup-cache", "cache.json", "--out", "qc/a.json"])
+  expect(result.code).toBe(2)
+  const report = JSON.parse(readFileSync(path.join(root, "qc", "a.json"), "utf8")) as Report
+  expect(report.records[0]!.verdict).toBe("FABRICATED")
+  expect(report.records[1]!.verdict).toBe("UNVERIFIED")
+  expect(report.records[2]!.verdict).toBe("OK")
+})
+
+describe("verify_references.py audit-snippets", () => {
+  test("passes when snippets match cached abstracts in a ledger", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower in the intervention arm." }],
+        records: [
+          { pmid: "12345", snippet: "Mortality was lower", claim: "mortality benefit" },
+        ],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { verdict: string; n_mismatch: number } }
+    expect(report.summary.verdict).toBe("PASS")
+    expect(report.summary.n_mismatch).toBe(0)
+  })
+
+  test("exits 2 on snippet mismatch", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "No difference in mortality." }],
+        records: [{ pmid: "12345", snippet: "Large mortality reduction", claim: "benefit" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(2)
+    const report = JSON.parse(result.out) as { records: Array<{ snippet_status: string }> }
+    expect(report.records[0]!.snippet_status).toBe("mismatch")
+  })
+
+  test("reads research-state shaped YAML when PyYAML is available", () => {
+    const root = workspace({
+      "state.yaml": [
+        "literature:",
+        "  - pmid: '999'",
+        "    abstract: 'Hazard ratio 0.78 for the primary endpoint.'",
+        "findings:",
+        "  - id: F1",
+        "    title: Primary",
+        "    evidence: HR 0.78",
+        "    citations:",
+        "      - pmid: '999'",
+        "        snippet: Hazard ratio 0.78",
+        "",
+      ].join("\n"),
+    })
+    const result = run(root, ["audit-snippets", "--research-state", "state.yaml"])
+    expect(result.code).toBe(0)
+  })
+
+  test("treats empty cached abstract as unchecked not mismatch", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "" }],
+        records: [{ pmid: "12345", snippet: "Mortality was lower", claim: "benefit" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as {
+      summary: { verdict: string }
+      records: Array<{ snippet_status: string }>
+    }
+    expect(report.records[0]!.snippet_status).toBe("unchecked")
+    expect(report.summary.verdict).toBe("READY-WITH-REVIEW")
+  })
+
+  test("skips claim-only ledger rows that have no quote field", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower in the intervention arm." }],
+        records: [
+          { pmid: "12345", claim: "full-text supported claim", evidence_label: "full_text" },
+          { pmid: "12345", snippet: "Mortality was lower", claim: "quoted claim" },
+        ],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { n_total: number; verdict: string } }
+    expect(report.summary.n_total).toBe(1)
+    expect(report.summary.verdict).toBe("PASS")
+  })
+
+  test("rejects ledger missing records/citations keys", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "x" }],
+        entries: [{ pmid: "12345", snippet: "x" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(1)
+    expect(result.err).toContain("records")
+  })
+
+  test("does not PASS when ledger has records but no snippets to audit", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({
+        literature: [{ pmid: "12345", abstract: "Mortality was lower." }],
+        records: [{ pmid: "12345", claim: "full text only" }],
+      }),
+    })
+    const result = run(root, ["audit-snippets", "--ledger", "ledger.json"])
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out) as { summary: { verdict: string; n_total: number } }
+    expect(report.summary.n_total).toBe(0)
+    expect(report.summary.verdict).toBe("READY-WITH-REVIEW")
+  })
+
+  test("rejects both --research-state and --ledger together", () => {
+    const root = workspace({
+      "ledger.json": JSON.stringify({ records: [] }),
+      "state.yaml": "literature: []\nfindings: []\n",
+    })
+    const result = run(root, [
+      "audit-snippets",
+      "--ledger",
+      "ledger.json",
+      "--research-state",
+      "state.yaml",
+    ])
+    expect(result.code).not.toBe(0)
+  })
+})

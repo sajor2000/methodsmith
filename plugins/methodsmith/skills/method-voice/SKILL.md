@@ -1,6 +1,6 @@
 ---
 name: method-voice
-description: "Applies a precise, clinically detached voice to Introductions, Discussions, abstracts, cover letters, and grants. Use when the user wants that voice, tone, or hedging; full manuscript drafting goes to method-write."
+description: "Applies a precise, clinically detached voice to Introductions, Discussions, abstracts, and cover letters. Use when the user wants that voice; full manuscript drafting goes to method-write."
 ---
 
 # Clinical Research Voice
@@ -8,7 +8,6 @@ description: "Applies a precise, clinically detached voice to Introductions, Dis
 ## Skill Value
 
 - **Problem it solves:** Clinical AI prose can blur evidence strength, authorial responsibility, and the boundary between narrative interpretation and factual reporting.
-- **Use when:** Drafting or revising an Introduction, Discussion, narrative abstract text, cover letter, grant text, or related scientific prose.
 - **Output:** Evidence-calibrated, clinically detached prose with a focused voice self-check.
 - **Ask only if:** The manuscript section or intended scientific register cannot be inferred from the supplied text.
 - **Do not do:** Do not apply interpretive voice rules to Methods or Results, and do not invent evidence or citations.

@@ -47,7 +47,9 @@ describe("manuscript citation workflow", () => {
     const setup = await fs.readFile(path.join(root, "docs", "setup.md"), "utf8")
 
     expect(readme).toContain("Zotero setup for editable Word citations")
-    expect(pluginReadme).toContain("Zotero setup")
+    expect(readme).toContain("Zotero Desktop")
+    expect(pluginReadme).toContain("Zotero setup for editable Word citations")
+    expect(pluginReadme).toContain("Zotero Desktop")
     expect(setup).toContain("Zotero setup for editable Word citations")
     expect(setup).toContain("Zotero Desktop")
     expect(setup).toContain("clearly labeled static review copy")

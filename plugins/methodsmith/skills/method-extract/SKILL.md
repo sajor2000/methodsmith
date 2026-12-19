@@ -10,11 +10,10 @@ argument-hint: "<path/to/pubmed-results.csv>, optional: --full-text-only --max 2
 ## Skill Value
 
 - **Problem it solves:** Plans cite papers but often miss the methods details needed to justify analysis choices.
-- **Use when:** The user has PubMed, Paperclip, or literature-search results and needs methods grounding.
 - **Output:** Structured methods extraction table with cohort, outcome, model, covariate, and effect-size clues.
 - **Ask only if:** Only when source set, extraction fields, or target SAP section is unclear.
 - **Do not do:** Do not treat abstracts as full-text evidence when methods are unavailable.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Reads a PubMed result CSV and produces a structured methods-comparison table for the SAP.
 
@@ -79,7 +78,7 @@ For each paper, populate:
 | `effect_size_reported` | OR, HR, RR, mean diff, with 95% CI |
 | `design` | RCT / prospective cohort / retrospective cohort / case-control / cross-sectional / simulation / methods guidance |
 | `bias_flags` | stated or obvious: selection, confounding, small n, single site, outcome-reporting; `none noted` otherwise (not a formal risk-of-bias assessment) |
-| `checklist_followed` | CONSORT / STROBE / TRIPOD / TRIPOD+AI / PRISMA / none stated |
+| `checklist_followed` | CONSORT / STROBE / TRIPOD / TRIPOD+AI / TRIPOD-LLM / PRISMA / none stated |
 | `evidence_level` | `full_text` or `abstract`, from Step 2 |
 
 Be conservative: if the paper does not state a field, write `not reported` rather than infer. Fields such as `adjustment_set`, `software`, and `multiplicity_control` are rarely in an abstract; on an `abstract` row expect `not reported` rather than a guess.
@@ -107,8 +106,8 @@ The modal method is reported as context for `method-model-choice`, which selects
 
 - Does not download PDFs or use unauthorized mirrors (full text via open PMC or a connected Paperclip service only)
 - Does not perform formal risk-of-bias or quality appraisal (it records design and obvious bias flags only)
-- Does not pool effect sizes (use the `method-meta-analysis` skill)
-- Does not match the study to a checklist (use the `method-checklist` skill)
+- Does not pool effect sizes (load the `method-meta-analysis` skill)
+- Does not match the study to a checklist (load the `method-checklist` skill)
 
 ## References
 

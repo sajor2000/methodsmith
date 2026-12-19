@@ -9,11 +9,10 @@ description: "Records a validated analytical approach, methods decision, or reus
 ## Skill Value
 
 - **Problem it solves:** Good methods and debugging decisions get lost after a session unless they are turned into reusable team knowledge.
-- **Use when:** The user wants to document learnings, preserve a validated approach, or compound a data science pattern.
 - **Output:** A concise solution or learning document under docs/solutions/ plus any discoverability recommendation.
 - **Ask only if:** Only to choose lightweight vs full capture, the Full-mode session-history opt-in, a targeted refresh, project-instruction discoverability changes, or the closing "What's next?" choice.
 - **Do not do:** Do not write memory files or document unvalidated speculation as a durable pattern.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Document a recently solved problem while context is fresh, as structured `docs/solutions/` docs with YAML frontmatter, coordinating parallel subagents in Full mode.
 
@@ -42,7 +41,7 @@ Read on demand at the step that needs them — do not bulk-load at skill start:
 - `references/refresh-check.md`, `references/discoverability-check.md`, `references/specialized-reviews.md` — post-write steps
 - `references/reference-material.md` — capture spec, category catalog, common mistakes, success-output format
 
-When spawning subagents, pass the relevant file contents into the task prompt so they have the contract without cross-skill paths.
+When spawning subagents, start each with a fresh context window, not a fork of this conversation, and pass the relevant file contents into the task prompt so they have the contract without cross-skill paths. A fresh subagent cannot see this conversation: give the Context Analyzer, Solution Extractor, and Related Docs Finder a bounded conversation summary (problem and symptoms, what was tried and why it failed, the verified fix with the files and commands involved).
 
 ## Execution Strategy
 
@@ -100,7 +99,7 @@ Tag any memory notes that reach the final doc with "(auto memory [claude])".
 Read `references/research-subagents.md`, then dispatch with the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi; run sequentially where parallel dispatch is unavailable):
 
 - Launch **Context Analyzer**, **Solution Extractor**, and **Related Docs Finder** in parallel (background). Each returns text data only.
-- Then, only if the user opted in, invoke the `method-sessions` skill in foreground for the **Session Historian** using the tight dispatch shape in that reference. `method-sessions` owns bounded extraction and dispatches `method-session-historian` only after scratch files exist.
+- Then, only if the user opted in, load the `method-sessions` skill in foreground for the **Session Historian** using the tight dispatch shape in that reference. `method-sessions` owns bounded extraction and dispatches `method-session-historian` only after scratch files exist.
 
 ### Phase 2: Assembly & Write
 
@@ -155,7 +154,7 @@ Read `references/research-subagents.md`, then dispatch with the platform's subag
 
 ### Phase 2.5: Selective Refresh Check
 
-After writing, read `references/refresh-check.md` to decide whether to load `method-compound-refresh` with a narrow scope, ask, or only recommend it. Never run it before the new learning is written or without an argument unless the user wants a broad sweep.
+After writing, read `references/refresh-check.md` to decide whether to load the `method-compound-refresh` skill with a narrow scope, ask, or only recommend it. Never run it before the new learning is written or without an argument unless the user wants a broad sweep.
 
 ### Discoverability Check
 

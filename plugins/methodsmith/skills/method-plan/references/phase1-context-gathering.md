@@ -27,7 +27,7 @@ The rule is strict: **actual columns and QA evidence come before SAP finalizatio
    - `analysis/cohort/` extracts, waterfall files, or concept-set outputs
    - `data/`, `input/`, `extracts/`, `analysis/data/`, Parquet/CSV/Feather files, notebooks with data reads, or query files
    - existing `__CE_DATA_PROFILE__`, `__CE_DATA_QA__`, `__CE_COHORT__`, or `__CE_CLIF__` handoff signals, and `method-data-qa` reports at `reports/data-qa/<extract_id>.md` (legacy fallback: `analysis/data-qa-report.md`)
-2. If an inspectable tabular dataset, extract, schema, or query result exists, run or load `method-data-qa` in pre-SAP column profile mode before structuring the SAP. Minimum evidence to carry forward:
+2. If an inspectable tabular dataset, extract, schema, or query result exists, run or load the `method-data-qa` skill in pre-SAP column profile mode before structuring the SAP. Minimum evidence to carry forward:
    - row count and column count
    - exact column names and observed types
    - intended or candidate grain
@@ -48,6 +48,8 @@ The rule is strict: **actual columns and QA evidence come before SAP finalizatio
 Prepare a concise planning context summary (a paragraph or two) to pass as input to the research agents:
 - If an origin document exists, summarize the problem frame, requirements, and key decisions from that document.
 - Otherwise use the feature description directly.
+
+Start every Phase 1 agent (local, Slack, external, flow analysis) with a fresh context window, not a fork of this conversation; the planning context summary is what they get.
 
 Run these agents in parallel:
 

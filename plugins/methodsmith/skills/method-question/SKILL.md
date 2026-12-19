@@ -10,13 +10,12 @@ argument-hint: "<one-line research question>, optional: --ideation-survivor <pat
 ## Skill Value
 
 - **Problem it solves:** Literature search, cohort building, and SAP writing drift when the research question is not structured.
-- **Use when:** The user has a clinical or biomedical study idea that needs PICO/FINER framing before evidence search.
 - **Output:** analysis/research-question.yaml plus __CE_RESEARCH_QUESTION__ handoff.
 - **Ask only if:** Only for missing PICO, hypothesis, feasibility, or outcome elements that cannot be inferred.
 - **Do not do:** Do not write the SAP or run literature extraction.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
-Turns a fuzzy clinical research question into a structured `analysis/research-question.yaml` that the rest of the biomedical lifecycle reads as input. The output is a small YAML file, not a long requirements doc — for the long requirements form use the `method-brainstorm` skill. The two skills are complementary: brainstorm produces narrative requirements; this skill produces structured biomedical data.
+Turns a fuzzy clinical research question into a structured `analysis/research-question.yaml` that the rest of the biomedical lifecycle reads as input. The output is a small YAML file, not a long requirements doc — for the long requirements form load the `method-brainstorm` skill. The two skills are complementary: brainstorm produces narrative requirements; this skill produces structured biomedical data.
 
 ## When this skill activates
 
@@ -102,7 +101,7 @@ This is a hint to `method-checklist`. Map the design to the most likely primary 
 | RCT (AI intervention; `ai-primary` or `llm-based`) | CONSORT (2025) | CONSORT-AI |
 | Observational cohort | STROBE (STROBE-MR replaces it for Mendelian randomization) | RECORD if EHR/claims/registry; RECORD-PE if pharmacoepidemiology on those data |
 | Target trial emulation | TARGET (standalone) | RECORD if routinely collected EHR/claims/registry data |
-| Prediction model (regression or ML) | TRIPOD+AI | TRIPOD-Cluster if clustered/multisite data; REFORMS if `ai-primary` or `llm-based` |
+| Prediction model (regression or ML) | TRIPOD+AI | TRIPOD-Cluster if clustered/multisite data; TRIPOD-LLM if `llm-based`; REFORMS if `ai-primary` or `llm-based` |
 | Diagnostic accuracy | STARD (STARD-AI replaces it for an AI index test) | CLAIM if imaging AI |
 | Systematic review | PRISMA (PRISMA-DTA / -NMA / -IPD / -ScR replace it by subtype) | QUADAS-3 for DTA appraisal |
 | Early clinical evaluation of an AI decision-support system (`early-clinical-ai-evaluation`) | DECIDE-AI | -- |
@@ -162,11 +161,13 @@ __CE_RESEARCH_QUESTION__ yaml=analysis/research-question.yaml design=<...> check
 
 - Does not run the literature search (next: `method-pubmed`); the single hit-count test of the suggested query is not a literature search
 - Does not match to a checklist (next: `method-checklist`; this skill only suggests)
-- Does not produce a long-form requirements doc (use the `method-brainstorm` skill for that)
-- Does not write the SAP (use the `method-plan` skill after the lifecycle has more inputs)
+- Does not produce a long-form requirements doc (load the `method-brainstorm` skill for that)
+- Does not write the SAP (load the `method-plan` skill after the lifecycle has more inputs)
 
 ## References
 
-@./references/pico-templates.md — PICO templates by design type, including target-trial-emulation slots
-@./references/finer-rubric.md — Scoring guidance for each FINER dimension with worked examples
-@./references/checklist-routing-hints.md — Design → primary checklist mapping (mirrors `method-checklist`)
+Read on demand at the step that needs them:
+
+- `references/pico-templates.md` — PICO templates by design type, including target-trial-emulation slots
+- `references/finer-rubric.md` — Scoring guidance for each FINER dimension with worked examples
+- `references/checklist-routing-hints.md` — Design → primary checklist mapping (mirrors `method-checklist`)

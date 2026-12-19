@@ -9,13 +9,12 @@ description: "Creates a focused conventional git commit that keeps raw data, PHI
 ## Skill Value
 
 - **Problem it solves:** Uncommitted work needs to be saved without staging unrelated files or producing vague commit messages.
-- **Use when:** The user says commit, save changes, or create a commit for current staged or unstaged work.
 - **Output:** One or more focused commits with repo-convention messages.
 - **Ask only if:** Only when branch safety, detached HEAD state, or ambiguous grouping blocks a safe commit.
 - **Do not do:** Do not stage unrelated files or commit directly to the default branch without following repo policy.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
-Create well-crafted local commit(s) from the current working tree. No push, no PR: use the `method-pr` skill for the full ship flow.
+Create well-crafted local commit(s) from the current working tree. No push, no PR: load the `method-pr` skill for the full ship flow.
 
 ## Context
 

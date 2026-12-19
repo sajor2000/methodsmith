@@ -97,6 +97,27 @@ export async function archiveLegacyInstallManifestIfOwned(
   console.warn(`Moved legacy install manifest to ${backupPath}`)
 }
 
+export function filterSafeManifestEntries(
+  entries: unknown[],
+  rootDir: string,
+  manifestPath: string,
+  group: string,
+  label = "",
+): string[] {
+  const prefix = label ? `${label} ` : ""
+  const safe: string[] = []
+  for (const entry of entries) {
+    if (isSafeManagedPath(rootDir, entry)) {
+      safe.push(entry)
+    } else {
+      console.warn(
+        `Dropping unsafe ${prefix}install-manifest entry in ${manifestPath} (group "${group}"): ${JSON.stringify(entry)}`,
+      )
+    }
+  }
+  return safe
+}
+
 export async function readManagedInstallManifest(
   managedDir: string,
   pluginName: string,
@@ -121,17 +142,7 @@ export async function readManagedInstallManifest(
       // entry (defense in depth).
       const safeGroups: Record<string, string[]> = {}
       for (const [group, entries] of Object.entries(parsed.groups)) {
-        const safe: string[] = []
-        for (const entry of entries as unknown[]) {
-          if (isSafeManagedPath(managedDir, entry)) {
-            safe.push(entry)
-          } else {
-            console.warn(
-              `Dropping unsafe install-manifest entry in ${manifestPath} (group "${group}"): ${JSON.stringify(entry)}`,
-            )
-          }
-        }
-        safeGroups[group] = safe
+        safeGroups[group] = filterSafeManifestEntries(entries as unknown[], managedDir, manifestPath, group)
       }
       return { version: 1, pluginName, groups: safeGroups }
     }

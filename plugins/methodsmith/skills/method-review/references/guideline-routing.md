@@ -27,6 +27,7 @@ Each `study_type` maps to exactly one primary guideline. When `study_type` is ab
 | `qualitative` | COREQ | `references/coreq-checklist.md` |
 | `animal` | ARRIVE 2.0 | `references/arrive-checklist.md` |
 | `health-economic` | CHEERS 2022 | `references/cheers-checklist.md` |
+| `health-estimates` | GATHER (population health estimates synthesized from multiple data sources; pair with STROBE or RECORD when the paper also reports an observational analysis) | `references/gather-checklist.md` |
 | `prediction-model` | TRIPOD+AI (regression or machine learning; supersedes TRIPOD 2015) | `references/tripod-ai-checklist.md` |
 | `target-trial-emulation` | TARGET (standalone) | `references/target-checklist.md` |
 | `quality-improvement` | SQUIRE 2.0 | `references/squire-checklist.md` |

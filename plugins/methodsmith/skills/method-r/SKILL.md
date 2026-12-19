@@ -1,6 +1,6 @@
 ---
 name: method-r
-description: "Routes R work: analysis design, tidyverse, event-study DiD, packages, testthat, CRAN, profiling, targets. Use when a project is R-first or the user needs R help; diffs and PRs go to method-review."
+description: "Routes R work: design, tidyverse, event-study DiD, packages, testthat, CRAN, profiling, targets. Use when a project is R-first or the user needs R help; diffs and PRs go to method-review."
 argument-hint: "[analysis|review|tidyverse|event-studies|package|testing|cran|performance|targets]"
 ---
 
@@ -9,7 +9,6 @@ argument-hint: "[analysis|review|tidyverse|event-studies|package|testing|cran|pe
 ## Skill Value
 
 - **Problem it solves:** R projects need language-specific workflow guidance without bypassing Methodsmith design, data-QA, and reporting gates.
-- **Use when:** The project uses R, RStudio, `.R`, `.Rmd`, `.qmd`, `renv`, `DESCRIPTION`, or `_targets.R`.
 - **Output:** A selected R workflow with the relevant analytical contract and validation plan.
 - **Ask only if:** The task could reasonably belong to more than one R workflow.
 - **Do not do:** Do not change package dependencies, publish to CRAN, or replace failed data with synthetic examples without explicit authorization.
@@ -34,7 +33,7 @@ Pick the narrowest row and read its reference file before writing code. Each fil
 
 1. Inspect `renv.lock`, `DESCRIPTION`, `_targets.R`, Quarto/R Markdown files, and existing project conventions before proposing packages or file layout.
 2. Load the `method-notebook-standards` skill before creating or materially extending an `.Rmd` or `.qmd` analysis.
-3. For research analysis, load `method-plan` to establish the canonical SAP; add `method-sap` only when a complex clinical design needs claim-to-dataset and decision-evidence modeling.
+3. For research analysis, load the `method-plan` skill to establish the canonical SAP; add `method-sap` only when a complex clinical design needs claim-to-dataset and decision-evidence modeling.
 4. Load the `method-data-qa` skill before model code and keep R transformations fail-loud at schema, join, and type boundaries.
 5. Preserve lockfiles and record `sessionInfo()` or the project-equivalent environment evidence with any reproducible result.
 6. Load the `method-review` skill for causal, survival, or reporting claims; language-specific R syntax does not validate methodology by itself.
@@ -49,4 +48,4 @@ Pick the narrowest row and read its reference file before writing code. Each fil
 
 ## Study and manuscript continuity
 
-For an active study record, use `method-study` to retain native R Markdown or Quarto notebooks, declared inputs and verified runs. Use an isolated R process for clean-run evidence; cached chunks and successful rendering alone do not prove every intended analysis executed. Keep one authoritative manuscript and reconcile external Word edits before rendering over them. Do not convert the user's notebook format merely for lifecycle integration.
+For an active study record, load the `method-study` skill to retain native R Markdown or Quarto notebooks, declared inputs and verified runs. Use an isolated R process for clean-run evidence; cached chunks and successful rendering alone do not prove every intended analysis executed. Keep one authoritative manuscript and reconcile external Word edits before rendering over them. Do not convert the user's notebook format merely for lifecycle integration.

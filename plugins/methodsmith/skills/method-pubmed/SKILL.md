@@ -12,11 +12,10 @@ argument-hint: "<query terms>, optional: --years 5 --study-type rct|rct-sensitiv
 ## Skill Value
 
 - **Problem it solves:** Biomedical planning needs traceable literature metadata before methods extraction or SAP justification.
-- **Use when:** The user asks for PubMed, MEDLINE, PMIDs, biomedical abstracts, or literature metadata.
 - **Output:** Structured PubMed results with PMIDs, abstracts/metadata, query details, and downstream handoff.
 - **Ask only if:** Only when no query, research-question YAML, or PICO context is available.
 - **Do not do:** Do not claim full-text coverage or replace Paperclip/full-text methods extraction.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Search PubMed/MEDLINE via NCBI E-utilities and return a structured CSV that downstream skills (`method-extract`, `method-meta-analysis`) consume. This skill owns the plugin's canonical biomedical metadata and PMID workflow; `method-lit-search` routes broader requests here when PubMed is the right source.
 
@@ -107,14 +106,15 @@ The script already prints `__CE_PUBMED_RESULTS__ csv=<path> n=<count> query=<...
 
 ## Out of scope
 
-- Does not acquire arbitrary PDFs; use `method-evidence-map` for claim-focused lawful full-text verification
+- Does not acquire arbitrary PDFs; load the `method-evidence-map` skill for claim-focused lawful full-text verification
 - Does not extract methods from full text (next: `method-extract`)
 - Does not pool effect sizes (next-next: `method-meta-analysis`)
-- Does not create editable Word citation fields (use `method-citations`)
+- Does not create editable Word citation fields (load the `method-citations` skill)
 - Does not match to a reporting checklist (different skill: `method-checklist`)
 
 ## References
 
-@./references/mesh-expansion.md — When NCBI's MeSH expansion goes wrong and how to detect it
+Read on demand when troubleshooting or tuning queries:
 
-@./references/eutils-endpoints.md — E-utilities reference, batch limits, error handling
+- `references/mesh-expansion.md` — When NCBI's MeSH expansion goes wrong and how to detect it
+- `references/eutils-endpoints.md` — E-utilities reference, batch limits, error handling

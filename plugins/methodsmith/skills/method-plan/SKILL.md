@@ -9,17 +9,16 @@ argument-hint: "[optional: feature description, study design doc, requirements d
 ## Skill Value
 
 - **Problem it solves:** Execution fails when scope, decisions, dependencies, tests, or SAP assumptions are not explicit before work starts.
-- **Use when:** The user asks to plan a feature, analysis, SAP, study, implementation, or to deepen an existing plan.
 - **Output:** A durable plan under docs/plans/ or a versioned SAP (default analysis/sap.md) with stable requirements and implementation/SAP identifiers.
 - **Ask only if:** Only when planning-critical scope, mode, source document, or decision points cannot be inferred from input and repo context.
 - **Do not do:** Do not implement code, run analysis, or treat execution-time unknowns as settled.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 **Resolve the current year at runtime** (`date +%Y`); use it when dating plans and searching for recent documentation.
 
 `method-brainstorm` defines **WHAT**; `method-plan` defines **HOW** (SAP or implementation plan); `method-work` executes. A prior brainstorm is never required.
 
-`method-plan` owns the canonical versioned SAP. For complex clinical, validation, benchmarking, or observational studies, load `method-sap` to develop the claim-to-dataset schema and decision evidence inside that SAP; do not create a second competing plan. Use `method-model-choice` after data QA when the primary model, random-effects structure, or implementation path requires a traceable decision. `method-sap-workbook` owns the workbook companion; manuscript skills own final prose and citations.
+`method-plan` owns the canonical versioned SAP. For complex clinical, validation, benchmarking, or observational studies, load the `method-sap` skill to develop the claim-to-dataset schema and decision evidence inside that SAP; do not create a second competing plan. Load the `method-model-choice` skill after data QA when the primary model, random-effects structure, or implementation path requires a traceable decision. `method-sap-workbook` owns the workbook companion; manuscript skills own final prose and citations.
 
 **When directly invoked, always plan.** If input is unclear, ask or use the Phase 0.4 bootstrap; never exit the workflow. Anything that depends on changing code and seeing what happens belongs in `method-work`.
 
@@ -35,7 +34,7 @@ Apply the Skill Value interaction rule to every question below; never silently s
 
 **If the feature description above is empty, ask:** "What would you like to plan? Describe the task, goal, or project you have in mind." Then wait.
 
-**All file references in the plan must be repo-relative (e.g., `src/models/user.rb`), never absolute** — in unit file lists, pattern references, origin links, and prose.
+**All file references in the plan must be repo-relative (e.g., `analysis/cohort.py`), never absolute** — in unit file lists, pattern references, origin links, and prose.
 
 ## Dual-Mode: SAP vs Implementation
 
@@ -54,7 +53,7 @@ When SAP mode is active, Phases 0-2 (resume, source, scope, research, questions)
 Before SAP-1 background or SAP-5 methods, read `references/evidence-access.md` (PubMed/Paperclip MCP tools and rules). **Look up here:** background evidence for SAP-1 and method precedents for SAP-5.
 
 SAP-mode gates that hold regardless of what the reference says:
-- **Data profile before SAP structure (SAP Phase 2.5).** Read the `method-data-qa` profile/QA report before filling variable, missingness, cohort-size, or model sections. Inspectable data with no profile -> load `method-data-qa` in pre-SAP column profile mode first. No inspectable data -> keep `status: draft` with a GAP comment. QA blockers -> do not write a final SAP.
+- **Data profile before SAP structure (SAP Phase 2.5).** Read the `method-data-qa` profile/QA report before filling variable, missingness, cohort-size, or model sections. Inspectable data with no profile -> load the `method-data-qa` skill in pre-SAP column profile mode first. No inspectable data -> keep `status: draft` with a GAP comment. QA blockers -> do not write a final SAP.
 - **No finalization over open methodological choices.** Unresolved estimand (SAP-1.4), comparator, outcome, follow-up, adjustment, or missing-data choices keep the SAP in `status: draft`.
 - **Tabular companion required (SAP Phase 4.5).** A new SAP without the `method-sap-workbook` companion and no explicit blocker is incomplete.
 - **Human checkpoint on finalization.** Report critical/important/advisory gaps and set `status: final` only when the user accepts it and no critical gap remains.
@@ -126,7 +125,7 @@ Title: conventional and searchable (`feat: Add user authentication`; type `feat`
 
 ### 3.2-3.7 Units, Design Sketches, and Unknowns
 
-Read `references/plan-structure.md` now and apply 3.2 through 3.7: unit granularity, optional High-Level Technical Design and Output Structure, the per-unit field list, deferred unknowns, and tangential cleanup under `Deferred to Follow-Up Work`.
+Read `references/plan-structure.md` now and apply 3.2 through 3.7: unit granularity, optional High-Level Technical Design and Output Structure, the per-unit field list, deferred unknowns, and tangential cleanup under `Deferred to Follow-Up Work`. Feature-bearing units: see `references/testing-seams.md`.
 
 Non-negotiables: stable U-IDs on unit headings (`- U1. **[Name]**`), never renumbered (splits take the next unused number; deletions leave gaps) and no `- [ ]` checkboxes; every feature-bearing unit lists its test file in `**Files:**` with concrete scenarios (`Test expectation: none -- [reason]` only for non-feature-bearing units); execution-time unknowns stay deferred.
 

@@ -1,4 +1,7 @@
-import { expect, test } from "bun:test"
+import { expect, setDefaultTimeout, test } from "bun:test"
+
+// Jupyter kernel startup on CI can exceed the default 5s per-test budget.
+setDefaultTimeout(60_000)
 import { mkdtemp, writeFile, readFile, rm, access } from "fs/promises"
 import path from "path"
 import os from "os"
@@ -18,7 +21,7 @@ test("all formats refuse execution without authorization and retain native input
  }} finally {await rm(root,{recursive:true,force:true})}
 })
 const hasNotebookRuntime=Bun.spawnSync(["python3","-c","import nbformat,nbclient,ipykernel"]).exitCode===0
-test.skipIf(!hasNotebookRuntime)("fresh Jupyter execution records success and cell errors never pass",async()=>{
+test.skipIf(!hasNotebookRuntime)("fresh Jupyter execution records success and cell errors never pass", async()=>{
  const root=await mkdtemp(path.join(os.tmpdir(),"study-jupyter-"))
  try {for(const fail of [false,true]){
  const source=path.join(root,fail?"error.ipynb":"ok.ipynb")

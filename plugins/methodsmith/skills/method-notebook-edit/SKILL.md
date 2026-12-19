@@ -12,11 +12,10 @@ argument-hint: "<notebook.ipynb> --tag <anchor-tag> --source <file> [--markdown-
 ## Skill Value
 
 - **Problem it solves:** Notebook edits can silently reorder cells, corrupt metadata, or break outputs when treated as plain text.
-- **Use when:** The user asks to update, patch, or extend an existing notebook rather than generate a new one.
 - **Output:** A backed-up notebook edit plus an anchor/change summary and validation notes.
 - **Ask only if:** Only when target notebook, edit anchor, or desired insertion point is unclear.
 - **Do not do:** Do not rewrite whole notebooks or discard metadata without explicit scope.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Existing notebooks are fragile because cell order, metadata, outputs, and JSON structure can drift silently. This skill edits them only through explicit anchors and always leaves a backup.
 

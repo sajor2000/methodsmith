@@ -11,13 +11,12 @@ import type {
   KiroSkill,
   KiroSteeringFile,
 } from "../types/kiro"
-import type { ClaudeToOpenCodeOptions } from "./claude-to-opencode"
+import { normalizeName as normalizeBaseName, sanitizeDescription, uniqueName, type ConvertOptions } from "./shared"
 
-export type ClaudeToKiroOptions = ClaudeToOpenCodeOptions
+export type ClaudeToKiroOptions = ConvertOptions
 
 const KIRO_SKILL_NAME_MAX_LENGTH = 64
 const KIRO_SKILL_NAME_PATTERN = /^[a-z][a-z0-9-]*$/
-const KIRO_DESCRIPTION_MAX_LENGTH = 1024
 
 const CLAUDE_TO_KIRO_TOOLS: Record<string, string> = {
   Bash: "shell",
@@ -278,15 +277,7 @@ function resolveInstructionPath(root: string): string | null {
 }
 
 function normalizeName(value: string): string {
-  const trimmed = value.trim()
-  if (!trimmed) return "item"
-  let normalized = trimmed
-    .toLowerCase()
-    .replace(/[\\/]+/g, "-")
-    .replace(/[:\s]+/g, "-")
-    .replace(/[^a-z0-9_-]+/g, "-")
-    .replace(/-+/g, "-") // Collapse consecutive hyphens (Agent Skills standard)
-    .replace(/^-+|-+$/g, "")
+  let normalized = normalizeBaseName(value)
 
   // Enforce max length (truncate at last hyphen boundary)
   if (normalized.length > KIRO_SKILL_NAME_MAX_LENGTH) {
@@ -304,25 +295,4 @@ function normalizeName(value: string): string {
   }
 
   return normalized
-}
-
-function sanitizeDescription(value: string, maxLength = KIRO_DESCRIPTION_MAX_LENGTH): string {
-  const normalized = value.replace(/\s+/g, " ").trim()
-  if (normalized.length <= maxLength) return normalized
-  const ellipsis = "..."
-  return normalized.slice(0, Math.max(0, maxLength - ellipsis.length)).trimEnd() + ellipsis
-}
-
-function uniqueName(base: string, used: Set<string>): string {
-  if (!used.has(base)) {
-    used.add(base)
-    return base
-  }
-  let index = 2
-  while (used.has(`${base}-${index}`)) {
-    index += 1
-  }
-  const name = `${base}-${index}`
-  used.add(name)
-  return name
 }

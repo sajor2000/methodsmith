@@ -42,7 +42,7 @@ Match the metric and model to the reference standard, repeated ratings, and inte
 
 ### Evidence synthesis
 
-Separate fixed-effect from random-effects meta-analysis based on the synthesis estimand and heterogeneity model, not the significance of a heterogeneity test. Route formal synthesis to `method-clif-meta-analysis`; use `method-meta-analysis` only for a compatible literature effect-size anchor for power.
+Separate fixed-effect from random-effects meta-analysis based on the synthesis estimand and heterogeneity model, not the significance of a heterogeneity test. Route formal synthesis to `method-clif-meta-analysis`; load the `method-meta-analysis` skill only for a compatible literature effect-size anchor for power.
 
 ## Estimation and inference
 

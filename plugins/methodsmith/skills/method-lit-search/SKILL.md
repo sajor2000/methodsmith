@@ -9,11 +9,10 @@ argument-hint: "[research query, PICO/PECO question, DOI/PMID list, or source re
 ## Skill Value
 
 - **Problem it solves:** Evidence searches become incomplete or irreproducible when metadata, full text, methods extraction, and current web guidance are treated as one interchangeable task.
-- **Use when:** The user asks broadly for papers, literature, evidence grounding, methods sources, current guidance, or a DOI/PMID lookup and the correct source workflow is not yet clear.
 - **Output:** A source-selection decision, reproducible search scope, and handoff to the specialist skill that owns the requested artifact.
 - **Ask only if:** Topic, population/outcome, date range, jurisdiction, or required source type cannot be inferred and would change the search.
 - **Do not do:** Do not download from unauthorized sources, claim systematic-review coverage from a convenience search, or recreate outputs owned by a specialist skill.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 ## Route
 
@@ -23,11 +22,11 @@ Choose the narrowest route that satisfies the request. Before calling any search
 
 | Need | Route |
 |---|---|
-| PubMed/MEDLINE search, MeSH expansion, PMIDs, abstracts, or canonical biomedical metadata | Load `method-pubmed` |
-| Claim-to-source synthesis or verification that may require available lawful full text | Load `method-evidence-map` |
-| Structured extraction of methods from selected studies | Load `method-extract` |
-| Effect estimates for pooling or sample-size assumptions | Load `method-meta-analysis` |
-| Editable Word citations, DOI/PMID resolution, or Zotero field delivery | Load `method-citations` |
+| PubMed/MEDLINE search, MeSH expansion, PMIDs, abstracts, or canonical biomedical metadata | Load the `method-pubmed` skill |
+| Claim-to-source synthesis or verification that may require available lawful full text | Load the `method-evidence-map` skill |
+| Structured extraction of methods from selected studies | Load the `method-extract` skill |
+| Effect estimates for pooling or sample-size assumptions | Load the `method-meta-analysis` skill |
+| Editable Word citations, DOI/PMID resolution, or Zotero field delivery | Load the `method-citations` skill |
 | Current guidelines, regulations, software documentation, or non-biomedical sources | Search the web and prefer primary authoritative sources |
 
 If the request spans routes, run the PubMed metadata baseline first, deepen only the selected claims that need full text, and preserve identifiers and query provenance between steps.

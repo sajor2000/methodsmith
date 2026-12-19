@@ -10,11 +10,10 @@ argument-hint: "[mode:non-interactive|headless] [path/to/document.md]"
 ## Skill Value
 
 - **Problem it solves:** Documents can look complete while missing traceability, scope boundaries, or reader-facing clarity.
-- **Use when:** The user asks to review, strengthen, simplify, or validate a document rather than code.
 - **Output:** Prioritized document findings or an improved document when edit mode is requested.
 - **Ask only if:** Only when the review target or edit-vs-report mode is unclear.
 - **Do not do:** Do not turn document review into implementation or scientific analysis execution.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Reviews requirements or plan documents with parallel reviewer personas, auto-applies `safe_auto` fixes, and routes remaining findings through a four-option interaction (per-finding walk-through, auto-resolve with best judgment, Append-to-Open-Questions, Report-only).
 
@@ -132,7 +131,7 @@ Reviewing with:
 
 ### Dispatch
 
-Dispatch agents using **bounded parallelism** with the platform's subagent primitive (e.g., `Agent` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi via the `pi-subagents` extension). Omit the `mode` parameter so the user's configured permission settings apply. Respect the current harness's active-subagent limit: queue selected reviewers, dispatch only as many as the harness accepts, and fill freed slots as reviewers complete. Treat active-agent/thread/concurrency-limit spawn errors as backpressure, not reviewer failure.
+Dispatch agents using **bounded parallelism** with the platform's subagent primitive (e.g., `Agent` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi via the `pi-subagents` extension). Omit the `mode` parameter so the user's configured permission settings apply. Start each sub-agent with a fresh context window, not a fork of this conversation. Respect the current harness's active-subagent limit: queue selected reviewers, dispatch only as many as the harness accepts, and fill freed slots as reviewers complete. Treat active-agent/thread/concurrency-limit spawn errors as backpressure, not reviewer failure.
 
 Read `references/subagent-template.md` and `references/findings-schema.json` now. Build each agent's prompt from the template with these variables filled:
 

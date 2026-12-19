@@ -10,11 +10,10 @@ argument-hint: "[study slug, e.g. sbt-validation]"
 ## Skill Value
 
 - **Problem it solves:** Prose SAPs do not give programmers a concrete output inventory or variable contract.
-- **Use when:** The user has a prose SAP and needs programmer handoff sheets, output catalog, variable catalog, or workbook contract.
 - **Output:** CSV sheets and styled .xlsx workbook under the SAP tables/output location.
 - **Ask only if:** Only when SAP content lacks analysis rows, outputs, variable definitions, or file-shape assumptions.
 - **Do not do:** Do not invent analyses, variables, or outputs missing from the SAP.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 The prose SAP narrates methods; this skill generates the **executable inventory**: which analyses exist, which artifacts each one produces, which variables each one consumes, and what the data files look like. The output mirrors the structure of a real-world stats-team SAP workbook: three core sheets (`Overview`, `Outputs`, `Master Variables`) plus optional synthetic file-shape sample sheets when useful. A programmer should be able to implement against it row-by-row and a coordinating center should be able to audit it cell-by-cell.
 
@@ -177,10 +176,9 @@ In `mode:headless`, the skill writes the core CSVs + `.xlsx` and emits `__CE_SAP
 
 ## References
 
-`references/example-overview.csv`, `references/example-outputs.csv`, `references/example-variables.csv` — synthetic filled examples of the three core sheets; read them when the shape of a completed workbook is unclear.
+Read on demand at the step that needs them:
 
-@./references/output-catalog-template.md
-
-@./references/section-prefixes.md
-
-@./references/variable-categories.md
+- `references/example-overview.csv`, `references/example-outputs.csv`, `references/example-variables.csv` — synthetic filled examples of the three core sheets; read them when the shape of a completed workbook is unclear.
+- `references/output-catalog-template.md` — sheet column schemas and output-row structure
+- `references/section-prefixes.md` — SAP section prefix conventions
+- `references/variable-categories.md` — variable catalog categories and coding rules

@@ -15,7 +15,7 @@ Every new SAP must include the biostatistics-style tabular SAP contract. The pro
 ```yaml
 ---
 sap_version: 1
-study_type: observational | rct | systematic-review | diagnostic-accuracy | case-report | qualitative | animal | health-economic | prediction-model | target-trial-emulation | quality-improvement | early-clinical-ai-evaluation | exploratory | other
+study_type: observational | rct | systematic-review | diagnostic-accuracy | case-report | qualitative | animal | health-economic | health-estimates | prediction-model | target-trial-emulation | quality-improvement | early-clinical-ai-evaluation | exploratory | other
 ai_involvement: none | ai-assisted | ai-primary | llm-based
 protocol_stage: false
 reporting_checklist: null
@@ -43,7 +43,7 @@ status: draft | final | amended
 ```markdown
 ---
 sap_version: 1
-study_type: observational | rct | systematic-review | diagnostic-accuracy | case-report | qualitative | animal | health-economic | prediction-model | target-trial-emulation | quality-improvement | early-clinical-ai-evaluation | exploratory | other
+study_type: observational | rct | systematic-review | diagnostic-accuracy | case-report | qualitative | animal | health-economic | health-estimates | prediction-model | target-trial-emulation | quality-improvement | early-clinical-ai-evaluation | exploratory | other
 ai_involvement: none
 protocol_stage: false
 reporting_checklist: null
@@ -151,6 +151,10 @@ When the endpoint definition is unresolved, carry the supplied outcome wording i
 ### SAP-5.6: Harms and Software (RCT)
 
 [How adverse events and other harms are summarized (populations, coding dictionary, grading), and the statistical software and versions used for the analysis.]
+
+### SAP-5.7: Prediction-Model Performance Plan (prediction-model studies)
+
+[For a binary-risk model, pre-specify the performance measures and plots: AUROC with interval, a smoothed calibration plot, net benefit with a decision curve over a clinically justified threshold range (with treat-all and treat-none), and a predicted-risk distribution plot by outcome (Van Calster et al., Lancet Digit Health 2025, PMID 41391983). State the decision the model supports and how any risk threshold comes from the costs of misclassification, not from maximizing Youden, accuracy, or F1 on the evaluation data; plan results across several plausible thresholds (Wynants et al., BMC Med 2019, PMID 31651317). Name the internal validation procedure for the whole modeling pipeline, any external or temporal validation, the subgroups for calibration, and the local-validation and monitoring plan. Report against TRIPOD+AI (TRIPOD-LLM when an LLM is the model). For a model of a continuous or survival outcome, or other outcomes, pre-specify the measures that fit it instead (for example an observed-versus-predicted calibration plot with slope, R-squared or RMSE and MAE for continuous outcomes; horizon-specific calibration and time-dependent discrimination for survival). Not applicable for non-prediction designs.]
 
 ---
 

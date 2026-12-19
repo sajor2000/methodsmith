@@ -41,14 +41,14 @@ async function readReference(name: string): Promise<string> {
 }
 
 describe("reporting guideline registry", () => {
-  test("keeps the 49-entry registry and checklist files in parity", async () => {
+  test("keeps the 50-entry registry and checklist files in parity", async () => {
     const raw = await readReference("guideline-registry.yaml")
     const registry = load(raw) as Registry
     const files = (await fs.readdir(referencesRoot))
       .filter((file) => file.endsWith("-checklist.md"))
       .sort()
 
-    expect(Object.keys(registry.guidelines)).toHaveLength(49)
+    expect(Object.keys(registry.guidelines)).toHaveLength(50)
     expect(Object.keys(registry.evidence).sort()).toEqual(Object.keys(registry.guidelines).sort())
     expect(Object.values(registry.guidelines).map((entry) => entry.file).sort()).toEqual(files)
   })
@@ -65,9 +65,10 @@ describe("reporting guideline registry", () => {
       expect(evidence.scope.length, `${name}:scope`).toBeGreaterThan(0)
       expect(evidence.role.length, name).toBeGreaterThan(0)
       expect(guideline.role, `${name}:role parity`).toBe(evidence.role)
-      expect(new Date(evidence.verification_date).toISOString().slice(0, 10), `${name}:verification_date`).toBe(
-        new Date(registry.verification.verified_on).toISOString().slice(0, 10),
-      )
+      // An entry added after the last full pass carries its own, later date.
+      const verified = new Date(evidence.verification_date).toISOString().slice(0, 10)
+      const fullPass = new Date(registry.verification.verified_on).toISOString().slice(0, 10)
+      expect(verified >= fullPass, `${name}:verification_date ${verified} is before the full pass ${fullPass}`).toBe(true)
       expect(evidence.sources.length, name).toBeGreaterThan(0)
       for (const source of evidence.sources) expect(allowedSources.has(source), `${name}:${source}`).toBe(true)
 

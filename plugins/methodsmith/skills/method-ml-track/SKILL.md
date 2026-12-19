@@ -10,11 +10,10 @@ argument-hint: "[--backend mlflow|wandb|dvc|offline, --project name]"
 ## Skill Value
 
 - **Problem it solves:** ML analyses lose reproducibility when splits, seeds, metrics, and artifacts are not tracked consistently.
-- **Use when:** The user builds or reviews ML experiments, prediction models, validation runs, or tracking setup.
 - **Output:** Experiment tracking plan or scaffold with run metadata, metrics, artifacts, and reproducibility checks.
 - **Ask only if:** Only when tracking backend, task type, or required metrics cannot be inferred.
 - **Do not do:** Do not make a tracking service mandatory when local artifacts are sufficient.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Most ML papers in biomedicine are unreproducible because runs are not tracked. By the time the analyst writes the manuscript, "the version that got 0.89 AUC" is on no disk, with no record of hyperparameters or training-data hash. This skill wires tracking from day 1.
 
@@ -57,7 +56,7 @@ apply the project/site/DUA disclosure floor (default counts below 11), suppress
 small counts, complements and related subgroup metrics/CIs that reveal them,
 and record the review status. Null/suppressed values with a reason satisfy the
 shareable schema; they are not fabricated zeroes or missing logging failures.
-Use `method-numbers` for reportable aggregate registration and source provenance.
+Load the `method-numbers` skill for reportable aggregate registration and source provenance.
 Commit/export only reviewed aggregate summaries. Keep serialized models that
 retain training examples (for example nearest-neighbor models), SHAP arrays,
 patient-level evaluation output, row identifiers and revealing file paths out of
@@ -115,8 +114,8 @@ Write `analysis/ml/run-schema.yaml` -- the minimum fields every run must log. Th
 
 - Provenance params: data hash, Git SHA, study id, random seed.
 - Validation params: `validation_type`, `split_strategy`, `n_configurations_evaluated`.
-- Development metrics (resampling/tuning): the selection metric `log_loss_validation` (a proper scoring rule; tune and select on it), `auc_validation` (reported discrimination, never the selection criterion), `auprc_validation` (interpreted against prevalence, never alone), the validation scheme, train counts, and `instability_mape` when refit instability is measured.
-- Held-out test metrics ONLY for the locked final model, once; record `test_set_unlocked_at`.
+- Development metrics (resampling/tuning): the selection metric `log_loss_validation` (a proper scoring rule; tune and select on it), `auc_validation` (reported discrimination, never the selection criterion), `auprc_validation` (optional descriptive extra, never a selection or headline measure), the validation scheme, train counts, and `instability_mape` when refit instability is measured.
+- Held-out test metrics ONLY for the locked final model, once; record `test_set_unlocked_at`. Log the Van Calster core set (PMID 41391983): AUROC with interval, calibration slope and intercept with the smoothed calibration plot, `net_benefit_test` with its threshold rationale, and the risk-distribution plot. Never log a Youden, F1, or accuracy cut-off as the model's operating point.
 - Restricted artifacts (model, eval results, calibration plot, feature importance) stay in the approved restricted store -- never automatic tracker uploads, and only separately reviewed aggregates go to the backend.
 
 A run that omits the required validation evidence is not eligible for manuscript inclusion. For non-held-out designs, that evidence is `validation_type`, `validation_procedure`, and `corrected_performance`. Held-out fields are conditional on that design; disclosure-suppressed shared values are acceptable when the complete restricted record and review reason are retained. A run that logs test-set metrics before the model is locked is not eligible either: scoring exploratory runs on the test set turns it into a selection set (REFORMS, Kapoor et al., Sci Adv 2024, PMID 38691601). Report `n_configurations_evaluated` with the final model (TRIPOD+AI item 12c, PMID 38626948).
@@ -161,17 +160,18 @@ disclosure:
 
 ## What this skill does NOT do
 
-- Does not train models (use the `method-work` skill and write training scripts that call into the tracker)
+- Does not train models (load the `method-work` skill and write training scripts that call into the tracker)
 - Does not enforce schema at training-time -- the discipline is the analyst's. The reviewer agent (eventually) checks runs/*.yaml against schema
 - Does not version the data itself beyond hashing (use DVC for data versioning)
 - Does not push runs to a public registry
 
 ## References
 
-@./references/backends-comparison.md
+Read on demand at the step that needs them:
 
-@./references/run-log-schema.yaml
+- `references/backends-comparison.md` — MLflow, W&B, DVC, and offline run-log tradeoffs
+- `references/run-log-schema.yaml` — required offline run-log YAML schema
 
 ## Study record integration
 
-Use `method-study` to link the reviewed aggregate run summary, code/configuration, split definitions and source-version references to the study plan. Preserve this run-log schema as the authoritative run summary. Raw logs, model artifacts and data hashes stay protected unless explicitly cleared for sharing. Foundation-model runs use the same authorization, budget and provenance rules; this handoff does not authorize training or paid compute.
+Load the `method-study` skill to link the reviewed aggregate run summary, code/configuration, split definitions and source-version references to the study plan. Preserve this run-log schema as the authoritative run summary. Raw logs, model artifacts and data hashes stay protected unless explicitly cleared for sharing. Foundation-model runs use the same authorization, budget and provenance rules; this handoff does not authorize training or paid compute.

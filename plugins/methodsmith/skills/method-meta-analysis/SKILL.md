@@ -10,12 +10,11 @@ argument-hint: "<path/to/methods.csv>, optional: --metric OR|HR|RR|MD|SMD"
 ## Skill Value
 
 - **Problem it solves:** SAPs often choose effect assumptions without traceable prior evidence.
-- **Use when:** The user needs effect-size assumptions, pilot estimates, pooled estimates, or literature-derived values.
 - **Output:** Effect-size summary with sources, assumptions, uncertainty, and downstream SAP/power handoff.
 - **Ask only if:** Only when outcome scale, comparison, estimand, or source set is ambiguous.
 - **Do not do:** Do not overstate causal interpretation or replace formal meta-analysis when one is required.
-- **Formal synthesis:** Use `method-clif-meta-analysis` for a complete systematic review or CLIF site-to-lead analysis. The sample-size filter and power-anchor workflow here are not review eligibility rules.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Formal synthesis:** Load the `method-clif-meta-analysis` skill for a complete systematic review or CLIF site-to-lead analysis. The sample-size filter and power-anchor workflow here are not review eligibility rules.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Bridges `method-extract` (which collects what prior studies REPORTED) and `method-power` (which needs a single number to plug in).
 
@@ -148,13 +147,14 @@ Both forms carry the selected compatibility artifact in `contract=`. `method-pow
 
 ## What this skill does NOT do
 
-- Does not do a full systematic-review meta-analysis (no risk-of-bias scoring, no PRISMA flow); that's a separate study type, use the `method-checklist` skill to register it as PRISMA
+- Does not do a full systematic-review meta-analysis (no risk-of-bias scoring, no PRISMA flow); that's a separate study type, load the `method-checklist` skill to register it as PRISMA
 - Does not invent missing uncertainty; source-reported SEs are usable without a CI, while unresolved SE/CI construction blocks that row's numeric use.
 - Does not handle network meta-analysis (use `netmeta` package directly)
 - Does not compute power (that's `method-power`)
 
 ## References
 
-@./references/effect-parser.md
+Read on demand at the step that needs them:
 
-@./references/pooling-formulas.md
+- `references/effect-parser.md` — converting study-reported effects, CIs, SEs, and two-proportion conversions
+- `references/pooling-formulas.md` — REML / Hartung-Knapp pooling and prediction-interval equations

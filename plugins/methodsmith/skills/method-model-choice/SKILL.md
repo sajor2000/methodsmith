@@ -9,7 +9,6 @@ argument-hint: "<research question, SAP path, or data-profile path> [language:au
 ## Skill Value
 
 - **Problem it solves:** Model choices are often driven by software defaults or precedent instead of the estimand, outcome, data grain, dependence structure, and evidence.
-- **Use when:** A study needs a primary model, alternatives, random-effects structure, R/Python implementation scaffold, or a documented reason for choosing one method over another.
 - **Output:** `analysis/model-strategy/<slug>-model-strategy.md`, an optional stack-matched `.R` or `.py` scaffold, and a `__CE_MODEL_STRATEGY__` handoff.
 - **Ask only if:** A load-bearing input cannot be established from the request, SAP, data profile, repository, or prior handoff.
 - **Do not do:** Do not choose a final model before data grain and estimand are known, run models without authorization, install packages, fabricate language parity, or claim to replace human biostatistical approval.
@@ -61,7 +60,7 @@ Do not call a recommendation final or approved. A failed data-QA or bioinformati
 
 ## Route the Model
 
-Read `references/model-routing.md` for every run. Read `references/mixed-effects.md` whenever observations are paired, repeated, clustered, nested, crossed, or longitudinal. Read `references/advanced-models.md` for survival, causal, predictive, Bayesian, joint-model, or meta-analysis branches.
+Read `references/model-routing.md` for every run. Read `references/mixed-effects.md` whenever observations are paired, repeated, clustered, nested, crossed, or longitudinal. Read `references/advanced-models.md` for survival, causal, predictive, Bayesian, joint-model, or meta-analysis branches. For prediction strategies, also read `references/performance-evaluation.md` before naming evaluation measures, thresholds, or an external validation.
 
 Choose in this order:
 
@@ -76,7 +75,7 @@ Do not select the most common model in prior papers by vote. Applied precedent i
 
 ## Ground the Decision
 
-After the candidate decision questions are known, load `method-evidence-map` to acquire the evidence or consume an existing `__CE_EVIDENCE_MAP__` artifact. That skill owns PubMed/Paperclip acquisition; model strategy owns mapping its evidence to model decisions.
+After the candidate decision questions are known, load the `method-evidence-map` skill to acquire the evidence or consume an existing `__CE_EVIDENCE_MAP__` artifact. That skill owns PubMed/Paperclip acquisition; model strategy owns mapping its evidence to model decisions.
 
 ### Evidence access
 

@@ -12,11 +12,10 @@ argument-hint: "[optional: --ledger analysis/signoff/signoff-ledger.json]"
 ## Skill Value
 
 - **Problem it solves:** Study leads need concise, auditable review packets rather than scattered outputs and informal approvals.
-- **Use when:** The user needs PI review, statistician signoff, coordinating-center handoff, or approval workflow packaging.
 - **Output:** Review pack with artifact inventory, decisions, deviations, readiness status, and signoff ledger.
 - **Ask only if:** Only when reviewer names, scope, or required artifacts are unclear.
 - **Do not do:** Do not sign off on behalf of humans or hide unresolved blockers.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Create a concise study-team handoff and validate named human approvals. This skill never marks scientific content approved without a named reviewer.
 
@@ -48,4 +47,4 @@ python3 "$SKILL_DIR/scripts/validate_signoff_ledger.py" --ledger analysis/signof
 
 ## Content-bound study approvals
 
-For new ledgers use schema version 2 with each entry's project-relative `artifact_path` and SHA-256 `artifact_sha256`. The validator checks current bytes; version 1 remains readable but is explicitly legacy evidence, not current content-bound approval. Use `method-study` for transitive dependency bindings and stale approvals. A hash chain or typed reviewer name does not authenticate identity or replace the actual human review. Preserve original ledgers before deliberate migration.
+For new ledgers use schema version 2 with each entry's project-relative `artifact_path` and SHA-256 `artifact_sha256`. The validator checks current bytes; version 1 remains readable but is explicitly legacy evidence, not current content-bound approval. Load the `method-study` skill for transitive dependency bindings and stale approvals. A hash chain or typed reviewer name does not authenticate identity or replace the actual human review. Preserve original ledgers before deliberate migration.

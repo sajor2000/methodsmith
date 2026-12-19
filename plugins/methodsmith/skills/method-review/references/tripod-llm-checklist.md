@@ -66,7 +66,7 @@ Item 6e applies only to classification and outcome-forecasting tasks; item 7a to
 | 6e | Rationale for classification, how probabilities were derived, and how thresholds were chosen | Classification, outcome forecasting | Threshold chosen on data not used for evaluation |
 | 7a | Metrics capturing quality of generative outputs (consistency, relevance, accuracy, errors) against gold standards | Generative tasks | |
 | 7b | Relevance of outcome metrics to the downstream task and, where applicable, correlation with human evaluation | E, H | |
-| 7c | Outcome definition, how predictions were calculated (formula, code, API), date of inference for closed-source LLMs, and evaluation metrics | E, H | Inference date recorded for API models |
+| 7c | Outcome definition, how predictions were calculated (formula, code, API), date of inference for closed-source LLMs, and evaluation metrics | E, H | Inference date recorded for API models. When the LLM reports predicted risks, evaluate them like a prediction model: AUROC, a calibration plot (LLM-stated probabilities are checked, not assumed calibrated; an internal validation reporting the calibration slope with its interval may omit the plot), net benefit, and a risk-distribution plot, only when the LLM reports predicted risks (PMID 41391983). For class-only outputs (for example yes/no), report paired sensitivity with specificity or PPV with NPV and decision utility at the stated action, and do not ask for calibration or risk-distribution plots the output cannot supply |
 | 7d | For subjective outcome assessment: assessor qualifications, instructions, demographics, and inter-assessor agreement | All | Agreement statistic (kappa, ICC) computed |
 | 7e | How performance was compared with other LLMs, humans, and benchmarks | All | Paired comparisons on the same items with CIs |
 | 8a-8c | If annotation was done: labelling guidelines with examples; number of annotators, proportion double-annotated, and inter-annotator agreement; annotator background or labelling-model characteristics | All | |
@@ -93,7 +93,7 @@ Item 6e applies only to classification and outcome-forecasting tasks; item 7a to
 | 16b | Characteristics overall, by data source or setting, and by development/evaluation split | E, H | |
 | 16c | Comparison of important clinical variables between development and evaluation data | E, H | |
 | 16d | Number of participants and outcome events in each analysis | E, H | |
-| 17 | Performance on prespecified metrics (7a) and/or human evaluation (7d) | All | CIs reported; prespecified metrics match those in the plan |
+| 17 | Performance on prespecified metrics (7a) and/or human evaluation (7d) | All | CIs reported; prespecified metrics match those in the plan; for predictive outputs, no headline F1 or accuracy (a utility assessment does not excuse them); accuracy against a gold standard stays valid for generative tasks (7a) |
 | 18 | Results of any LLM updating, including the updated model's performance | All | |
 
 ## Discussion

@@ -9,11 +9,10 @@ description: "Shows study status and the next safe skill. Use when navigating th
 ## Skill Value
 
 - **Problem it solves:** Users do not know which slash skill comes next after setup, QA, SAP, sprint, or analysis work.
-- **Use when:** The user starts or resumes a science project, feels unsure what to run next, or wants lifecycle status.
 - **Output:** Lifecycle card with detected project type, current status, and next recommended skill.
 - **Ask only if:** Only when project type remains ambiguous after scanning repo and stack-profile signals.
 - **Do not do:** Do not run lifecycle skills or modify project state.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Shows the ordered skill sequence for a science project, detects progress, and recommends the next step. Read-only guidance — does not replace any existing skill.
 
@@ -68,6 +67,10 @@ mCIDE 3.0. Do not infer 3.0 from `mCIDE/` alone or silently apply v2.1.
 **Generic EHR signals** (two or more → observational-study + generic-EHR overlay):
 - cohort, encounter, diagnosis, medication, laboratory, or vital-sign fields in active analysis files
 
+**Area-level signals** (any one → observational-study + small-area overlay; recommend `method-small-area` before SAP planning):
+- every analysis row is a place (community area, tract, ZIP code, district, county) with no person identifier
+- boundary files (`.shp`, `.geojson`, `.gpkg`) beside rate, life-expectancy, or census-indicator tables
+
 **No biomedical signals** → default to Technical / software path without asking and label the route `fallback: no biomedical project evidence`.
 
 ## Phase 1: Detect or Ask Project Type
@@ -95,6 +98,16 @@ Read `references/lifecycle-paths.md` for the skill sequence matching the project
 - Done: file artifact exists and appears complete
 - In progress: artifact exists but is partial or ambiguous
 - Not started: no artifact found
+
+**Exploratory track.** When `analysis/research-state.yaml` exists and the SAP
+is not Done (`status: final` or `status: amended` on the plan artifact), prefer
+the Exploratory loop card from `lifecycle-paths.md` over jumping straight to
+confirmatory sprint/work steps. Print a banner such as
+`[method-workflow] Exploratory track: research-state present, SAP not locked`
+and recommend the next exploratory skill (often `method-research-state`
+validate, then `method-data-qa`, then `method-model-choice`, then SAP planning
+when ready). Once the SAP is final or amended, emit the usual project-type card;
+keep research-state as a done/wip side signal.
 
 Resolve language from the highest-confidence compatible source in this order:
 explicit current request, saved profile, saved inference, `__CE_LANG__`, then
@@ -155,4 +168,4 @@ If no stack profile exists, append: "Run the `method-setup` command first to rev
 
 ## Evidence-backed lifecycle status
 
-When the project has a study record, load `method-study` for read-only status and use its freshness, provenance, execution and approval states in the lifecycle card. Do not inherit another worktree's study record. File existence alone means an artifact is present, not that an analysis ran or was approved. Recommend `method-study` for inherited-study intake and `method-revision` for reviewer rounds. If no record exists, label lifecycle detection heuristic and dependency coverage unknown; do not initialize it during this read-only navigator.
+When the project has a study record, load the `method-study` skill for read-only status and use its freshness, provenance, execution and approval states in the lifecycle card. Do not inherit another worktree's study record. File existence alone means an artifact is present, not that an analysis ran or was approved. Recommend `method-study` for inherited-study intake and `method-revision` for reviewer rounds. If no record exists, label lifecycle detection heuristic and dependency coverage unknown; do not initialize it during this read-only navigator.

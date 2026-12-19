@@ -10,11 +10,10 @@ argument-hint: "[issue reference, error message, test path, or description of br
 ## Skill Value
 
 - **Problem it solves:** Bug fixing fails when agents patch symptoms without reproducing or understanding the root cause.
-- **Use when:** The user reports an error, failed test, broken behavior, stack trace, issue, or asks why something is failing.
 - **Output:** A reproduced cause, minimal fix, targeted tests, and a concise explanation of the causal chain.
 - **Ask only if:** Only when reproduction requires unavailable credentials, data state, user role, or another external condition, or at the fix / diagnosis-only, branch, and learning-capture decision points.
 - **Do not do:** Do not guess-fix without a causal chain unless the user explicitly accepts a best-available hypothesis.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Trace the full causal chain before proposing a fix, then optionally implement it test-first.
 
@@ -149,7 +148,7 @@ If 2-3 hypotheses are exhausted without confirmation, diagnose why:
 | Works locally, fails in CI/prod | Environment problem | Focus on env differences, config, dependencies, timing |
 | Fix works but prediction was wrong | Symptom fix, not root cause | The real cause is still active — keep investigating |
 
-**Parallel investigation option:** When hypotheses are evidence-bottlenecked across clearly independent subsystems, dispatch read-only sub-agents (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex) in parallel, each with an explicit hypothesis and a structured evidence-return format. No code edits by sub-agents; skip when hypotheses depend on each other. Without parallel dispatch, run the probes sequentially in ranked-likelihood order.
+**Parallel investigation option:** When hypotheses are evidence-bottlenecked across clearly independent subsystems, dispatch read-only sub-agents (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex) in parallel, each with an explicit hypothesis and a structured evidence-return format. Start each sub-agent with a fresh context window, not a fork of this conversation. No code edits by sub-agents; skip when hypotheses depend on each other. Without parallel dispatch, run the probes sequentially in ranked-likelihood order.
 
 Present the diagnosis to the user before proceeding.
 

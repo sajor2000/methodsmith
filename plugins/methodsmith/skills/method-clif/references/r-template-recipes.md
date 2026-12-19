@@ -419,13 +419,13 @@ CLIF studies use a local-then-summary architecture: local scripts run at each si
 
 ### 10a. Validate site results before synthesis
 
-Use `method-clif-meta-analysis` for a complete aggregate contract and executable R
+Load the `method-clif-meta-analysis` skill for a complete aggregate contract and executable R
 and Python templates. Keep every site's received/failed/suppressed/excluded
 status. Verify compatible outcome, contrast, adjustment set, analysis scale,
 time horizon, code version and independent sampling units before a fit.
 Do not concatenate arbitrary files and pool every row as independent.
 
-Load `method-clif-meta-analysis` and use its validator with `--validate-only`,
+Load the `method-clif-meta-analysis` skill and use its validator with `--validate-only`,
 `--validated-tsv validated-effects.tsv` and
 `--validated-manifest validated-manifest.json` on the reviewed aggregate input.
 Use new output paths and retain the manifest with its source hash, release

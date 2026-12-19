@@ -10,11 +10,10 @@ argument-hint: "[optional: path to specific output file or directory to verify]"
 ## Skill Value
 
 - **Problem it solves:** Analysis errors are cheaper to catch between steps than at final manuscript or code review.
-- **Use when:** The user finishes an analysis step or wants a quick sanity check before marking work done.
 - **Output:** Pass/fail verification notes with blockers and recommended fixes.
 - **Ask only if:** Only when target output, SAP section, or expected direction cannot be inferred.
 - **Do not do:** Do not replace full code review, reporting-checklist review, or data QA.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Quick mid-workflow sanity check on analysis outputs. Distinct from the reporting checklist (`method-checklist` + `method-reporting-checklist-reviewer`) which fires at manuscript time — this skill catches errors during analysis execution.
 

@@ -9,10 +9,10 @@ argument-hint: "[research query, optional: --source pmc|abstracts|trials|fda --m
 ## Skill Value
 
 - **Problem it solves:** Literature grounding needs a traceable map from claims to PubMed records, optional full-text evidence, and downstream SAP/method decisions.
-- **Use when:** The user needs evidence for a SAP, method justification, effect-size selection, manuscript background, or review pack.
 - **Output:** `analysis/evidence-map/<query-slug>-evidence-map.md` plus a `__CE_EVIDENCE_MAP__` handoff signal.
 - **Ask only if:** No research query or PubMed handoff is available, or the user must choose a non-default Paperclip source or figure-review target.
-- **Do not do:** Do not replace `method-pubmed`, install/authenticate Paperclip automatically, pool effect sizes, or finalize SAP methods before data QA.
+- **Do not do:** Do not replace `method-pubmed` or `method-lit-search`, install/authenticate Paperclip automatically, pool effect sizes, or finalize SAP methods before data QA.
+- **Route elsewhere:** Ambiguous "find papers / what evidence exists" asks -> load the `method-lit-search` skill first; PMID-only search -> `method-pubmed`; exploratory hypothesis tracking -> `method-research-state`.
 
 Create a traceable evidence map for SAPs, method justification, effect-size
 selection, manuscript background, or review-pack evidence summaries.
@@ -169,6 +169,6 @@ artifact, and no subject-level data appears in it.
 
 - Does not replace `method-pubmed`.
 - Does not install or authenticate Paperclip automatically.
-- Does not pool effect sizes; use the `method-meta-analysis` skill.
+- Does not pool effect sizes; load the `method-meta-analysis` skill.
 - Does not finalize SAP methods without data QA; `method-plan` still requires
   data-column and QA preflight before variable/model finalization.

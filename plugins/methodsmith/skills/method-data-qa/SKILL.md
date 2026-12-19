@@ -10,11 +10,10 @@ argument-hint: "[data file path or extract_id, optional --sap path/to/sap.md]"
 ## Skill Value
 
 - **Problem it solves:** Analysis can start before grain, keys, missingness, duplicates, dates, and extract validity are understood.
-- **Use when:** The user asks to inspect columns, validate a fresh extract, compare data to cohort/SAP expectations, or check readiness.
 - **Output:** A data profile or GO/NO-GO QA report plus __CE_DATA_PROFILE__ or data-wave handoff signal.
 - **Ask only if:** Only for file paths, intended grain, key fields, or SAP/cohort links that cannot be inferred.
 - **Do not do:** Do not certify SAP correctness or run modeling.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 This skill formalizes the data-QA gate that exists between data extraction and SAP/modeling work. **No SAP finalization, coding, or modeling runs until the available data columns and QA status are documented.** A "fail" outcome blocks the pipeline; a "warn" outcome requires PI sign-off; a "pass" outcome unlocks the data lock + modeling phase. When the SAP does not exist yet, run in pre-SAP column profile mode and emit a data profile that `method-plan` uses to draft the SAP without inventing variables.
 
@@ -75,7 +74,7 @@ If the SAP doesn't specify these, output a `WARN: SAP under-specified` finding a
 
 ### Step 3: Run the QA checks
 
-**CLIF profile**: when chat context contains `__CE_CLIF__ active=true`, additionally run the CLIF-specific gate before the generic checks. Treat `https://clif-icu.com/` and the matching `version=` + `mcide_version=` values in the CLIF handoff as the authoritative family. If either version is missing, incomplete, or mixed, stop the category check and route to the `method-clif` skill; do not use a v2.1 cache by default.
+**CLIF profile**: when chat context contains `__CE_CLIF__ active=true`, additionally run the CLIF-specific gate before the generic checks. Treat `https://clif-icu.com/` and the matching `version=` + `mcide_version=` values in the CLIF handoff as the authoritative family. If either version is missing, incomplete, or mixed, stop the category check and load the `method-clif` skill; do not use a v2.1 cache by default.
 
 - **Storage check**: refuse to QA non-Parquet inputs for CLIF tables; emit a `block` finding if asked to QA CSV/Feather data declared as CLIF.
 - **Parquet reader**: Parquet needs `pyarrow` (or `polars`/`duckdb`) in the Python environment, or `arrow` in R. If the import fails, stop with the install line for the project's manager (`uv add pyarrow`, or `pip install pyarrow` in an activated venv; `install.packages('arrow')` in R) instead of converting the data to CSV.
@@ -126,6 +125,8 @@ __CE_DATA_QA__ wave=<id> pass=<true|false> blockers=<n> warns=<n> report=<path>
 
 In pre-SAP column profile mode, `pass=true` means no structural blockers were found in the profile; it does not mean SAP-specific checks have passed. If GO (`pass=true`): also emit `__CE_DATA_QA_PASS__ extract_id=<id>` and state that an authorized human may record a dated `locked` entry only after SAP-aligned QA is complete. If NO-GO (`pass=false`): also emit `__CE_DATA_QA_FAIL__ extract_id=<id> blockers=<count>` and stop. Print the path to the report.
 
+When the user wants to see the findings or choose how to handle them, point to the `method-qc-view` skill, which shows each issue as a table or figure and records the decision.
+
 ### Step 6: Compound learning hook
 
 If any `block` or `warn` finding fires AND the same finding pattern appeared on a prior extract (lookup via `method-learnings-researcher` for `problem_type: data_quality_issue`), suggest `method-compound` to capture the pattern. Use the heuristic: same variable + same check + ≥ 2 occurrences across studies = compound-worthy.
@@ -143,8 +144,8 @@ When invoked from an automated workflow (LFG-style, headless `method-work`, or a
 
 ## References
 
-@./references/qa-checks.md
+Read on demand at the step that needs them:
 
-@./references/report-template.md
-
-@./references/missingness-patterns.md
+- `references/qa-checks.md` — check catalog (generic and causal QA-17..QA-23) for Step 3
+- `references/report-template.md` — QA report layout for Step 4
+- `references/missingness-patterns.md` — missingness classification and reporting rules for Step 3–4

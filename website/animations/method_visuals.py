@@ -118,7 +118,7 @@ PHASES = (
         "check it, then publish",
         "#2F6B3B",
         (
-            ("method-review", "55 specialist reviewers"),
+            ("method-review", "53 specialist reviewers"),
             ("method-table1", "Table 1 by study design"),
             ("method-figure", "publication figures"),
             ("method-model-card", "calibration, fairness, limits"),
@@ -130,7 +130,7 @@ PHASES = (
 GUARDRAILS = (
     ("ICH E9(R1)", "estimands in every SAP"),
     ("49", "reporting checklists"),
-    ("55", "specialist reviewers"),
+    ("53", "specialist reviewers"),
     ("PHI-safe", "aggregate-only outputs"),
 )
 

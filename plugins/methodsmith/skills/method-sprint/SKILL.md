@@ -10,11 +10,10 @@ argument-hint: "<start|close|status>, optional name and reviewer, e.g. start spr
 ## Skill Value
 
 - **Problem it solves:** Analysis work becomes unbounded without explicit scope, reviewer, planned outputs, and closure checks.
-- **Use when:** The user wants an auditable analysis sprint, human signoff, scoped SAP execution, or sprint closeout.
 - **Output:** Sprint log/status with scope, reviewer, planned-vs-actual outputs, and closeout findings.
 - **Ask only if:** Only when sprint name, reviewer, scope, or planned output rows are missing.
 - **Do not do:** Do not open a sprint without entry criteria or close one without checking planned outputs.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Wraps `method-work` in bounded sprints with explicit entry/exit criteria and human reviewer sign-off. The frictionless feel of `method-work` is preserved; the sprint adds structure around it so analyses can be audited unit-by-unit.
 
@@ -49,7 +48,7 @@ Wraps `method-work` in bounded sprints with explicit entry/exit criteria and hum
 
    If any fails, refuse to open the sprint and report what's blocking.
 
-5. Append the new sprint entry to `analysis/sprint-log.yaml` (top-level, one file per project — every sprint becomes a list item under `sprints:`). Set `SKILL_DIR="<absolute path of the directory containing this SKILL.md>";`, then run `python3 "$SKILL_DIR/scripts/sprint.py" open <name> --scope <SAP-section-csv> --reviewer <reviewer>`; it refuses if a sprint is open or the name exists, writes `name`, `status: open`, `scope`, `reviewer`, `opened_at`, `commit_open`, and empty `outputs_planned`/`outputs_actual`, and prints `__CE_SPRINT__ action=open ...`. Then fill `outputs_planned` from step 2 and add `entry_criteria` to that entry:
+5. Append the new sprint entry to `analysis/sprint-log.yaml` (top-level, one file per project — every sprint becomes a list item under `sprints:`). Set `SKILL_DIR="<absolute path of the directory containing this SKILL.md>";`, then run `python3 "$SKILL_DIR/scripts/sprint.py" open <name> --scope <SAP-section-csv> --reviewer <reviewer>`; it refuses if a sprint is open or the name exists, writes `name`, `status: open`, `scope`, `reviewer`, `opened_at`, `commit_open`, `methodsmith_version` (from `stack_profile.methodsmith_version` in `.methodsmith/config.local.yaml` when set), and empty `outputs_planned`/`outputs_actual`, and prints `__CE_SPRINT__ action=open ...`. Then fill `outputs_planned` from step 2 and add `entry_criteria` to that entry:
 
 ```yaml
 sprints:
@@ -59,6 +58,7 @@ sprints:
     reviewer: jcr
     opened_at: 2025-04-28T09:00:00Z
     commit_open: <sha>
+    methodsmith_version: <from stack_profile at open>
     outputs_planned:
       - { id: T3, output_file: table-mortality-by-arm.csv, subfolder: tables/, sap_section: SAP-5.1 }
       - { id: F2, output_file: km-curve-overall.png, subfolder: figures/, sap_section: SAP-5.2 }
@@ -69,7 +69,7 @@ sprints:
       prior_sprint: sprint-01 (signed off 2025-04-20)
 ```
 
-6. Print a one-line summary and hand off to `method-work` with the planned-outputs list as the task seed. The user works inside the sprint as they would inside `method-work` normally; the sprint just bounds what's in scope.
+6. Print a one-line summary and load the `method-work` skill with the planned-outputs list as the task seed. The user works inside the sprint as they would inside `method-work` normally; the sprint just bounds what's in scope.
 
 ### `method-sprint close`
 
@@ -81,7 +81,7 @@ Status flow in `analysis/sprint-log.yaml`: `open` -> `pending_review` (script, a
    __CE_SPRINT_AUDIT_DISPATCH__ sprint=<name> reviewer=method-sprint-audit-reviewer human_reviewer=<name> scope=<csv> commit_open=<sha> commit_close=<sha>
    ```
 
-2. Parse the `__CE_SPRINT_AUDIT_DISPATCH__` line into its key=value fields and dispatch `method-sprint-audit-reviewer` through the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, or `subagent` in Pi). Omit permission-mode overrides. If no subagent primitive exists, run the audit sequentially in the current agent. Use this prompt contract:
+2. Parse the `__CE_SPRINT_AUDIT_DISPATCH__` line into its key=value fields and dispatch `method-sprint-audit-reviewer` through the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, or `subagent` in Pi). Omit permission-mode overrides and start it with a fresh context window, not a fork of this conversation. If no subagent primitive exists, run the audit sequentially in the current agent. Use this prompt contract:
 
    ```
    Agent: method-sprint-audit-reviewer

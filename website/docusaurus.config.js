@@ -1,5 +1,14 @@
 // @ts-check
 
+import {existsSync, readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const skillsPath = fileURLToPath(new URL('../plugins/methodsmith/skills', import.meta.url));
+const skillCount = readdirSync(skillsPath, {withFileTypes: true}).filter((entry) =>
+  entry.isDirectory() && existsSync(join(skillsPath, entry.name, 'SKILL.md')),
+).length;
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Methodsmith',
@@ -10,6 +19,7 @@ const config = {
   organizationName: 'sajor2000',
   projectName: 'methodsmith',
   trailingSlash: false,
+  customFields: {skillCount},
   headTags: [
     {tagName: 'link', attributes: {rel: 'icon', type: 'image/svg+xml', href: '/methodsmith/brand/favicon.svg'}},
     {tagName: 'link', attributes: {rel: 'apple-touch-icon', href: '/methodsmith/brand/apple-touch-icon.png'}},

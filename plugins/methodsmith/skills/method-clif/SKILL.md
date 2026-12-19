@@ -9,11 +9,10 @@ argument-hint: "[optional: --version 2.1.0|3.0.0, --strict, --off]"
 ## Skill Value
 
 - **Problem it solves:** CLIF projects have consortium-specific invariants that generic EHR analysis workflows can violate.
-- **Use when:** The repo has CLIF_CLAUDE.md, CLIF tables, mCIDE content, CLIF remotes, or the user asks for CLIF-specific analysis.
 - **Output:** A CLIF activation signal plus language-specific CLIF workflow and validation guidance.
 - **Ask only if:** Only when CLIF signals are weak or ambiguous and activation could be wrong.
 - **Do not do:** Do not treat generic OMOP, claims, or EHR projects as CLIF without evidence.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Loads the CLIF (Common Longitudinal ICU data Format) ruleset for CLIF consortium or CLIF-derived projects so the rest of the `method-*` lifecycle respects CLIF schema, vocabularies, project layout, and PHI rules instead of treating CLIF like a generic Parquet dataset.
 
@@ -180,10 +179,10 @@ When the user is writing CLIF analysis code, surface canonical recipes from the 
 - **R users** (`__CE_LANG__ primary=r`): load `references/r-template-recipes.md` — recipes drawn from `Common-Longitudinal-ICU-data-Format/CLIF-Project-Template` (R) and the canonical `code/templates/R/` layout. Covers `renv` bootstrap, `arrow::open_dataset()` reads, cohort → QC → outlier handling → analysis, and the separate intermediate/final output paths.
 - **`__CE_LANG__ primary=both`** or `unknown`: surface both files so the agent can choose.
 
-For a new consortium project or a structural check of a template-derived repository, route to the `method-clif-template` skill. For a full audit of a CLIF project repository (environment pins, config, `clifpy` usage, timezone, output disclosure, reproducibility), route to the `method-clif-audit` skill. This skill remains the CLIF version, vocabulary, and protected-path guardrail.
+For a new consortium project or a structural check of a template-derived repository, load the `method-clif-template` skill. For a full audit of a CLIF project repository (environment pins, config, `clifpy` usage, timezone, output disclosure, reproducibility), load the `method-clif-audit` skill. This skill remains the CLIF version, vocabulary, and protected-path guardrail.
 
 For formal site-to-lead effect pooling, model-output synthesis, or a literature
-meta-analysis, use `method-clif-meta-analysis`. A shared CLIF schema does not establish
+meta-analysis, load the `method-clif-meta-analysis` skill. A shared CLIF schema does not establish
 comparable estimands or independent site estimates.
 
 ## References
@@ -194,5 +193,5 @@ Read each file at the step that names it (backtick paths, loaded on demand):
 - `references/version-families.md` — Selection and migration contract for CLIF/mCIDE 2.1 and 3.0. Read before selecting a version family or validating v3 categories.
 - `references/mcide-vocab.md` — Cached 2.1 allow-lists plus pointers to authoritative mCIDE CSV sources; never use it for v3.
 - `references/poc-table.md` — CLIF table / mCIDE subdirectory to responsible POC (name and GitHub handle), for the protected-path guardrail. Names and handles only; no contact addresses are cached.
-- `references/clifpy-recipes.md` — Core Python recipes (ClifOrchestrator, wide dataset, outliers, stitching, units, SOFA, DQA). Load when generating Python CLIF code; use `method-clifpy` for the full verified API.
+- `references/clifpy-recipes.md` — Core Python recipes (ClifOrchestrator, wide dataset, outliers, stitching, units, SOFA, DQA). Load when generating Python CLIF code; load the `method-clifpy` skill for the full verified API.
 - `references/r-template-recipes.md` — R recipes (arrow, cohort, QC, meta-analysis, propensity, federated). Load when generating R CLIF code.

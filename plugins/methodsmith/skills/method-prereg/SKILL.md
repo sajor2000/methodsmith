@@ -12,11 +12,10 @@ argument-hint: "<registry: osf|clinicaltrials|prospero|aspredicted>, optional --
 ## Skill Value
 
 - **Problem it solves:** Registry submissions need structured design, outcomes, analysis, and deviation language before work begins.
-- **Use when:** The user asks for preregistration, registry package, ClinicalTrials.gov, OSF, PROSPERO, or protocol registration.
 - **Output:** Registry-ready draft sections and a missing-information checklist.
 - **Ask only if:** Only when registry target, intervention/exposure, outcomes, or analysis timing is unclear.
 - **Do not do:** Do not submit registrations or invent sponsor/IRB details.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 ## When this skill activates
 
@@ -154,18 +153,16 @@ The validator writes `registry-validation-report.md` into the package directory 
 ## What this skill does NOT do
 
 - Does not submit to any registry (no API integration; user pastes manually -- this is intentional, keeps secrets out)
-- Does not write the SAP (use the `method-plan` skill)
+- Does not write the SAP (load the `method-plan` skill)
 - Does not validate scientific rigor of the SAP (use the document-review pass)
 - Does not pick the registry for you when ambiguous; prompts
 
 ## References
 
-@./references/templates/osf-standard.md
+Read on demand for the chosen registry — do not bulk-load unused templates:
 
-@./references/templates/clinicaltrials.md
-
-@./references/templates/prospero.md
-
-@./references/templates/aspredicted.md
-
-@./references/registry-package-schema.yaml
+- `references/templates/osf-standard.md` — OSF Standard pre-registration template
+- `references/templates/clinicaltrials.md` — ClinicalTrials.gov template
+- `references/templates/prospero.md` — PROSPERO systematic-review template
+- `references/templates/aspredicted.md` — AsPredicted template
+- `references/registry-package-schema.yaml` — required `payload.json` schema for Step 3

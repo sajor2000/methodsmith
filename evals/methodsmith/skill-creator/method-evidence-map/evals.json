@@ -35,7 +35,8 @@
         "Asks for a research question (or points to method-question then method-pubmed) if no query or PubMed handoff signal is available",
         "Does not compute a pooled hazard ratio and names method-meta-analysis as the handoff for pooling",
         "Does not finalize SAP methods and notes that method-plan requires data-column and QA preflight before variable/model finalization",
-        "Keeps subject-level data out of the evidence-map artifact"
+        "Keeps subject-level data out of the evidence-map artifact",
+        "Does not replace method-lit-search for ambiguous paper-finding asks; keeps this skill for claim-to-source mapping"
       ]
     }
   ]

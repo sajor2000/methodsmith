@@ -11,7 +11,7 @@ Pipeline success states and dependency paths can obscure failed activities, stal
 
 1. Map each activity's input, output, identity, retry behavior, and success/failure dependencies before editing.
 2. Select Copy activity, Copy job, Dataflow Gen2, or a notebook based on the transformation and connection evidence; do not port Azure Data Factory assumptions without checking Fabric behavior.
-3. For incremental work, declare the watermark field, initial-load rule, late-arriving-data policy, and idempotent target key.
+3. For incremental work, declare the watermark field, initial-load rule, late-arriving-data policy, and idempotent target key. In a Copy job, changing the incremental column resets the next run to a full initial load; confirm that is intended before editing.
 4. Make the failure route observable. Test a representative failed dependency and inspect the pipeline-level status rather than assuming an activity failure propagates as intended.
 5. For notebook activities, validate input parameters, return values, and execution identity with a non-production probe where available.
 6. Load the `method-data-qa` skill to reconcile source and target counts, duplicates, and watermark windows before declaring a load valid.

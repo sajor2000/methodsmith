@@ -10,11 +10,10 @@ argument-hint: "[study description, optional --interactive]"
 ## Skill Value
 
 - **Problem it solves:** Reporting requirements are often discovered too late, after the SAP or manuscript misses required design-specific items.
-- **Use when:** The user asks which checklist applies, mentions EQUATOR/reporting standards, or starts a study without a guideline.
 - **Output:** Canonical stack-profile fields for primary reporting_checklist and reporting_checklist_extensions, resolved through the evidence-backed guideline registry.
 - **Ask only if:** Only for routing facts that cannot be inferred from the research question, design, data source, or existing profile.
 - **Do not do:** Do not score a finished manuscript; reporting-checklist review happens during code/document review.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Picks the right reporting checklist(s) at PLAN time so the SAP is written against them, not corrected after the fact. Distinct from `method-reporting-checklist-reviewer` which validates AT REVIEW time -- this skill makes the upfront choice.
 
@@ -87,7 +86,7 @@ If the description already answers some of these, skip those questions. When a t
 
 ### Step 2: Apply the routing rules
 
-Apply `references/routing-map.md` (authoritative, inlined below) to map the answers to a primary checklist, extensions, and any protocol-stage checklist. Apply only evidence-backed entries and preserve provisional or unverified status instead of presenting it as authoritative. Key current rules: TRIPOD+AI is primary for every prediction-model study (it supersedes TRIPOD 2015); always route to the newest version of a guideline, and resolve any old version name to the successor that replaced it; SPIRIT 2025 covers RCT protocols and PRISMA-P systematic-review protocols; DECIDE-AI covers early clinical AI evaluation; TARGET, STROBE-MR, STARD-AI, and the PRISMA subtype checklists (DTA, NMA, IPD, ScR) are stand-alone and replace their base checklist; QUADAS-3 is the DTA-review appraisal tool.
+Read and apply `references/routing-map.md` (authoritative) to map the answers to a primary checklist, extensions, and any protocol-stage checklist. Apply only evidence-backed entries and preserve provisional or unverified status instead of presenting it as authoritative. Key current rules: TRIPOD+AI is primary for every prediction-model study (it supersedes TRIPOD 2015); always route to the newest version of a guideline, and resolve any old version name to the successor that replaced it; SPIRIT 2025 covers RCT protocols and PRISMA-P systematic-review protocols; DECIDE-AI covers early clinical AI evaluation; TARGET, STROBE-MR, STARD-AI, and the PRISMA subtype checklists (DTA, NMA, IPD, ScR) are stand-alone and replace their base checklist; QUADAS-3 is the DTA-review appraisal tool.
 
 If the answers don't fit a branch, ask a clarifying question rather than guessing.
 
@@ -128,11 +127,11 @@ Completion check: the signal, `stack_profile.reporting_checklist`, and the `anal
 ## What this skill does NOT do
 
 - Does not validate against the checklist (dispatch the `method-reporting-checklist-reviewer` agent at review time)
-- Does not write the SAP (use the `method-plan` skill)
-- Does not pre-register (use the `method-prereg` skill)
+- Does not write the SAP (load the `method-plan` skill)
+- Does not pre-register (load the `method-prereg` skill)
 - Does not explain WHY a checklist was missed -- just which one applies; the validating reviewer handles compliance scoring
 - Never commit a reporting-guideline source document (statement PDF, supplement, Word checklist), and never tell the user to; cite it by DOI, PMID, or URL and keep any local copy out of version control.
 
 ## References
 
-@./references/routing-map.md
+- `references/routing-map.md` — design-to-EQUATOR guideline routing table; read when selecting checklists.

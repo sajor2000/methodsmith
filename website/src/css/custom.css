@@ -251,22 +251,34 @@ table {
   color: var(--ms-muted);
   max-width: 48ch;
 }
-.ms-hero__note {
-  color: var(--ms-muted);
-  font-size: 0.875rem;
-  margin: 1rem 0 0;
-}
 .ms-inventory {
-  align-items: baseline;
+  background: var(--ms-surface);
+  border-block: 1px solid var(--ms-rule);
+}
+.ms-inventory__content {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 2rem;
+  gap: 0.75rem 2rem;
   justify-content: space-between;
-  padding-block: 1.25rem;
+  padding-block: 1.15rem;
 }
-.ms-inventory p {
-  color: var(--ms-muted);
+.ms-inventory ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  list-style: none;
   margin: 0;
+  padding: 0;
+}
+.ms-inventory li {
+  font-family: var(--ms-serif);
+  font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ms-inventory + .ms-section {
+  border-top: 0;
 }
 .ms-actions {
   display: flex;
@@ -363,6 +375,13 @@ table {
 .ms-loop__return {
   color: var(--ms-ember-text);
   margin: 1.5rem 0 0;
+}
+.ms-study-record {
+  border-left: 2px solid var(--ms-rule);
+  color: var(--ms-muted);
+  margin: 1.25rem 0 0;
+  max-width: 62ch;
+  padding-left: 1rem;
 }
 .ms-demo__summary {
   color: var(--ms-muted);

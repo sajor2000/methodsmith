@@ -100,7 +100,7 @@ plugin machinery. Install every skill, pinned to the latest release tag:
 gh skill install sajor2000/methodsmith --all --agent claude-code --scope user
 ```
 
-Or one skill by name (add `--pin methodsmith-v5.1.1` to hold a fixed version,
+Or one skill by name (add `--pin methodsmith-v<version>` to hold a fixed release,
 for example for a paper that cites the version it used):
 
 ```bash
@@ -114,8 +114,9 @@ collide with same-named skills you own. And `--all` also picks up the sample
 skills from the repository's `tests/fixtures/`; prefer the single-skill form,
 or delete the extras afterwards.
 
-From a source checkout (also adds the optional bare `/method-*` aliases), on macOS,
-Linux, WSL, or Git Bash:
+#### Source checkout with bare aliases
+
+Also adds the optional bare `/method-*` aliases. On macOS, Linux, WSL, or Git Bash:
 
 ```bash
 git clone https://github.com/sajor2000/methodsmith.git ~/methodsmith
@@ -353,10 +354,12 @@ run `bash install.sh claude --aliases`.
 | `/ce-pre-submission-audit` | `/method-presubmit` |
 | `/ce-prereg` | `/method-prereg` |
 | `/ce-pubmed` | `/method-pubmed` |
+| `/ce-qc-view` | `/method-qc-view` |
 | `/ce-release-notes` | `/method-release-notes` |
 | `/ce-report-bug` | `/method-report-bug` |
 | `/ce-research-question` | `/method-question` |
 | `/ce-resolve-pr-feedback` | `/method-resolve-feedback` |
+| `/ce-research-state` | `/method-research-state` |
 | `/ce-review-pack` | `/method-signoff` |
 | `/ce-rstats` | `/method-r` |
 | `/ce-sap-tabular` | `/method-sap-workbook` |
@@ -458,6 +461,9 @@ denies:
   `.csv.bak`), plus anything under the configured `data_root` and the safe
   runner's logs. A notebook with saved outputs also counts; clear its outputs
   first.
+- `Write`, `Edit`, `MultiEdit`, and `NotebookEdit` aimed at the safe runner's
+  state files under `.methodsmith/runs/`; `Edit`, `MultiEdit`, and
+  `NotebookEdit` on data files, because they echo a snippet of the file.
 - Any shell command (`Bash`, `Monitor`, `PowerShell`) whose text names a data
   path, an extension glob, or `data_root`, whatever the program, unless it only
   lists metadata (`ls`, `wc`, `du`, `find`, `git status`/`log`) or runs the
@@ -902,6 +908,44 @@ lockfiles, notebooks, IDE files, SAP artifacts, and recent verified connection
 handoffs before asking. Follow-up questions should be limited to decisions that
 change generated config, routing, or scientific scope.
 
+### Exploratory vs confirmatory workflows
+
+Methodsmith treats **exploratory** and **confirmatory** analysis as different
+paths with different artifacts and gates. Pick the path that matches the
+decision you are making, not the tool you happen to have open.
+
+| Path | When to use | Primary skills | Lock / audit artifact |
+| --- | --- | --- | --- |
+| Exploratory | Hypothesis generation, literature synthesis, pilot code, methods scouting before a locked SAP | `/method-research-state`, `/method-lit-search`, `/method-pubmed`, `/method-evidence-map` | `analysis/research-state.yaml` (hypotheses, literature cache, findings with abstract snippets) |
+| Confirmatory | SAP-locked tables/figures, blinding rules, sprint-scoped confirmatory outputs | `/method-plan`, `/method-sprint`, `/method-review`, `/method-numbers` | `analysis/sap.md`, `analysis/sprint-log.yaml`, registry-backed manuscript numbers |
+
+**Exploratory** work is allowed to move quickly: record hypotheses and evidence
+in `analysis/research-state.yaml`, fetch abstracts into `literature` before
+quoting them, and use `/method-citations` `audit-snippets` (or the research-state
+validator) so quoted text matches cached abstracts. Do not treat exploratory
+findings as SAP primary outcomes until they are written into the SAP and opened
+under a sprint.
+
+**Confirmatory** work requires a locked SAP (or protocol-equivalent), an
+appropriate blinding state in `.methodsmith/config.local.yaml`, and a named
+human reviewer on each `/method-sprint` open. Sprints stamp `commit_open` and
+`methodsmith_version` at open so reviewers can reproduce the plugin context.
+When exploratory results graduate, run `/method-plan` to fold them into the SAP,
+then open the next sprint with explicit SAP section scope.
+
+`/method-workflow` routes between these paths using repo artifacts (presence of
+`research-state.yaml` vs locked SAP and open sprints). See
+`plugins/methodsmith/skills/method-workflow/references/lifecycle-paths.md`.
+
+After a marketplace update, run `/method-update` and accept the optional stamp
+of `stack_profile.methodsmith_version` into `.methodsmith/config.local.yaml` so
+sprint open records the build you are actually running.
+
+Contributor comparisons to external skill ecosystems (OpenScientist exploratory
+loop; Matt Pocock TDD / Spec-vs-Standards seams) live in
+`docs/gap-analysis-openscientist.md` and
+`docs/gap-analysis-matt-pocock-skills.md`.
+
 ### Current workflow safeguards
 
 The September 2026 upstream refresh tightened shared engineering behavior
@@ -1069,13 +1113,13 @@ old names such as TRIPOD 2015 or QUADAS-2 resolve to the successor that
 replaced them. [Guideline sources](guideline-sources.md) lists each checklist's
 primary citation, PMID, DOI, verification status, and superseded versions.
 `/method-pubmed` keeps unindexed and non-English records unless
-you pass `--english-only`. The root README's "Statistical correctness" section
+you pass `--english-only`. The [Statistical correctness](#statistical-correctness) worked example
 lists the rest.
 
-Each public skill starts with a `Skill Value` block that names the problem it
-solves, when to use it, expected output, when it should ask questions, and what
-it should not do. Use that block to choose the right slash command during a demo
-or first project walkthrough.
+Each public skill's `description` says when to use it, and its `Skill Value`
+block names the problem it solves, expected output, when it should ask
+questions, and what it should not do. Use both to choose the right slash command
+during a demo or first project walkthrough.
 
 For publication artifacts:
 
@@ -1240,6 +1284,156 @@ The build writes:
 - `dist/corporate/methodsmith.zip`
 - `dist/corporate/methodsmith-claude-aliases.zip`
 - `dist/corporate/methodsmith-codex-local.zip`
+
+## Worked Examples
+
+The examples below use bare `/method-*` commands for readability. In native Claude
+plugin installs, use `/methodsmith:method-*` unless local aliases are installed.
+
+### Run an observational study
+
+```
+/method-grill "sepsis bundles and 30-day mortality in ICU, target Critical Care Medicine"
+/method-question "sepsis bundles and 30-day mortality in ICU"
+/method-pubmed
+/method-evidence-map
+/method-extract
+/method-checklist
+/method-meta-analysis
+/method-power
+/method-cohort
+/method-data-qa
+/method-model-choice
+/method-plan
+/method-sap-workbook
+/method-sprint
+/method-work
+/method-verify
+/method-review
+/method-compound
+```
+
+### Keep analysis decisions explicit
+
+The lifecycle now makes the most consequential analytical assumptions visible
+before code is written or trusted:
+
+- `/method-data-qa` reconciles row counts and joins, checks keys and type stability,
+  records missing-data handling, and returns GO, WARN, or NO-GO rather than
+  silently substituting fallback data.
+- `/method-model-choice` resolves nontrivial model, estimand, dependence, and
+  diagnostic choices after QA and before SAP finalization.
+- `/method-plan` owns the canonical versioned SAP. Add
+  `/method-sap` only when a complex clinical or observational
+  design needs a claim-to-dataset schema, explicit estimands, and decision evidence; use
+  `/method-sap-workbook` for the workbook rather than creating a competing plan.
+- `/method-work` fails loudly at missing or corrupt inputs. `/method-review`
+  checks integrity and causal timing, and requires censoring-aware,
+  decision-aligned time-dependent AUC for dynamic survival models.
+
+For an administrative claims study, use the claims-oriented SAP workflow when
+the canonical SAP needs linked claims, datasets, variables, analyses,
+diagnostics, outputs, and decision evidence:
+
+```text
+/method-sap
+```
+
+### Statistical correctness
+
+The statistical methods behind the skills and reviewers were audited against
+primary sources. What that means in practice:
+
+- **Estimands first.** SAPs from `/method-plan` and `/method-sap`
+  state ICH E9(R1) estimands (population, treatment, endpoint, intercurrent
+  events, summary measure), and `method-sap-drift-detector` flags estimand,
+  missing-data, and inference drift in code.
+- **Sample size and pooling.** `/method-power` covers two-proportion,
+  non-inferiority (one-sided 0.025), survival, cluster, and Riley-criteria
+  `pmsampsize` designs. `/method-meta-analysis` pools with REML, a Hartung-Knapp CI,
+  and a k-1 df prediction interval. `/method-trial-design` computes type I error
+  under non-binding futility without the futility bound.
+- **Tables and registration.** `/method-table1 --design rct|observational|descriptive`
+  adds an SMD column for observational comparisons and never shows baseline
+  p-values for randomized trials. `/method-prereg` blocks a draft SAP, unblinded
+  data, and late PROSPERO registration.
+- **Reporting routes.** All prediction models route to TRIPOD+AI (it supersedes
+  TRIPOD 2015), target trial emulation to the standalone 21-item TARGET
+  checklist, and protocols to SPIRIT 2025 or PRISMA-P.
+- **Reviewers.** Calibration, causal-inference, multiplicity, fairness,
+  data-leakage, and methods reviewers follow current guidance (for example,
+  the calibration hierarchy, M-bias, co-primary endpoints needing no alpha
+  correction, and random splits not being leakage by themselves).
+- **Data and validation.** `/method-phenotype` reweights sensitivity and
+  specificity for verification bias under algorithm-stratified chart review;
+  `/method-data-qa` drops mean imputation and LOCF advice; `/method-pubmed` keeps
+  unindexed and non-English records by default.
+
+### Prepare a manuscript for handoff
+
+```text
+/method-journal-select
+/method-submission-package
+/method-citations
+/method-write
+/method-presubmit
+/method-signoff
+```
+
+Pick the target journal with `/method-journal-select` before packaging: its
+per-journal next-step list (article type, word limits, required checklist)
+sets what the package must satisfy.
+
+Use `/method-voice`, `/method-section-check`, or
+`/method-anti-slop` directly only for a focused prose pass. The combined
+pre-submission audit is the final editing gate; required Methods rationale is
+preserved, while retrospective interpretation remains in Discussion.
+
+### Build a prediction model
+
+```
+/method-question
+/method-checklist
+/method-cohort
+/method-plan
+/method-ml-track
+/method-optimize
+/method-work
+/method-model-card
+/method-review
+```
+
+### Analyze omics data
+
+```
+/method-omics-qc
+/method-genome-build
+/method-plan
+/method-work
+/method-review
+```
+
+### Ship a software fix
+
+```
+/method-brainstorm
+/method-plan
+/method-work
+/method-review
+```
+
+### Maintain the plugin professionally
+
+```
+/method-sessions
+/method-resolve-feedback
+/method-release-notes
+/method-report-bug
+```
+
+These workflow utilities are adapted from the original compound-engineering plugin so the public plugin can support release questions, bug reports, cross-session debugging, and statistical-methodology PR feedback without pulling in unrelated Rails, frontend, Xcode, Slack, product-pulse, dogfood, LFG, or agent-native workflows.
+
+Repository maintenance is reported weekly through [Weekly Branch Maintenance](https://github.com/sajor2000/methodsmith/blob/main/.github/workflows/branch-maintenance.yml). It identifies remote candidates only; inspect local worktrees and confirm any deletion with `/method-clean-branches`.
 
 ## Troubleshooting
 

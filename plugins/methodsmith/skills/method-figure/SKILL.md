@@ -1,6 +1,6 @@
 ---
 name: method-figure
-description: "Creates and validates publication figures (ggplot2, matplotlib) with a journal-neutral clinical style and manifest. Use when the user wants a Kaplan-Meier, forest, calibration, ROC, or multi-panel figure."
+description: "Creates and validates publication figures (ggplot2, matplotlib) in a journal-neutral clinical style. Use when the user wants a Kaplan-Meier, forest, calibration, ROC, or multi-panel figure."
 argument-hint: "[optional: --manifest analysis/publication/figures/figure-manifest.json --project-root .]"
 ---
 
@@ -11,11 +11,10 @@ argument-hint: "[optional: --manifest analysis/publication/figures/figure-manife
 ## Skill Value
 
 - **Problem it solves:** Figures can look polished in a notebook and still fail journal typography, sizing, axis, legend, caption, or data-traceability standards, and R and Python figures in one manuscript drift apart in style.
-- **Use when:** The user asks for a manuscript figure or plot (Kaplan-Meier, forest, dot and CI, box, scatter, line, heat map, ROC, calibration, flow diagram, multi-panel), figure styling in ggplot2 or matplotlib/seaborn, a figure manifest, or figure QA.
 - **Output:** Figure exported at final column width from a saved script or notebook, in the `clinical-standard` style (or a journal override), with a manifest entry, validator report, and visual inspection notes.
 - **Ask only if:** Figure purpose, source data, figure type, panel structure, target journal, or language (R vs Python) is unclear.
 - **Do not do:** Do not invent data, type counts by hand, scale a large figure down to fit, or skip visual inspection when the harness can view images; otherwise report visual inspection as not performed.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 A figure is ready only when its source data, source code, output file, caption, alt text, SAP link, and style profile are visible in the manifest and the validator reports no blockers.
 
@@ -25,7 +24,7 @@ When the requested figure workflow creates or materially extends a Marimo, Jupyt
 
 - `clinical-standard` is the default `style_profile`: a journal-neutral clinical publication style (Arial/Helvetica, 12 pt bold caption title, 10 pt axis titles, 8-9 pt ticks and legends, nothing under 8 pt, open left/bottom axes, no gridlines, Okabe-Ito palette, legend outside the data, 3.5/5/7 in widths, vector PDF with embedded fonts). Rules by topic and figure type: `references/figure-style-guide.md`.
 - Journal overrides (`jama`, `generic-biomedical`) change only what that journal specifies (formats, sizes); everything else inherits `clinical-standard`. Settings: `references/figure-style-profiles.yaml`. When the user names a journal, read its live instructions and set `style_profile` to its override name (or to `clinical-standard` with a note when no override exists).
-- Language assets: `assets/theme_clinical.R` (`theme_clinical()`, `scale_color_clinical()`, `scale_fill_clinical()`, `save_figure()`) and `assets/clinical_style.py` with `assets/clinical.mplstyle` (`apply_clinical_style()`, `save_figure()`, `add_panel_labels()`, `km_with_risk_table()`, `forest_plot()`, `dot_ci_plot()`, `roc_plot()`, `calibration_plot()`). Call recipes per figure type and per environment (RStudio, Jupyter, Marimo): `references/r-and-python-recipes.md`.
+- Language assets: `assets/theme_clinical.R` (`theme_clinical()`, `scale_color_clinical()`, `scale_fill_clinical()`, `save_figure()`, `calibration_plot_clinical()`, `decision_curve_clinical()`, `risk_distribution_clinical()`) and `assets/clinical_style.py` with `assets/clinical.mplstyle` (`apply_clinical_style()`, `save_figure()`, `add_panel_labels()`, `km_with_risk_table()`, `forest_plot()`, `dot_ci_plot()`, `roc_plot()`, `calibration_plot()`, `decision_curve_plot()`, `risk_distribution_plot()`). Call recipes per figure type and per environment (RStudio, Jupyter, Marimo): `references/r-and-python-recipes.md`.
 
 ## Workflow
 
@@ -94,4 +93,4 @@ Loaded on demand: `references/figure-style-guide.md` (style rules and figure-typ
 
 ## Study freshness integration
 
-When a study record exists, use `method-study` to register the figure manifest, output and producing code/run dependencies. File existence is not content identity or fresh execution. Keep source locators protected and shared references opaque. A source change marks affected figures and manuscript uses for revalidation; never make a visual preview from sensitive output without disclosure review.
+When a study record exists, load the `method-study` skill to register the figure manifest, output and producing code/run dependencies. File existence is not content identity or fresh execution. Keep source locators protected and shared references opaque. A source change marks affected figures and manuscript uses for revalidation; never make a visual preview from sensitive output without disclosure review.

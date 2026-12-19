@@ -8,7 +8,6 @@ description: "Detects and removes generic AI-writing tells from finished scienti
 ## Skill Value
 
 - **Problem it solves:** Scientific drafts can contain generic AI phrasing, uncited attribution, vague claims, and technical synonym drift.
-- **Use when:** Drafting or reviewing any clinical or scientific manuscript text.
 - **Output:** A prioritized P0/P1/P2 anti-slop audit with direct rewrites where meaning is unambiguous.
 - **Ask only if:** A technical term, citation boundary, or manuscript section cannot be identified from the draft.
 - **Do not do:** Do not ban valid passive Methods prose or alter technical meaning for stylistic variety.
@@ -59,4 +58,4 @@ Everything else below applies to manuscript prose largely as in the source catal
 5. P2 items are optional polish; note them but don't block delivery on P2 alone.
 6. Re-read once more for rhythm: are sentence lengths varied per `method-voice`'s architecture guidance? Two consecutive sentences of the same length and shape is fine; three or more in a row reads as machine-generated.
 
-For the combined gate across voice, section discipline, and this audit before a draft reaches an author, use `method-presubmit`.
+For the combined gate across voice, section discipline, and this audit before a draft reaches an author, load the `method-presubmit` skill.

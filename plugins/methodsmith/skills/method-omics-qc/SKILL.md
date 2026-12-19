@@ -10,11 +10,10 @@ argument-hint: "<data dir or sample sheet>, optional: --modality wgs|wes|rnaseq|
 ## Skill Value
 
 - **Problem it solves:** Sequencing and omics projects can move into analysis before raw data quality, sample identity, and batch confounding are checked.
-- **Use when:** The user mentions FASTQ, BAM/CRAM, VCF, RNA-seq, WGS/WES, ATAC-seq, methylation arrays, FastQC, MultiQC, sample swaps, or omics batch effects.
 - **Output:** A GO/NO-GO omics QA summary with modality-specific checks and blockers for downstream analysis.
 - **Ask only if:** Only when modality, sample sheet, batch variable, or case/control grouping cannot be inferred.
 - **Do not do:** Do not run differential expression, association testing, or clinical interpretation.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 The omics counterpart to `method-data-qa`. Sequencing and array data fail in domain-specific ways (low base quality, adapter contamination, sample swaps, batch confounds with condition); this skill runs the right QC for the modality.
 
@@ -105,6 +104,7 @@ Completion check: every fail row names its threshold source (PMID or `project de
 
 ## References
 
-@./references/modality-checks.md
+Read on demand at the step that needs them:
 
-@./references/batch-confound-rules.md
+- `references/modality-checks.md` — modality-specific QC thresholds (FASTQ, BAM/CRAM, VCF, RNA-seq, methylation)
+- `references/batch-confound-rules.md` — batch-vs-outcome confounding checks and escalation criteria

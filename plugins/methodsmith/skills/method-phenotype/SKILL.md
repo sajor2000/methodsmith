@@ -10,11 +10,10 @@ argument-hint: "<phenotype name>, <chart-review CSV path>, optional --algorithm-
 ## Skill Value
 
 - **Problem it solves:** Phenotype algorithms can look plausible but misclassify cases, and their accuracy can differ across subgroups or datasets.
-- **Use when:** The user defines, reviews, or validates clinical phenotypes, code lists, or computable cohort definitions.
 - **Output:** Phenotype validation report (2x2, PPV/NPV/sensitivity/specificity with Wilson CIs, subgroup results, sample-size caveats), a suppressed aggregate CSV, a concept-set provenance update, and a handoff signal.
 - **Ask only if:** Only when phenotype target, source vocabularies, or validation data are unclear.
 - **Do not do:** Do not certify clinical validity without evidence.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 EHR phenotypes are algorithmic case definitions (e.g., "T2DM = 2+ ICD codes within 12 months OR HbA1c ≥ 6.5% OR T2DM medication"). They drift, they have built-in PPV/sensitivity tradeoffs, and they need explicit validation. This skill runs the validation against a chart-review gold standard.
 
@@ -189,6 +188,7 @@ Surface this line so `method-plan` SAP mode and the concept-set provenance YAML 
 
 ## References
 
-@./references/wilson-ci.md
+Read on demand at the step that needs them:
 
-@./references/sampling-strategies.md
+- `references/wilson-ci.md` — Wilson score confidence interval formulas and edge cases
+- `references/sampling-strategies.md` — algorithm-stratified vs simple random sampling rules and bias notes

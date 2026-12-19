@@ -8,11 +8,10 @@ description: "Searches and summarizes prior coding-agent session history without
 ## Skill Value
 
 - **Problem it solves:** Prior attempts, decisions, and blockers are hard to recover from raw session files.
-- **Use when:** The user asks what happened before, what was tried, prior decisions, or session-history questions.
 - **Output:** A technical synthesis with relevant attempts, outcomes, and caveats.
 - **Ask only if:** Only when the session question or scope is missing.
 - **Do not do:** Do not quote sensitive session content or expose credentials.
-- **Interaction:** Check repo/config/chat evidence first. Ask one decision-changing question at a time; use the current harness's blocking question UI when available, otherwise present numbered choices and wait.
+- **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
 Search session history across Claude Code, Codex, and Cursor and synthesize findings about what was worked on, tried, decided, or learned in prior sessions.
 
@@ -136,7 +135,7 @@ Use selectively — only when understanding what went wrong adds value. Cursor a
 
 ### Step 6 — Dispatch synthesis subagent
 
-Dispatch the `method-session-historian` subagent via the platform's subagent primitive (`Agent` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi via the `pi-subagents` extension). Omit the `mode` parameter so the user's configured permission settings apply. Run on the mid-tier model (e.g., `model: "sonnet"` in Claude Code).
+Dispatch the `method-session-historian` subagent via the platform's subagent primitive (`Agent` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi via the `pi-subagents` extension). Omit the `mode` parameter so the user's configured permission settings apply. Start it with a fresh context window, not a fork of this conversation. Run on the mid-tier model (e.g., `model: "sonnet"` in Claude Code).
 
 The dispatch prompt is the agent's input contract. Pass these fields:
 
