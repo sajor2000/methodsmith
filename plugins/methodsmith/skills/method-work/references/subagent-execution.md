@@ -13,7 +13,7 @@ Load this when Phase 1 Step 4 chose **Serial subagents** or **Parallel subagents
 
 ## Dispatch payload
 
-Use the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi). For each unit, give the subagent:
+Use the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi). Start each sub-agent with a fresh context window, not a fork of this conversation. For each unit, give the subagent:
 
 - The full plan file path (for overall context)
 - The unit's Goal, Files, Approach, Execution note, Patterns, Test scenarios, and Verification

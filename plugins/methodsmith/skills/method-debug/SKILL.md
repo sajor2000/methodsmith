@@ -149,7 +149,7 @@ If 2-3 hypotheses are exhausted without confirmation, diagnose why:
 | Works locally, fails in CI/prod | Environment problem | Focus on env differences, config, dependencies, timing |
 | Fix works but prediction was wrong | Symptom fix, not root cause | The real cause is still active — keep investigating |
 
-**Parallel investigation option:** When hypotheses are evidence-bottlenecked across clearly independent subsystems, dispatch read-only sub-agents (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex) in parallel, each with an explicit hypothesis and a structured evidence-return format. No code edits by sub-agents; skip when hypotheses depend on each other. Without parallel dispatch, run the probes sequentially in ranked-likelihood order.
+**Parallel investigation option:** When hypotheses are evidence-bottlenecked across clearly independent subsystems, dispatch read-only sub-agents (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex) in parallel, each with an explicit hypothesis and a structured evidence-return format. Start each sub-agent with a fresh context window, not a fork of this conversation. No code edits by sub-agents; skip when hypotheses depend on each other. Without parallel dispatch, run the probes sequentially in ranked-likelihood order.
 
 Present the diagnosis to the user before proceeding.
 

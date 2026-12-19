@@ -133,7 +133,7 @@ echo "$SCRATCH_DIR"
 
 Use the echoed path as `<scratch-dir>` for the cache and checkpoints; never delete it.
 
-Dispatch grounding agents in parallel in the **foreground** with the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex); run sequentially if parallel dispatch is unavailable. Omit the `mode` parameter.
+Dispatch grounding agents in parallel in the **foreground** with the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex); run sequentially if parallel dispatch is unavailable. Omit the `mode` parameter. Start every sub-agent in this skill with a fresh context window, not a fork.
 
 **Repo mode:**
 

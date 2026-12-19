@@ -4,7 +4,7 @@ Use when the spec's experiment backend is Codex (SKILL.md Phase 3.2). Fill the e
 
 Choose one dispatch path:
 
-- **Active coding task:** use the platform subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, or `subagent` in Pi via `pi-subagents`). Do not launch nested `codex exec`. If parallel dispatch is unavailable, run experiments sequentially.
+- **Active coding task:** use the platform subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, or `subagent` in Pi via `pi-subagents`). Start each sub-agent with a fresh context window, not a fork of this conversation. Do not launch nested `codex exec`. If parallel dispatch is unavailable, run experiments sequentially.
 - **External terminal only:** use `codex exec` when it is explicitly available. Write the filled prompt to `/tmp/methodsmith/method-optimize/<run-id>/exp-<NNN>-prompt.txt`, provision a separate experiment worktree from the current verified base for every parallel worker (serial runs may use the current experiment directory), and pass it explicitly. Use the user's security-posture selection (ask once per session if the spec does not set it).
 
 ```bash
