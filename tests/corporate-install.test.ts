@@ -242,7 +242,11 @@ printf '%s\\n' "$*" >> "$DROID_CALL_LOG"
     const commandsDir = path.join(tempRoot, "commands")
     const installer = path.join(repoRoot, "scripts", "install", "install-claude-aliases.sh")
 
-    await run(["bash", installer, "--plugin-dir", pluginRoot, "--commands-dir", commandsDir])
+    const scriptTemp = path.join(tempRoot, "script-tmp")
+    await fs.mkdir(scriptTemp)
+    await run(["env", `TMPDIR=${scriptTemp}`, "bash", installer, "--plugin-dir", pluginRoot, "--commands-dir", commandsDir])
+    // The installer generates aliases in a temp directory and must remove it on exit.
+    expect(await fs.readdir(scriptTemp)).toEqual([])
 
     const skills = await publicSkillNames()
     const aliases = (await fs.readdir(commandsDir)).filter((file) => file.startsWith("method-") && file.endsWith(".md"))

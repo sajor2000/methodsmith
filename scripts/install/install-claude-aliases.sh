@@ -171,7 +171,6 @@ build_source_dir() {
 
   local temp_dir
   temp_dir="$(mktemp -d -t method-claude-aliases-XXXXXX)"
-  alias_temp_dir="$temp_dir"
 
   shopt -s nullglob
   local skill_path skill_name
@@ -253,6 +252,11 @@ if [ "$mode" = "uninstall" ]; then
   uninstall_aliases
 else
   source_dir="$(build_source_dir)"
+  # build_source_dir runs in a subshell, so anything it assigns is lost here.
+  # Record a generated directory in this shell or the EXIT trap never removes it.
+  if [ "$source_dir" != "$prebuilt_dir" ]; then
+    alias_temp_dir="$source_dir"
+  fi
   # Stale-alias removal treats every managed alias missing from the source as
   # stale, so a package with no method-* commands (made before 5.0) would empty
   # the commands directory. Refuse it before anything is touched.
