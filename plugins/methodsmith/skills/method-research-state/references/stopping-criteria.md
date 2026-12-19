@@ -13,7 +13,7 @@ The scientist decides when exploration is sufficient. This reference lists signa
 1. **Coherent story** — multiple findings support one mechanism with no major contradictions.
 2. **Diminishing returns** — recent iterations added no findings or only repeated prior tests.
 3. **Hypothesis queue exhausted** — high-priority hypotheses are `supported` or `rejected` and remaining items are low impact.
-4. **SAP-ready clarity** — a single estimand and analysis path is obvious; hand off to `method-plan` rather than more fishing.
+4. **SAP-ready clarity** — a single estimand and analysis path is obvious; load the `method-plan` skill rather than more fishing.
 
 ## Do not stop early only because
 
@@ -25,4 +25,4 @@ The scientist decides when exploration is sufficient. This reference lists signa
 
 1. Run `validate_research_state.py` and resolve BLOCKED items.
 2. Summarize in `iteration_summaries` or a short `analysis/exploratory-summary.md`.
-3. Route to `method-write` (narrative), `method-evidence-map` (if a formal map is needed), or `method-plan` (confirmatory track).
+3. Load the `method-write` skill (narrative), `method-evidence-map` (if a formal map is needed), or `method-plan` (confirmatory track).

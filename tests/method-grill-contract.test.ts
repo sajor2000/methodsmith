@@ -16,7 +16,7 @@ describe("method-grill research-project interview", () => {
     const grill = await read("SKILL.md")
     expect(plan).toContain("even without SAP keywords or code")
     expect(plan).toContain("references/planning-foundations.md")
-    expect(foundations).toContain("load `method-grill` in its planning-integration mode")
+    expect(foundations).toContain("load the `method-grill` skill in its planning-integration mode")
     expect(foundations).toContain("do not interview or fabricate answers")
     expect(grill).toContain("### Planning integration")
   })

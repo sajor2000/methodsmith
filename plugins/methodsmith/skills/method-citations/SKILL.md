@@ -156,7 +156,7 @@ __CE_CITATION_LEDGER__ path=<ledger-path> docx=<field-bearing-master> style=<sty
 
 | Condition | Response |
 |---|---|
-| PubMed MCP unavailable | Use `method-pubmed` or an approved NCBI fallback and label provenance; do not fabricate a PMID. |
+| PubMed MCP unavailable | Load the `method-pubmed` skill or an approved NCBI fallback and label provenance; do not fabricate a PMID. |
 | Audit script cannot run | Probe `python3`, `python`, `py`; if none is available, spot-check identifiers through PubMed MCP and report `unverified`, never `passed`. |
 | Paperclip unavailable | Continue with PubMed abstract or open PMC full-text evidence only and label each claim at the level read. |
 | Zotero item missing | Add an unresolved ledger record and ask the author to select or import the item; do not create a fake field. |
@@ -175,4 +175,4 @@ __CE_CITATION_LEDGER__ path=<ledger-path> docx=<field-bearing-master> style=<sty
 
 Record identity status separately from support for each manuscript claim. The verifier's additive `identity_status`, `claim_support` and `access_level` fields distinguish metadata checks from evidence review. Its legacy `FABRICATED` wire label means identifier not found by consulted resolvers; it does not prove fabrication or search completeness. A real DOI may still support the wrong claim. Record the consulted passage/location, source version, access level (metadata-only, abstract-only or full-text), and supported/unsupported/unverified outcome in the citation ledger. Abstract-only access cannot verify full-text-dependent claims; never invent a quotation.
 
-Use `method-study` for one manuscript master and explicit source/export digests. Never flatten Zotero fields in the master. Quarto CSL rendering does not guarantee editable Zotero fields. Structural DOCX checks and actual Zotero Refresh are distinct; leave the application check pending when unavailable. Preserve external edits and reconcile them before regeneration.
+Load the `method-study` skill for one manuscript master and explicit source/export digests. Never flatten Zotero fields in the master. Quarto CSL rendering does not guarantee editable Zotero fields. Structural DOCX checks and actual Zotero Refresh are distinct; leave the application check pending when unavailable. Preserve external edits and reconcile them before regeneration.

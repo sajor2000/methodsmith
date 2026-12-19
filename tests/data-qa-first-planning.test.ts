@@ -50,7 +50,7 @@ describe("data-first planning invariant", () => {
     expect(stateDetection).toContain("__CE_DATA_PROFILE__")
 
     expect(work).toContain("Data QA gate before coding/modeling")
-    expect(work).toContain("stop execution and route to the `method-data-qa` skill")
+    expect(work).toContain("stop execution and load the `method-data-qa` skill")
   })
 
   test("new SAPs require the biostatistics tabular workbook contract", async () => {

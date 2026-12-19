@@ -128,8 +128,8 @@ Completion check: the signal, `stack_profile.reporting_checklist`, and the `anal
 ## What this skill does NOT do
 
 - Does not validate against the checklist (dispatch the `method-reporting-checklist-reviewer` agent at review time)
-- Does not write the SAP (use the `method-plan` skill)
-- Does not pre-register (use the `method-prereg` skill)
+- Does not write the SAP (load the `method-plan` skill)
+- Does not pre-register (load the `method-prereg` skill)
 - Does not explain WHY a checklist was missed -- just which one applies; the validating reviewer handles compliance scoring
 - Never commit a reporting-guideline source document (statement PDF, supplement, Word checklist), and never tell the user to; cite it by DOI, PMID, or URL and keep any local copy out of version control.
 

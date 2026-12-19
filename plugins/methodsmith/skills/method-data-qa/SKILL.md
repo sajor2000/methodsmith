@@ -75,7 +75,7 @@ If the SAP doesn't specify these, output a `WARN: SAP under-specified` finding a
 
 ### Step 3: Run the QA checks
 
-**CLIF profile**: when chat context contains `__CE_CLIF__ active=true`, additionally run the CLIF-specific gate before the generic checks. Treat `https://clif-icu.com/` and the matching `version=` + `mcide_version=` values in the CLIF handoff as the authoritative family. If either version is missing, incomplete, or mixed, stop the category check and route to the `method-clif` skill; do not use a v2.1 cache by default.
+**CLIF profile**: when chat context contains `__CE_CLIF__ active=true`, additionally run the CLIF-specific gate before the generic checks. Treat `https://clif-icu.com/` and the matching `version=` + `mcide_version=` values in the CLIF handoff as the authoritative family. If either version is missing, incomplete, or mixed, stop the category check and load the `method-clif` skill; do not use a v2.1 cache by default.
 
 - **Storage check**: refuse to QA non-Parquet inputs for CLIF tables; emit a `block` finding if asked to QA CSV/Feather data declared as CLIF.
 - **Parquet reader**: Parquet needs `pyarrow` (or `polars`/`duckdb`) in the Python environment, or `arrow` in R. If the import fails, stop with the install line for the project's manager (`uv add pyarrow`, or `pip install pyarrow` in an activated venv; `install.packages('arrow')` in R) instead of converting the data to CSV.

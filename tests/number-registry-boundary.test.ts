@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs"
 import path from "path"
-import { SCHEMA_ONLY, bash, expectAll, git, pluginRoot, project } from "./data-boundary-harness"
+import { SCHEMA_ONLY, bash, expectAll, git, pluginRoot, project, registerBoundaryCleanup } from "./data-boundary-harness"
+
+registerBoundaryCleanup()
 
 // Schema-only mode: the analysis reads data, so it runs through method-safe-run and the
 // registry it writes counts as data. The gate is the agent's view of the registry.
