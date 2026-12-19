@@ -15,6 +15,8 @@ The Table 1 shell is a contract between the SAP, analyst, and manuscript package
 | `style_profile` | Publication style profile used for display rules |
 | `strata` | Stratification variable(s) passed with `--strata` (empty list when none was declared) |
 | `design` | `rct`, `observational`, or `descriptive` from `--design` (null when undeclared) |
+| `cluster` | For a cluster-randomized trial: `variable` (`--cluster-var`), `level_variables` (`--cluster-level`), and `withheld` (true when `--withhold-cluster-rows` wrote the cluster-level cells as withheld); null otherwise |
+| `level` | Per row: `cluster` (summarized over clusters, including the script's `n_clusters` and `cluster_size` rows) or `individual` |
 | `comparison_column` | `abs_smd` for stratified observational tables; null otherwise (randomized trials never get baseline tests) |
 | `disclosure_floor` | `suppress_below_n` (default 11) applied to every stratified cell |
 

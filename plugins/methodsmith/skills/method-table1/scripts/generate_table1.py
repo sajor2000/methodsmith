@@ -90,6 +90,33 @@ def baseline_rows(rows: list[dict[str, str]]) -> tuple[list[dict[str, str]], lis
     return selected, skipped
 
 
+CLUSTER_LEVEL_NOTE = "Cluster-level: one record per cluster"
+WITHHELD = "Withheld (disclosure floor)"
+
+
+def cluster_rows(rows: list[dict[str, str]], cluster_var: str, named: list[str]) -> tuple[list[dict[str, str]], list[str]]:
+    """Cluster-level rows for a cluster-randomized trial: cluster count, cluster size, then named covariates."""
+    catalog = {value_for(row, "variable"): row for row in rows}
+    problems: list[str] = []
+    selected: list[dict[str, str]] = []
+    for variable in named:
+        row = catalog.get(variable)
+        if row is None:
+            problems.append(f"Cluster-level variable not found in the variables catalog: {variable}")
+        elif value_for(row, "type").strip().lower() in {"time-varying", "time varying"}:
+            problems.append(f"Cluster-level variable is time-varying, so it is not a baseline row: {variable}")
+        else:
+            note = value_for(row, "notes")
+            selected.append({**row, "notes": f"{CLUSTER_LEVEL_NOTE}; {note}" if note else CLUSTER_LEVEL_NOTE})
+    built_in = [
+        {"category": "Cluster", "variable": "n_clusters", "description": "Clusters, No.", "type": "Count",
+         "notes": f"Distinct {cluster_var} values"},
+        {"category": "Cluster", "variable": "cluster_size", "description": "Cluster size, participants per cluster",
+         "type": "Numeric", "notes": CLUSTER_LEVEL_NOTE},
+    ]
+    return [row for row in built_in if row["variable"] not in named] + selected, problems
+
+
 def known_style_profiles(path: Path = STYLE_PROFILES) -> set[str]:
     """Profile keys are the two-space-indented keys under `profiles:`."""
     names: set[str] = set()
@@ -134,7 +161,9 @@ def comparison_column(design: str, strata: list[str]) -> str:
     return "abs_smd" if design == "observational" and strata else ""
 
 
-def write_csv(path: Path, rows: list[dict[str, str]], strata: list[str], comparison: str) -> None:
+def write_csv(
+    path: Path, rows: list[dict[str, str]], strata: list[str], comparison: str, withheld: frozenset[int] = frozenset()
+) -> None:
     fields = ["variable", "label", "category", "type", "levels", "overall", "by_strata"]
     fields += [comparison] if comparison else []
     fields += ["notes"]
@@ -150,12 +179,12 @@ def write_csv(path: Path, rows: list[dict[str, str]], strata: list[str], compari
                 "category": value_for(row, "category"),
                 "type": value_for(row, "type"),
                 "levels": value_for(row, "levels"),
-                "overall": "{{num:" + registry_id(row) + "}}",
-                "by_strata": by_strata,
+                "overall": WITHHELD if id(row) in withheld else "{{num:" + registry_id(row) + "}}",
+                "by_strata": WITHHELD if id(row) in withheld else by_strata,
                 "notes": value_for(row, "notes"),
             }
             if comparison:
-                record[comparison] = "TBD: absolute standardized difference"
+                record[comparison] = WITHHELD if id(row) in withheld else "TBD: absolute standardized difference"
             writer.writerow(record)
 
 
@@ -167,6 +196,8 @@ def write_markdown(
     floor: int,
     design: str,
     comparison: str,
+    cluster_var: str = "",
+    withheld: frozenset[int] = frozenset(),
 ) -> None:
     # Authoring notes sit in an HTML comment: they are instructions, not table content,
     # and the method-numbers gate does not count numbers inside comments.
@@ -181,6 +212,13 @@ def write_markdown(
         f"Disclosure floor: suppress stratified cells with n<{floor} (and complementary cells recoverable by subtraction).",
         "",
     ]
+    if cluster_var:
+        lines += [
+            f"Cluster: `{cluster_var}`. Cluster-level rows summarize clusters, so their n is the number of clusters "
+            f"and the same floor applies"
+            + (": an arm has fewer clusters than the floor, so these rows are withheld." if withheld else "."),
+            "",
+        ]
     if design == "rct":
         lines += ["Comparison: none. Do not report significance tests of baseline differences (CONSORT 2025 item 25).", ""]
     elif comparison:
@@ -196,8 +234,7 @@ def write_markdown(
                 label,
                 value_for(row, "category"),
                 value_for(row, "type"),
-                "{{num:" + registry_id(row) + "}}",
-                "TBD",
+                *([WITHHELD, WITHHELD] if id(row) in withheld else ["{{num:" + registry_id(row) + "}}", "TBD"]),
                 *(["TBD"] if comparison else []),
                 value_for(row, "notes"),
             ])
@@ -245,6 +282,21 @@ def main(argv: list[str]) -> int:
         help="comma-separated stratification variable(s), e.g. prone_any; recorded in the spec and table shell",
     )
     parser.add_argument(
+        "--cluster-var",
+        default="",
+        help="cluster identifier of a cluster-randomized trial, e.g. hospital_id; adds cluster count and cluster size rows",
+    )
+    parser.add_argument(
+        "--cluster-level",
+        default="",
+        help="comma-separated catalog variables measured on the cluster, e.g. beds,teaching; needs --cluster-var",
+    )
+    parser.add_argument(
+        "--withhold-cluster-rows",
+        action="store_true",
+        help="an arm has fewer clusters than the disclosure floor: write the cluster-level cells as withheld; needs --cluster-var",
+    )
+    parser.add_argument(
         "--disclosure-floor",
         type=int,
         default=11,
@@ -252,6 +304,11 @@ def main(argv: list[str]) -> int:
     )
     args = parser.parse_args(argv[1:])
     strata = [item.strip() for item in args.strata.split(",") if item.strip()]
+    cluster_var = args.cluster_var.strip()
+    cluster_level = [item.strip() for item in args.cluster_level.split(",") if item.strip()]
+    if (cluster_level or args.withhold_cluster_rows) and not cluster_var:
+        print("Error: --cluster-level and --withhold-cluster-rows need --cluster-var", file=sys.stderr)
+        return 2
 
     try:
       # Validate user-provided paths before resolving them.
@@ -315,7 +372,33 @@ def main(argv: list[str]) -> int:
             if stratum not in catalog_variables:
                 warnings.append(f"Stratification variable not found in the variables catalog: {stratum}")
 
+    cluster_selected: list[dict[str, str]] = []
+    if cluster_var:
+        cluster_selected, problems = cluster_rows(rows, cluster_var, cluster_level)
+        warnings.extend(problems)
+        if cluster_var not in {value_for(row, "variable") for row in rows}:
+            warnings.append(f"Cluster variable not found in the variables catalog: {cluster_var}")
+        if not cluster_level:
+            warnings.append(
+                "No cluster-level covariates named (--cluster-level); the cluster-level rows are cluster count and cluster size only."
+            )
+        floor_text = f"the disclosure floor (n<{args.disclosure_floor})"
+        if args.withhold_cluster_rows:
+            warnings.append(
+                f"Cluster-level rows withheld: an arm has fewer clusters than {floor_text}. Baseline data at the cluster "
+                "level (CONSORT cluster extension item 15) stay unreported until the floor's owner decides otherwise."
+            )
+        else:
+            warnings.append(
+                f"Cluster-level cells count clusters and {floor_text} applies to them unchanged. Count clusters per arm "
+                "before filling; when an arm is below the floor, rerun with --withhold-cluster-rows."
+            )
+        cluster_names = {value_for(row, "variable") for row in cluster_selected}
+        selected = cluster_selected + [row for row in selected if value_for(row, "variable") not in cluster_names]
+
     out_dir.mkdir(parents=True, exist_ok=True)
+    cluster_ids = {id(row) for row in cluster_selected}
+    withheld = frozenset(cluster_ids) if args.withhold_cluster_rows else frozenset()
     spec = {
         "artifact_type": "table1",
         "style_profile": args.style_profile,
@@ -324,6 +407,11 @@ def main(argv: list[str]) -> int:
         "outputs_catalog": repo_relative(outputs_path, root),
         "strata": strata,
         "design": design or None,
+        "cluster": (
+            {"variable": cluster_var, "level_variables": cluster_level, "withheld": args.withhold_cluster_rows}
+            if cluster_var
+            else None
+        ),
         "comparison_column": comparison or None,
         "disclosure_floor": {"suppress_below_n": args.disclosure_floor},
         "registry": {"table_id": TABLE_ID, "sap_output": sap_output},
@@ -334,7 +422,8 @@ def main(argv: list[str]) -> int:
                 "description": value_for(row, "description") or value_for(row, "variable"),
                 "type": value_for(row, "type"),
                 "levels": value_for(row, "levels"),
-                "registry_ids": {"overall": registry_id(row)},
+                "level": "cluster" if id(row) in cluster_ids else "individual",
+                "registry_ids": {} if id(row) in withheld else {"overall": registry_id(row)},
             }
             for row in selected
         ],
@@ -342,9 +431,11 @@ def main(argv: list[str]) -> int:
     }
     spec_path = out_dir / "table1-spec.json"
     spec_path.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
-    write_csv(out_dir / "table1.csv", selected, strata, comparison)
+    write_csv(out_dir / "table1.csv", selected, strata, comparison, withheld)
     write_markdown(
-        out_dir / "table1.md", selected, args.style_profile, strata, args.disclosure_floor, design, comparison
+        out_dir / "table1.md", selected, args.style_profile, strata, args.disclosure_floor, design, comparison,
+        cluster_var,
+        withheld,
     )
     write_report(out_dir / "table1-validation-report.md", blockers, warnings, repo_relative(spec_path, root))
 
