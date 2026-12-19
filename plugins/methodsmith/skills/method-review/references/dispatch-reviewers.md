@@ -25,7 +25,7 @@ Pass `{run_id}` to every persona sub-agent so they can write their full analysis
 
 ## Spawning
 
-Omit the `mode` parameter when dispatching sub-agents so the user's configured permission settings apply. Do not pass `mode: "auto"`.
+Omit the `mode` parameter when dispatching sub-agents so the user's configured permission settings apply. Start each sub-agent with a fresh context window, not a fork of this conversation. Do not pass `mode: "auto"`.
 
 Spawn each selected persona reviewer as a parallel sub-agent by filling the slots in `references/subagent-template.md` (sources listed in `references/subagent-template-variables.md`; `{persona_file}`, `{diff_scope_rules}` from `references/diff-scope.md`, `{schema}` from `references/findings-schema.json`). Each persona sub-agent receives:
 

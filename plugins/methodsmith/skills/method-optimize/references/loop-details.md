@@ -17,7 +17,7 @@ Run this only after every degenerate gate passed and `metric.primary.type` is `j
 2. Draw the stratified sample per `metric.judge.stratification` using `metric.judge.sample_seed`. Use the same seed for baseline and every experiment so differences reflect the change, not the sample
 3. Group samples into batches of `metric.judge.batch_size`
 4. Fill `references/judge-prompt-template.md` for each batch. Pass de-identified or aggregate items only; never send patient-level identifiers or small cells to a judge
-5. Dispatch `ceil(sample_size / batch_size)` judge sub-agents with the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi). Run them in parallel when supported, sequentially otherwise
+5. Dispatch `ceil(sample_size / batch_size)` judge sub-agents with the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi). Start each sub-agent with a fresh context window, not a fork of this conversation. Run them in parallel when supported, sequentially otherwise
 6. Each sub-agent returns structured JSON scores
 7. Aggregate: compute the primary judge field from `metric.judge.scoring.primary` (it should match `metric.primary.name`) plus any `scoring.secondary` values
 8. If `singleton_sample > 0`, also dispatch singleton evaluation sub-agents with the singleton template
