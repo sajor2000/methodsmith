@@ -1017,7 +1017,8 @@ function readRunMetadata(runContents: Buffer, runDir: string): EvaluationRunMeta
   if (
     !Number.isNaN(Date.parse(metadata.started_at)) &&
     !Number.isNaN(Date.parse(metadata.completed_at)) &&
-    Date.parse(metadata.completed_at) < Date.parse(metadata.started_at)
+    // completed_at is a file modification time, which can lag the wall clock slightly.
+    Date.parse(metadata.completed_at) + 1000 < Date.parse(metadata.started_at)
   ) {
     errors.push("completed_at must not precede started_at")
   }

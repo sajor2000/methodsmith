@@ -12,6 +12,12 @@ import {
   type EvaluationCase,
 } from "./lib"
 
+// File modification times come from the kernel's coarse clock, which can lag
+// the wall clock by a few milliseconds. A response written straight after
+// dispatch could therefore appear to predate started_at. One second of slack
+// keeps the "response came after dispatch" check without that false alarm.
+const FILE_TIME_SLACK_MS = 1000
+
 const runRoot = "/tmp/methodsmith/behavioral-evals"
 const usage = [
   "Usage: bun run eval:prepare --case <id> --run-dir <path> --runner <runner> --model <model>",
@@ -109,13 +115,13 @@ async function completeRun(runDirArg: string): Promise<void> {
   } finally {
     await response.close()
   }
-  if (Date.parse(completedAt) < Date.parse(startedAt)) {
+  if (Date.parse(completedAt) + FILE_TIME_SLACK_MS < Date.parse(startedAt)) {
     throw new Error("Response modification time must not precede started_at")
   }
   if (metadata.completed_at !== null) {
     if (typeof metadata.completed_at !== "string" ||
         Number.isNaN(Date.parse(metadata.completed_at)) ||
-        Date.parse(metadata.completed_at) < Date.parse(startedAt)) {
+        Date.parse(metadata.completed_at) + FILE_TIME_SLACK_MS < Date.parse(startedAt)) {
       throw new Error("invalid run.json: completed_at must be null or a valid completion timestamp")
     }
     completedAt = metadata.completed_at
