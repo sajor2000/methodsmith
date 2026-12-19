@@ -18,6 +18,7 @@ Use the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_age
 - The full plan file path (for overall context)
 - The unit's Goal, Files, Approach, Execution note, Patterns, Test scenarios, and Verification
 - Any resolved deferred questions relevant to that unit
+- Any TDD, test-first, or characterization-first request the user made in this session, quoted verbatim, with the instruction to write the failing test or characterization before implementation (the subagent cannot see the conversation)
 - Instruction to check whether the unit's test scenarios cover all applicable categories (happy paths, edge cases, error paths, integration) and supplement gaps before writing tests
 - For analytical units, the fail-loud, real-data, and Data QA rules from `SKILL.md`
 - A request to return the evidence fields the Return-to-Caller envelope needs (behavior changed, tests inspected/added/changed, red failure or characterization observed, commands and results, exception reason)

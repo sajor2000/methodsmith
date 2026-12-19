@@ -49,6 +49,8 @@ Prepare a concise planning context summary (a paragraph or two) to pass as input
 - If an origin document exists, summarize the problem frame, requirements, and key decisions from that document.
 - Otherwise use the feature description directly.
 
+Start every Phase 1 agent (local, Slack, external, flow analysis) with a fresh context window, not a fork of this conversation; the planning context summary is what they get.
+
 Run these agents in parallel:
 
 - Task method-repo-research-analyst(Scope: technology, architecture, patterns. {planning context summary})
@@ -63,7 +65,7 @@ Collect:
 
 **Slack context** (opt-in) — never auto-dispatch. Route by condition:
 
-- **Tools available + user asked**: Dispatch `method-slack-researcher` with the planning context summary in parallel with other Phase 1.1 agents. Start every Phase 1 agent with a fresh context window, not a fork of this conversation. If the origin document has a Slack context section, pass it verbatim so the researcher focuses on gaps. Include findings in consolidation.
+- **Tools available + user asked**: Dispatch `method-slack-researcher` with the planning context summary in parallel with other Phase 1.1 agents. If the origin document has a Slack context section, pass it verbatim so the researcher focuses on gaps. Include findings in consolidation.
 - **Tools available + user didn't ask**: Note in output: "Slack tools detected. Ask me to search Slack for organizational context at any point, or include it in your next prompt."
 - **No tools + user asked**: Note in output: "Slack context was requested but no Slack tools are available. Install and authenticate the Slack plugin to enable organizational context search."
 
