@@ -45,7 +45,7 @@ No single index decides it. Report:
 - the solutions at one fewer and one more cluster, and which type splits or merges;
 - whether each type can be named from its domain profile without reference to the outcome.
 
-Rough reading of average silhouette width: below about 0.25 little structure, 0.25 to 0.5 weak, above 0.5 reasonable. A typology can still be useful when structure is weak, but then describe the types as a convenient partition of a gradient, name the least stable boundary, and do not claim natural kinds.
+Rough reading of average silhouette width, a convention to cite from a source you have read: below about 0.25 little structure, 0.25 to 0.5 weak, above 0.5 reasonable. A typology can still be useful when structure is weak, but then describe the types as a convenient partition of a gradient, name the least stable boundary, and do not claim natural kinds.
 
 ## Comparing typologies across cities
 
