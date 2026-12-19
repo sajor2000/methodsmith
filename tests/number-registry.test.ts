@@ -767,3 +767,47 @@ test("scientific notation is a reportable number rather than a digit-bearing nam
   write(root, "manuscript/exponents.md", "HR {{num:primary.hr}}; unregistered P = 7e-12.\n")
   expect(check(root, "manuscript/exponents.md").code).toBe(1)
 })
+
+describe("numbers gate: counts registered as estimates", () => {
+  // The floor suppresses counts only. A count registered under kind "estimate"
+  // would pass it, so a bare whole number below the floor needs a recorded reason.
+  const analysis = (line: string) =>
+    `from method_numbers import register_number\n` +
+    `register_number('cohort.n', 240, 'n', sources=['data/synthetic.csv'], sap_output='F1')\n${line}\n`
+
+  function gate(line: string) {
+    const root = project(analysis(line))
+    expect(run(root, ["python3", "analysis/model.py"]).err).toBe("")
+    write(root, "manuscript/results.md", "Among {{num:cohort.n}} patients, the value was {{num:x.value}}.\n")
+    return check(root, "manuscript/results.md")
+  }
+
+  test("reports a bare whole-number estimate below the floor", () => {
+    const result = gate("register_number('x.value', 6, 'estimate', digits=0, sources=['data/synthetic.csv'], sap_output='T2')")
+    expect(result.code).toBe(1)
+    expect(result.out).toContain("registry:x.value: small cell: a bare whole number from 1 to 10 is registered as an estimate")
+    expect(result.out).toContain("whole_number_reason")
+  })
+
+  test("passes once the registration records what the number measures", () => {
+    const result = gate("register_number('x.value', 6, 'estimate', digits=0, sources=['data/synthetic.csv'], sap_output='T2', whole_number_reason='median days in hospital')")
+    expect(result.out).not.toContain("registered as an estimate")
+    expect(result.code).toBe(0)
+  })
+
+  test("passes a summary statistic that carries its spread", () => {
+    const result = gate("register_number('x.value', 6, 'estimate', digits=0, iqr=(3, 9), sources=['data/synthetic.csv'], sap_output='T2')")
+    expect(result.out).not.toContain("registered as an estimate")
+    expect(result.code).toBe(0)
+  })
+
+  test("passes a non-integer estimate and a whole number at or above the floor", () => {
+    expect(gate("register_number('x.value', 6.5, 'estimate', digits=1, sources=['data/synthetic.csv'], sap_output='T2')").code).toBe(0)
+    expect(gate("register_number('x.value', 24, 'estimate', digits=0, sources=['data/synthetic.csv'], sap_output='T2')").code).toBe(0)
+  })
+
+  test("rejects an empty reason at registration", () => {
+    const root = project(analysis("register_number('x.value', 6, 'estimate', digits=0, sources=['data/synthetic.csv'], sap_output='T2', whole_number_reason='  ')"))
+    expect(run(root, ["python3", "analysis/model.py"]).err).toContain("whole_number_reason must be a non-empty sentence")
+  })
+})

@@ -93,7 +93,10 @@ format_number <- function(value, kind, ci = NULL, digits = 2, denominator = NULL
 .ce_finite <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
 
 .ce_entry <- function(root, script, id, value, kind, ci = NULL, digits = 2, denominator = NULL, style = "jama",
-                      sources = character(), sap_output = NULL, table = NULL, sd = NULL, iqr = NULL, disclosure_floor = 11) {
+                      sources = character(), sap_output = NULL, table = NULL, sd = NULL, iqr = NULL, disclosure_floor = 11,
+                      whole_number_reason = NULL) {
+  if (!is.null(whole_number_reason) && (!is.character(whole_number_reason) || length(whole_number_reason) != 1 ||
+      !nzchar(trimws(whole_number_reason)))) stop("whole_number_reason must be a non-empty sentence")
   if (!kind %in% method_numbers_kinds) stop("unknown kind; expected one of ", paste(method_numbers_kinds, collapse = ", "))
   if (!all(vapply(c(list(value), as.list(ci), as.list(iqr), as.list(sd)), .ce_finite, logical(1))))
     stop(id, ": the registry holds finite numeric aggregates only")
@@ -128,6 +131,7 @@ format_number <- function(value, kind, ci = NULL, digits = 2, denominator = NULL
     timestamp = format(Sys.time(), "%Y-%m-%dT%H:%M:%S+00:00", tz = "UTC")
   )
   if (!is.null(table)) entry$table <- table
+  if (!is.null(whole_number_reason)) entry$whole_number_reason <- trimws(whole_number_reason)
   entry
 }
 
@@ -183,11 +187,12 @@ format_number <- function(value, kind, ci = NULL, digits = 2, denominator = NULL
 
 register_number <- function(id, value, kind, ci = NULL, digits = 2, denominator = NULL, style = "jama",
                             sources = character(), sap_output = NULL, script = NULL, registry = method_numbers_registry,
-                            sd = NULL, iqr = NULL, disclosure_floor = 11, update = FALSE) {
+                            sd = NULL, iqr = NULL, disclosure_floor = 11, update = FALSE, whole_number_reason = NULL) {
   root <- .ce_root()
   if (is.null(script)) script <- .ce_calling_script()
   if (!is.null(script)) script <- normalizePath(script, mustWork = TRUE)
-  entry <- .ce_entry(root, script, id, value, kind, ci, digits, denominator, style, sources, sap_output, sd = sd, iqr = iqr, disclosure_floor = disclosure_floor)
+  entry <- .ce_entry(root, script, id, value, kind, ci, digits, denominator, style, sources, sap_output, sd = sd, iqr = iqr, disclosure_floor = disclosure_floor,
+                     whole_number_reason = whole_number_reason)
   .ce_write(root, registry, list(entry), update)
   invisible(entry)
 }

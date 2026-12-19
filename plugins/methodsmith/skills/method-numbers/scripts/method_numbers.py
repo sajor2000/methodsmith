@@ -134,9 +134,11 @@ def format_number(value, kind, ci=None, digits=2, denominator=None, style="jama"
 
 
 def _entry(root, script, id, value, kind, ci=None, digits=2, denominator=None, style="jama", sources=(),
-           sap_output=None, table=None, sd=None, iqr=None, disclosure_floor=SMALL_CELL):
+           sap_output=None, table=None, sd=None, iqr=None, disclosure_floor=SMALL_CELL, whole_number_reason=None):
     if kind not in KINDS:
         raise ValueError(f"unknown kind; expected one of {', '.join(KINDS)}")
+    if whole_number_reason is not None and (not isinstance(whole_number_reason, str) or not whole_number_reason.strip()):
+        raise ValueError("whole_number_reason must be a non-empty sentence")
     if not all(_finite(v) for v in (value, *(ci or ()), *(iqr or ()), *([] if sd is None else [sd]))):
         raise ValueError(f"{id}: the registry holds finite numeric aggregates only")
     if not isinstance(disclosure_floor, int) or isinstance(disclosure_floor, bool):
@@ -173,6 +175,8 @@ def _entry(root, script, id, value, kind, ci=None, digits=2, denominator=None, s
     }
     if table:
         entry["table"] = table
+    if whole_number_reason is not None:
+        entry["whole_number_reason"] = whole_number_reason.strip()
     return entry
 
 
@@ -221,11 +225,16 @@ def _write(root, registry, entries, update=False):
 
 
 def register_number(id, value, kind, ci=None, digits=2, denominator=None, style="jama", sources=(),
-                    sap_output=None, script=None, registry=None, sd=None, iqr=None, disclosure_floor=SMALL_CELL, update=False):
-    """Register one aggregate. Counts from 1 to 10 are stored suppressed, without their value."""
+                    sap_output=None, script=None, registry=None, sd=None, iqr=None, disclosure_floor=SMALL_CELL, update=False,
+                    whole_number_reason=None):
+    """Register one aggregate. Counts from 1 to 10 are stored suppressed, without their value.
+
+    A bare whole-number estimate from 1 to 10 (no ci, sd or iqr) looks like a count registered
+    under another kind, so the gate reports it until whole_number_reason says what it measures."""
     root = _project_root()
     entry = _entry(root, _script(script), id, value, kind, ci, digits, denominator, style,
-                   sources, sap_output, sd=sd, iqr=iqr, disclosure_floor=disclosure_floor)
+                   sources, sap_output, sd=sd, iqr=iqr, disclosure_floor=disclosure_floor,
+                   whole_number_reason=whole_number_reason)
     _write(root, registry, [entry], update)
     return entry
 
@@ -534,6 +543,22 @@ def unknown_sap_outputs(entries, declared):
             yield f"registry:{id}", "unknown SAP output", output
 
 
+def _looks_like_relabelled_count(entry, floor):
+    """True for an estimate that is a whole number below the floor with no spread and no recorded reason.
+
+    The floor applies to counts only, so a count registered as an estimate would pass it. A summary
+    statistic normally carries a ci, sd or iqr; a bare whole number does not say which it is."""
+    if entry["kind"] != "estimate":
+        return False
+    value, options = entry["value"], entry.get("format") or {}
+    if not (_finite(value) and int(value) == value and 1 <= value < floor):
+        return False
+    if any(options.get(key) is not None for key in ("ci", "sd", "iqr")):
+        return False
+    reason = entry.get("whole_number_reason")
+    return not (isinstance(reason, str) and reason.strip())
+
+
 def small_cells(entries, threshold=SMALL_CELL):
     """Independently check support and complementary disclosure without printing values."""
     related = copy.deepcopy(entries)
@@ -547,6 +572,10 @@ def small_cells(entries, threshold=SMALL_CELL):
         count = value if kind in COUNT_KINDS else value * denominator / 100 if kind == "percent" else None
         if kind in COUNT_KINDS and 1 <= value < floor:
             yield f"registry:{id}", "small cell", f"a count from 1 to {floor - 1} is not suppressed"
+        elif _looks_like_relabelled_count(entry, floor):
+            yield (f"registry:{id}", "small cell",
+                   f"a bare whole number from 1 to {floor - 1} is registered as an estimate; if it counts people, sites "
+                   "or other units, register it as a count, otherwise record what it measures in whole_number_reason")
         elif (count is not None and (0 < count < floor or denominator is not None and 0 < denominator - count < floor)
               or related[id]["suppressed"]):
             yield f"registry:{id}", "small cell", "unsafe support or complementary disclosure; rerun with suppression"
