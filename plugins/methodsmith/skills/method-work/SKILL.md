@@ -94,10 +94,10 @@ For serial or parallel subagents, read `references/subagent-execution.md` for di
 
 ### 1. Task Execution Loop
 
-For each task in priority order: mark it in-progress, read referenced files and similar code, find existing tests, implement following conventions, update tests, run them, mark it complete, and evaluate an incremental commit.
+For each task in priority order: mark it in-progress, read referenced files and similar code, find existing tests, implement following conventions, update tests, run them, mark it complete, and consider a commit.
 
-- If any part depends on out-of-repo state (console setting, DNS record, CMS object, live-system row), it has no git-derived completion signal; decide completion from the observed deliverable state.
-- If a repository-derived unit's work already exists and meets its Verification, verify, mark complete, and do not reimplement.
+- If any part depends on out-of-repo state (console setting, DNS record, CMS object, live-system row), it has no git-derived completion signal; judge completion from the observed deliverable state.
+- If a repository-derived unit's work already exists and meets its Verification, verify and mark complete; do not reimplement.
 - If behavior changed and no tests were added, the exception must be deliberate.
 - Honor each `Execution note`: test-first writes the failing test first; characterization-first captures existing behavior before changing it.
 
@@ -108,25 +108,25 @@ Guardrails for execution posture:
 
 **Fail-loud analytical execution:** For generated analytical transformations, do not swallow exceptions with bare catch-all handlers, do not invent fallback data, do not silently coerce values, and do not replace failed inputs with synthetic data. Synthetic data are allowed only when the user explicitly requests a clearly labeled test or demonstration; never produce a synthetic study result. Assert validation at critical input, join, transformation, and output boundaries; surface failures for diagnosis rather than masking them, without expanding the requested analysis scope. When a required statistical or test library is missing, stop and report it; do not hand-roll estimators or stand in for the test runner.
 
-**Test Discovery:** find tests that import, reference, or share a name with each changed file, starting from plan-specified tests. Add, update, or remove tests to match new, changed, or deleted behavior.
+**Test Discovery:** find tests that import, reference, or share a name with each changed file, starting from plan-specified tests. Add, update, or remove tests to match the changed behavior.
 
 **Test checks:** before writing tests for the first feature-bearing unit, read `references/testing-checks.md` and apply its Test Scenario Completeness and System-Wide Test Check to every feature-bearing unit.
 
 ### 2. Incremental Commits
 
-Commit when a logical unit is complete and tests pass, or before a context switch or risky change; never commit failing tests or anything needing a "WIP" message. Stage only the unit's files (never `git add .`) with a conventional message from the unit's Goal and no attribution footer (the shipping commit/PR carries it). In parallel mode, commit ownership follows `references/subagent-execution.md`.
+Commit when a logical unit is complete and tests pass, or before a context switch or risky change; never commit failing tests or "WIP". Stage only the unit's files (never `git add .`) with a conventional message from the unit's Goal and no attribution footer (the shipping commit/PR carries it). In parallel mode, commit ownership follows `references/subagent-execution.md`.
 
 ### 3. Patterns, Testing, and Progress
 
-- Match plan-referenced patterns and naming; reuse existing components; follow the project's AGENTS.md (or CLAUDE.md shim). Test after each significant change and fix failures immediately.
-- **Simplify as you go** (skip in Return-to-Caller Mode): every 2-3 related units, consolidate duplication and shared helpers (use `/simplify` if available).
-- Keep the task list current, add tasks if scope expands, and report milestones. Cite the plan's U-IDs and R/A/F/AE IDs in blockers, deferred-work notes, and final verification; never invent IDs.
+- Match plan-referenced patterns and naming; reuse existing components; follow the project's AGENTS.md (or CLAUDE.md). Test after each significant change; fix failures at once. **3 failed attempts on one unit = stop:** mark it `blocked`, report the failing command. Never weaken a test to pass.
+- **Simplify as you go** (skip in Return-to-Caller Mode): every 2-3 related units, merge duplication and helpers (`/simplify` if available).
+- Keep the task list current, add tasks if scope grows, report milestones. Cite the plan's U-IDs and R/A/F/AE IDs in blockers, deferred-work notes, and final verification; never invent IDs.
 
 ## Phase 3-4: Quality Check and Ship It
 
 If Return-to-Caller Mode is active, skip this phase and use the Return-to-Caller contract below.
 
-Before shipping, review changed files proportionally: remove accidental duplication, confirm every plan requirement remains in scope, and route material behavioral or safety changes through `method-review` (no tangential cleanup). Then read `references/shipping-workflow.md` for quality checks, code review, final validation, PR creation, and notification. For R projects needing CI set up or repaired, also read `references/r-ci-patterns.md`.
+Before shipping, review changed files proportionally: remove accidental duplication, confirm every plan requirement is in scope, and route material behavioral or safety changes through `method-review` (no tangential cleanup). Then read `references/shipping-workflow.md` for quality checks, code review, final validation, PR creation, and notification. For R projects needing CI set up or repaired, also read `references/r-ci-patterns.md`.
 
 ## Return-to-Caller Mode
 
@@ -150,7 +150,7 @@ Return `status: complete` only when behavior-bearing work has verification evide
 ## Pitfalls
 
 - Finish every task; do not stop at 80%.
-- Do not re-scope the plan into human-time phases, estimate hours, or ask the user to pick units for "this session"; use subagents for context pressure. If a plan is genuinely too large, say so and suggest `method-plan` to reduce scope.
+- Do not re-scope the plan into human-time phases, estimate hours, or ask the user to pick units for "this session"; use subagents for context pressure. If a plan is too large, say so and suggest `method-plan`.
 
 ## Collaborative study handoff
 
