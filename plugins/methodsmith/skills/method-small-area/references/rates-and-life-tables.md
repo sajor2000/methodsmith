@@ -4,7 +4,7 @@ Read before reporting any area rate or life expectancy.
 
 ## Every rate carries its parts
 
-Report numerator, denominator, years pooled, and an interval. A rate from fewer than about 20 events is unstable; say so or pool. For a Poisson count, use an exact or gamma-based interval, not a normal approximation, when counts are small.
+Report numerator, denominator, years pooled, and an interval. A rate from fewer than about 20 events is commonly treated as unstable (a convention; find the rule your data source or journal uses before citing a number); say so or pool. For a Poisson count, use an exact or gamma-based interval, not a normal approximation, when counts are small.
 
 ## Direct or indirect standardization
 
@@ -16,7 +16,7 @@ Report numerator, denominator, years pooled, and an interval. A rate from fewer 
 
 Always name the standard population (for US work, usually the 2000 US standard) and the age bands. A change of standard changes the rates.
 
-Age-adjusted cause-specific rates weight deaths by the standard population's age structure, so causes concentrated in young adults (overdose, homicide) look smaller than their effect on life expectancy. Use the decomposition in `references/decomposition.md` to show years of life.
+Age-adjusted cause-specific rates weight deaths by the standard population's age structure, so causes concentrated in young adults (overdose, homicide) look smaller than their effect on life expectancy. A decomposition of the gap by age and cause shows years of life; the skill's decomposition step covers it.
 
 ## Abridged life table (what the script does)
 
