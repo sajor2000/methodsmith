@@ -1,0 +1,6 @@
+interface:
+  display_name: "Report Bug"
+  short_description: "File a reproducible methodsmith bug report."
+  default_prompt: "Use $method-report-bug to report a methodsmith plugin bug."
+policy:
+  allow_implicit_invocation: false

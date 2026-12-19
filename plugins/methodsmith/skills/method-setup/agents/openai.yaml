@@ -1,0 +1,6 @@
+interface:
+  display_name: "Setup"
+  short_description: "Configure the project-local methodsmith profile."
+  default_prompt: "Use $method-setup to configure the methodsmith profile for this project."
+policy:
+  allow_implicit_invocation: false

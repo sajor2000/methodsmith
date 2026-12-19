@@ -1,5 +1,6 @@
 import fs, { type Dirent } from "fs"
 import path from "path"
+import { load } from "js-yaml"
 import { formatFrontmatter } from "../utils/frontmatter"
 import { type ClaudeAgent, type ClaudeCommand, type ClaudePlugin, filterSkillsByPlatform } from "../types/claude"
 import type { CodexAgent, CodexBundle, CodexGeneratedSkill, CodexGeneratedSkillSidecarDir } from "../types/codex"
@@ -96,23 +97,22 @@ export function convertClaudeToCodex(
         .filter((name): name is string => name !== null),
     ]))
 
-    // Codex has no native equivalent of Claude's `disable-model-invocation`
-    // frontmatter; the converter carries that constraint as the textual
-    // MANUAL_INVOCATION_GUARD, but only for skills it writes itself. In
-    // agents-only mode the skills install via Codex's native plugin flow, which
-    // reads the original SKILL.md and silently ignores the Claude-only key, so
-    // the manual-only constraint is not enforced. Surface that rather than let
-    // it drop silently: enforcing it would require writing these skills through
-    // the converter (`--to codex` with skills included).
+    // Codex ignores Claude's `disable-model-invocation` frontmatter. Its native
+    // equivalent is `policy.allow_implicit_invocation: false` in the skill's
+    // `agents/openai.yaml`, which the native plugin flow reads alongside the
+    // original SKILL.md. In agents-only mode the converter does not write the
+    // skills (so it cannot inject MANUAL_INVOCATION_GUARD); a manual-only skill
+    // that ships without that policy is model-invocable on Codex. Surface that
+    // rather than let it drop silently.
     const unguardedManualSkills = copiedSkills
-      .filter((skill) => skill.disableModelInvocation)
+      .filter((skill) => skill.disableModelInvocation && !hasCodexImplicitInvocationOptOut(skill.sourceDir))
       .map((skill) => skill.name)
     if (unguardedManualSkills.length > 0) {
       console.warn(
         `Codex native plugin install does not enforce "disable-model-invocation" for ` +
           `${unguardedManualSkills.length} skill(s): ${unguardedManualSkills.join(", ")}. ` +
-          `These skills can be model-invoked on Codex. Install with skills included if the ` +
-          `manual-only constraint must hold.`,
+          `These skills can be model-invoked on Codex. Add "policy.allow_implicit_invocation: false" ` +
+          `to each skill's agents/openai.yaml, or install with skills included.`,
       )
     }
     return {
@@ -280,4 +280,24 @@ function collectReferencedSidecarDirs(agent: ClaudeAgent): CodexGeneratedSkillSi
       sourceDir: path.join(sourceDir, entry.name),
       targetName: entry.name,
     }))
+}
+
+/**
+ * True when the skill ships `agents/openai.yaml` with
+ * `policy.allow_implicit_invocation: false`, Codex's native manual-only switch.
+ * Unreadable or malformed metadata counts as no opt-out.
+ */
+export function hasCodexImplicitInvocationOptOut(skillDir: string): boolean {
+  const metadataPath = path.join(skillDir, "agents", "openai.yaml")
+  if (!fs.existsSync(metadataPath)) return false
+  let metadata: unknown
+  try {
+    metadata = load(fs.readFileSync(metadataPath, "utf8"))
+  } catch {
+    return false
+  }
+  if (!metadata || typeof metadata !== "object") return false
+  const policy = (metadata as Record<string, unknown>).policy
+  if (!policy || typeof policy !== "object") return false
+  return (policy as Record<string, unknown>).allow_implicit_invocation === false
 }

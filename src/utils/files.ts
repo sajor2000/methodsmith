@@ -216,9 +216,10 @@ export async function copyDir(sourceDir: string, targetDir: string, writer: File
  */
 /**
  * Guard line injected into converted SKILL.md files whose source skill sets
- * `disable-model-invocation: true`. Non-Claude targets have no native flag for
- * this, so the constraint is carried as an explicit instruction instead of
- * being silently dropped.
+ * `disable-model-invocation: true`. Converted skills carry the constraint as
+ * an explicit instruction so it is never silently dropped. (Codex also has a
+ * native switch, `policy.allow_implicit_invocation: false` in the skill's
+ * `agents/openai.yaml`; see `hasCodexImplicitInvocationOptOut`.)
  */
 const MANUAL_INVOCATION_GUARD =
   "> **Manual invocation only:** run this skill only when the user explicitly requests it by name. Never auto-invoke it from context or from another skill's instructions."
