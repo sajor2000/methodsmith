@@ -6,6 +6,11 @@ import path from "path"
 const repoRoot = process.cwd()
 const plugin = path.join(repoRoot, "plugins", "methodsmith")
 
+// Starting R and loading ggplot2 takes a second or two on an idle machine and
+// much longer on a busy one; Bun's 5-second default made these tests fail
+// whenever the suite ran beside other work.
+const R_TEST_TIMEOUT_MS = 60_000
+
 // True when the command runs and exits 0. A missing executable (Bun throws ENOENT
 // instead of returning a status) counts as "not available" so optional-tool tests skip.
 function probeOk(cmd: string[]): boolean {
@@ -215,7 +220,7 @@ cat("ok\n")
 `
     const proc = Bun.spawnSync(["Rscript", "-e", script])
     expect(proc.stdout.toString().trim()).toBe("ok")
-  })
+  }, R_TEST_TIMEOUT_MS)
 })
 
 describe("evaluation plot helpers reject or repair awkward input", () => {
@@ -312,7 +317,7 @@ cat("ok\n")
     const proc = Bun.spawnSync(["Rscript", "-e", script])
     expect(proc.stderr.toString()).not.toContain("Error")
     expect(proc.stdout.toString().trim()).toBe("ok")
-  })
+  }, R_TEST_TIMEOUT_MS)
 
   test("R helpers decode a factor outcome by label, not by internal code", () => {
     if (!probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])) return
@@ -329,7 +334,7 @@ cat("ok\n")
     const proc = Bun.spawnSync(["Rscript", "-e", script])
     expect(proc.stderr.toString()).not.toContain("Error")
     expect(proc.stdout.toString().trim()).toBe("ok")
-  })
+  }, R_TEST_TIMEOUT_MS)
 
   test("R calibration_plot_clinical stays within loess limits on a very large cohort", () => {
     if (!probeOk(["Rscript", "-e", 'quit(status = if (requireNamespace("ggplot2", quietly = TRUE)) 0 else 1)'])) return
@@ -346,7 +351,7 @@ cat("ok\n")
     const proc = Bun.spawnSync(["Rscript", "-e", script])
     expect(proc.stderr.toString()).not.toContain("Error")
     expect(proc.stdout.toString().trim()).toBe("ok")
-  })
+  }, R_TEST_TIMEOUT_MS)
 })
 
 describe("external-validation sample-size runners", () => {
@@ -402,7 +407,7 @@ describe("external-validation sample-size runners", () => {
     } finally {
       await rm(work, { recursive: true, force: true })
     }
-  })
+  }, R_TEST_TIMEOUT_MS)
 
   test("both runners accept a result where the calibration-slope criterion binds", async () => {
     const slopeBinds = example.map((v, i) => (example[i - 1] === "--csciwidth" ? "0.20" : v))
@@ -425,7 +430,7 @@ describe("external-validation sample-size runners", () => {
         await rm(work, { recursive: true, force: true })
       }
     }
-  })
+  }, R_TEST_TIMEOUT_MS)
 
   test("both runners reject a missing or doubled linear-predictor specification", async () => {
     if (probeOk(["python3", "-c", "import pmvalsampsize"])) {
@@ -438,7 +443,7 @@ describe("external-validation sample-size runners", () => {
       expect(proc.exitCode).toBe(2)
       expect(proc.stderr.toString()).toContain("exactly one of --lpnormal, --lpbeta, --lpcstat")
     }
-  })
+  }, R_TEST_TIMEOUT_MS)
 })
 
 describe("review-hardened guidance stays consistent across files", () => {
