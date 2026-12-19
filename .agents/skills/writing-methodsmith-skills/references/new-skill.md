@@ -1,6 +1,23 @@
-# Registering a methodsmith skill
+# Creating a methodsmith skill
 
-Read when adding a new skill, renaming one, or changing a `description`. The tests name each missing piece, so run `bun test` early and fix what it reports. This file is the map; the tests are the source of truth for every number.
+Read when adding a skill, renaming one, or changing a `description`.
+
+## Before writing
+
+1. **Find the nearest skill.** Prefer, in order: a sentence in an existing skill, a reference file in an existing skill, a new skill. A new skill spends the shared pointer budget and needs every registration below.
+2. **Record the baseline.** Give an agent the task with no skill, in a fresh context, and keep what it did wrong. Those failures are what the skill is for; they also become its evals.
+3. **Write the outcome first:** the opening idea, the done condition, and what the skill leaves to other skills. Add steps only where the outcome alone would not protect the result.
+
+## Writing
+
+- Match freedom to fragility. Where many approaches are valid, state the goal. Where one command is known to work and agents fail when they improvise, give that command once.
+- A step that starts a sub-agent says it starts with a fresh context window and lists what to pass: the task, the files, any data boundary already resolved, any user request made in the conversation, and what to report when blocked. A fresh sub-agent sees none of that otherwise.
+- A loop states its limit, the status to report when the limit is reached, and that a test is not to be weakened to pass.
+- Call another skill as "load the `method-x` skill". A user-only skill cannot be loaded: tell the user to run it.
+- A script handles its own bad input with a clear message and exit code, explains any constant it uses, and is run through its interpreter with an absolute `SKILL_DIR` path, because the shell starts in the user's project.
+- A fact from the literature is cited after the source is read, with the level read. Mark anything written from memory as unverified.
+
+The tests name each missing registration, so run `bun test` early and fix what it reports. The tests are the source of truth for every number below.
 
 ## Limits
 

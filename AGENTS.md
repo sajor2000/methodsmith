@@ -4,7 +4,7 @@ This repository houses the `methodsmith` plugin (rigorous methods for statistics
 
 `AGENTS.md` is the canonical repo instruction file. Root `CLAUDE.md` only imports it — edit `AGENTS.md`, never `CLAUDE.md`.
 When editing `plugins/methodsmith/`, also read `plugins/methodsmith/AGENTS.md` for skill/agent authoring rules.
-When writing or editing a skill, load the `writing-methodsmith-skills` contributor skill (`.claude/skills/`, linked from `.agents/skills/`). It is not shipped in the plugin.
+When writing or editing a skill, load the `writing-methodsmith-skills` contributor skill (`.agents/skills/`; `.claude/skills` links to it). It is not shipped in the plugin.
 
 ## Quick Start
 

@@ -1,15 +1,15 @@
 import { describe, expect, test } from "bun:test"
-import { existsSync, lstatSync, readFileSync, readlinkSync } from "fs"
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync } from "fs"
 import path from "path"
 import { load } from "js-yaml"
 
-// .claude/skills/writing-methodsmith-skills is a contributor skill: it loads
+// .agents/skills/writing-methodsmith-skills is a contributor skill: it loads
 // when someone works in this repository and is not part of the shipped plugin.
 // It quotes limits that the plugin tests own, so this test fails when a limit
 // changes and the skill's copy does not.
 
 const root = process.cwd()
-const skillDir = path.join(root, ".claude", "skills", "writing-methodsmith-skills")
+const skillDir = path.join(root, ".agents", "skills", "writing-methodsmith-skills")
 const read = (...parts: string[]) => readFileSync(path.join(root, ...parts), "utf8")
 const constant = (file: string, name: string) => {
   const match = new RegExp(`const ${name} = ([\\d_]+)`).exec(read("tests", file))
@@ -19,12 +19,12 @@ const constant = (file: string, name: string) => {
 const grouped = (value: number) => value.toLocaleString("en-US")
 
 describe("contributor skill: writing-methodsmith-skills", () => {
-  const body = read(".claude", "skills", "writing-methodsmith-skills", "SKILL.md")
+  const body = read(".agents", "skills", "writing-methodsmith-skills", "SKILL.md")
 
   test("has valid frontmatter and stays within the size it teaches", () => {
     const frontmatter = load(body.split(/^---$/m)[1]) as Record<string, string>
     expect(frontmatter.name).toBe("writing-methodsmith-skills")
-    expect(frontmatter.description).toMatch(/^Writes .*\. Use when /)
+    expect(frontmatter.description).toMatch(/^Applies .*\. Use when /)
     expect(frontmatter.description.length).toBeLessThan(constant("skill-best-practices.test.ts", "MAX_LISTED_DESCRIPTION_CHARS"))
     expect(Buffer.byteLength(body)).toBeLessThan(7000)
     expect(body).not.toContain("**Use when:**")
@@ -37,7 +37,7 @@ describe("contributor skill: writing-methodsmith-skills", () => {
   })
 
   test("the limits it quotes match the tests that enforce them", () => {
-    const registration = read(".claude", "skills", "writing-methodsmith-skills", "references", "registration.md")
+    const registration = read(".agents", "skills", "writing-methodsmith-skills", "references", "new-skill.md")
     const best = "skill-best-practices.test.ts"
     const evals = "skill-creator-evals.test.ts"
     expect(registration).toContain(`${grouped(constant(best, "MAX_SKILL_BYTES"))} bytes`)
@@ -51,15 +51,22 @@ describe("contributor skill: writing-methodsmith-skills", () => {
   })
 
   test("every test file and script it names exists", () => {
-    const text = body + read(".claude", "skills", "writing-methodsmith-skills", "references", "registration.md")
+    const text = body + read(".agents", "skills", "writing-methodsmith-skills", "references", "new-skill.md")
     const named = new Set([...text.matchAll(/`((?:tests|scripts|src)\/[\w./-]+\.(?:ts|json))`/g)].map((match) => match[1]))
     expect(named.size).toBeGreaterThan(5)
     for (const file of named) expect(existsSync(path.join(root, file)), file).toBe(true)
   })
 
-  test("Codex reads the same skill through a link", () => {
-    const link = path.join(root, ".agents", "skills", "writing-methodsmith-skills")
+  test("Claude Code reads the same skills folder through a link", () => {
+    const link = path.join(root, ".claude", "skills")
     expect(lstatSync(link).isSymbolicLink()).toBe(true)
-    expect(readlinkSync(link)).toBe("../../.claude/skills/writing-methodsmith-skills")
+    expect(readlinkSync(link)).toBe("../.agents/skills")
+  })
+
+  test("references sit one level down and none points at another reference", () => {
+    for (const name of readdirSync(path.join(skillDir, "references"))) {
+      const text = readFileSync(path.join(skillDir, "references", name), "utf8")
+      expect(text, name).not.toMatch(/`references\/[a-z-]+\.md`/)
+    }
   })
 })
