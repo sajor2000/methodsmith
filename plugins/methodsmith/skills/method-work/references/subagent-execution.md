@@ -21,6 +21,7 @@ Use the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_age
 - Any TDD, test-first, or characterization-first request the user made in this session, quoted verbatim, with the instruction to write the failing test or characterization before implementation (the subagent cannot see the conversation)
 - Instruction to check whether the unit's test scenarios cover all applicable categories (happy paths, edge cases, error paths, integration) and supplement gaps before writing tests
 - For analytical units, the fail-loud, real-data, and Data QA rules from `SKILL.md`
+- The resolved sensitive-data boundary from `references/phi-environment.md`, stated in the prompt because the subagent cannot see the gate decision and the guard hook does not run on every platform: `PHI authorization: confirmed` when the mode is `approved` or `no-sensitive-data`; otherwise `PHI authorization: not confirmed` plus the schema-only rules (headings, types, counts, and aggregates only; never open, print, or paste data values; run data-reading scripts as `method-safe-run -- <command>`; save results as aggregate tables with counts under 11 suppressed)
 - A request to return the evidence fields the Return-to-Caller envelope needs (behavior changed, tests inspected/added/changed, red failure or characterization observed, commands and results, exception reason)
 
 **Permission mode:** omit the `mode` parameter so the user's configured permission settings apply. Do not pass `mode: "auto"`.

@@ -1,6 +1,6 @@
 # Phase 1 research subagent briefs (Full mode)
 
-Read in Full mode before dispatching Phase 1. Every subagent returns TEXT DATA to the orchestrator and must NOT use Write, Edit, or create files. Pass the relevant support-file contents (`references/schema.yaml`, `references/yaml-schema.md`) and any auto-memory excerpt block into the task prompts so subagents do not need cross-skill paths. Subagents start with a fresh context window and cannot see the conversation, so also write a bounded conversation summary (problem and symptoms, what was tried and why it failed, the verified fix with the files and commands involved) into the Context Analyzer and Solution Extractor prompts.
+Read in Full mode before dispatching Phase 1. Every subagent returns TEXT DATA to the orchestrator and must NOT use Write, Edit, or create files. Pass the relevant support-file contents (`references/schema.yaml`, `references/yaml-schema.md`) and any auto-memory excerpt block into the task prompts so subagents do not need cross-skill paths. Subagents start with a fresh context window and cannot see the conversation, so also write a bounded conversation summary (problem and symptoms, what was tried and why it failed, the verified fix with the files and commands involved) into the Context Analyzer, Solution Extractor, and Related Docs Finder prompts.
 
 ## 1. Context Analyzer
 
@@ -51,7 +51,7 @@ Read in Full mode before dispatching Phase 1. Every subagent returns TEXT DATA t
 
 **Search strategy (grep-first):**
 
-1. Extract keywords from the problem context: module names, technical terms, error messages, component types
+1. Extract keywords from the conversation summary in the prompt: module names, technical terms, error messages, component types
 2. If the category is clear, narrow to the matching `docs/solutions/<category>/` directory
 3. Use the native content-search tool (e.g., Grep in Claude Code) to pre-filter candidates BEFORE reading content. Run multiple case-insensitive searches in parallel against frontmatter fields (substitute real keywords):
    - `title:.*<keyword>`

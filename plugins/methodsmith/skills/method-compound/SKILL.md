@@ -42,7 +42,7 @@ Read on demand at the step that needs them — do not bulk-load at skill start:
 - `references/refresh-check.md`, `references/discoverability-check.md`, `references/specialized-reviews.md` — post-write steps
 - `references/reference-material.md` — capture spec, category catalog, common mistakes, success-output format
 
-When spawning subagents, start each with a fresh context window, not a fork of this conversation, and pass the relevant file contents into the task prompt so they have the contract without cross-skill paths. A fresh subagent cannot see this conversation: give the Context Analyzer and Solution Extractor a bounded conversation summary (problem and symptoms, what was tried and why it failed, the verified fix with the files and commands involved).
+When spawning subagents, start each with a fresh context window, not a fork of this conversation, and pass the relevant file contents into the task prompt so they have the contract without cross-skill paths. A fresh subagent cannot see this conversation: give the Context Analyzer, Solution Extractor, and Related Docs Finder a bounded conversation summary (problem and symptoms, what was tried and why it failed, the verified fix with the files and commands involved).
 
 ## Execution Strategy
 
