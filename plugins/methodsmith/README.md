@@ -8,7 +8,7 @@ numbers to their analysis code. Built for clinical statistics, machine learning,
 and meta-analysis. Your team keeps scientific judgment and responsibility for
 the results.
 
-**74 skills · 53 specialist agents · 49 reporting standards.** Works with Claude
+**75 skills · 53 specialist agents · 50 reporting standards.** Works with Claude
 Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
@@ -63,7 +63,7 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Component | Count |
 |-----------|-------|
 | Agents | 53 |
-| Skills | 74 |
+| Skills | 75 |
 
 Publication workflows use shared artifact registries and publication profiles so tables, figures, manuscript packages, registry exports, review packs, and signoff ledgers stay consistent. The initial publication profiles are JAMA and generic biomedical.
 
@@ -173,7 +173,7 @@ prose and citations.
 
 For the academic paper lifecycle: literature → checklist → cohort → power → SAP → manuscript artifacts.
 
-The registry covers 49 standards across study types and AI extensions.
+The registry covers 50 standards across study types and AI extensions.
 [Guideline sources](../../docs/guideline-sources.md) lists each
 checklist's primary citation, PMID, DOI, verification status, and superseded
 versions. It distinguishes reporting guidelines from appraisal tools, planning
@@ -190,6 +190,7 @@ templates, data-quality tools, and provisional candidates.
 | `/method-meta-analysis` | Pool effect-size estimates from prior literature (random-effects REML with a Hartung-Knapp CI and a k-1 df prediction interval) into a defensible assumption for `/method-power` |
 | `/method-prereg` | Generate a pre-registration form for OSF, ClinicalTrials.gov, PROSPERO, or AsPredicted from the locked SAP; its validator blocks a draft SAP, unblinded data, and a PROSPERO registration at or past data extraction |
 | `/method-table1` | Generate a publication-ready Table 1 shell, spec, and validation report from the SAP variables catalog; `--design rct\|observational\|descriptive` sets the comparison columns (SMD column for observational comparisons, no baseline p-values for randomized trials) |
+| `/method-small-area` | Plan and check area-level (ecological) studies of neighborhoods, tracts, districts, or counties: rates with intervals, age standardization, small-area life expectancy with standard errors, Arriaga gap decomposition by age and cause, place typologies with stability checks, deviant-area screens, spatial checks, and map rules |
 | `/method-figure` | Create publication figures in R (ggplot2) or Python (matplotlib, Jupyter/Marimo) in a journal-neutral clinical figure style (calibration-in-the-large via an offset model, cumulative incidence under competing risks), and validate figure manifests for source data, code, outputs, captions, alt text, and checklist traceability |
 | `/method-numbers` | Lock every manuscript, Table 1, caption, and abstract number to a registry of aggregates written by R or Python analysis code (`{{num:<id>}}` placeholders), and run a fail-closed gate that traces each number to its SAP output, script commit, and source hash |
 | `/method-journal-select` | Select journals for submitting or transferring a manuscript or abstract: sourced scope fit, PubMed scope-fit evidence, a legitimacy screen on indexing claims, a ranked target with backups, and sourced per-journal author requirements (article type, word limits, required checklist) |
@@ -316,7 +317,7 @@ Agents are specialized subagents invoked by skills.
 | `method-methods-reviewer` | Statistical test selection and assumption verification, preferring model diagnostics over normality pre-tests |
 | `method-multiplicity-reviewer` | Multiple comparisons, p-hacking, and selective reporting; co-primary endpoints that must all succeed need no alpha correction |
 | `method-reproducibility-reviewer` | Seeds, package versions, paths, and environment specs |
-| `method-reporting-checklist-reviewer` | Reporting guideline compliance across 49 guidelines — auto-routes by study type to the newest version of each guideline (old names such as TRIPOD 2015 and QUADAS-2 resolve to the successor that replaced them), covers protocol-stage guidelines (SPIRIT 2025, PRISMA-P), layers AI extensions, writes append-only compliance report (opt-in) |
+| `method-reporting-checklist-reviewer` | Reporting guideline compliance across 50 guidelines — auto-routes by study type to the newest version of each guideline (old names such as TRIPOD 2015 and QUADAS-2 resolve to the successor that replaced them), covers protocol-stage guidelines (SPIRIT 2025, PRISMA-P), layers AI extensions, writes append-only compliance report (opt-in) |
 | `method-sap-drift-detector` | Structural and semantic drift between SAP and analysis code, including estimand, missing-data, and inference-method drift; also flags blinding-state violations, missing amendment log entries, primary-endpoint changes after data lock, and code drift after amendments |
 | `method-data-mapping-reviewer` | Codebook / SAP / extract column-mapping correctness — name drift, unit mismatches, level-set drift, derived-variable formulae, PHI in codebook |
 | `method-phi-leak-reviewer` | HIPAA Safe Harbor identifier scan across data files, codebooks, notebooks, manuscripts, figure captions, and rendered output after the saved sensitive-data boundary (or a one-time confirmation) allows it |

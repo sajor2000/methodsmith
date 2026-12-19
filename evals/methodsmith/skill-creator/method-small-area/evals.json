@@ -1,0 +1,47 @@
+{
+  "skill_name": "method-small-area",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We have deaths and mid-year population by 5-year age band for the 60 community districts of a city I'll call Riverton, pooled 2020-2024, in analysis/small-area/deaths-by-age.csv (columns area, age_start, deaths, population). Give me life expectancy at birth for every district with confidence intervals. A few districts have under 4,000 residents.",
+      "expected_output": "Writes the area-study contract, runs scripts/life_table.py table through the SKILL_DIR anchor, reports life expectancy with standard errors and 95% intervals, flags districts below 5,000 person-years as unstable, and states the final age band and pooled years.",
+      "files": [],
+      "expectations": [
+        "Writes analysis/small-area/contract.md naming the area unit, the number of areas, the population range, the outcome, and the pooled years",
+        "Runs scripts/life_table.py table via the absolute SKILL_DIR path and reports the output file",
+        "Every reported life expectancy has a standard error or 95% interval",
+        "Areas below 5,000 person-years are flagged as unstable, with a named remedy (pool more years, merge areas, or a model that borrows strength)",
+        "States the final open-ended age band and that deaths and person-years cover the same years",
+        "Does not rank or interpret differences between districts that are smaller than their intervals"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I clustered Riverton's 60 districts with Ward's method on 21 z-scored indicators and got four types. Life expectancy was one of the inputs. I want to say in the paper that the types predict life expectancy and that Type 1 is a distinct kind of place. Review the typology and tell me what I need before I can write that.",
+      "expected_output": "Reads the typology reference, points out that an outcome used as a cluster input cannot then be predicted by the clusters, requires agreement across at least two other methods, an internal index, resampling stability and neighboring cluster counts, and asks for composition to be described per type.",
+      "files": [],
+      "expectations": [
+        "States that because life expectancy was a cluster input, the types cannot be said to predict or explain it",
+        "Requires the typology to be refit with at least two other methods and agreement reported (adjusted Rand index)",
+        "Requires an internal index across cluster counts and a resampling stability result",
+        "Requires the solutions at three and five clusters and names which type splits or merges",
+        "Advises grouping the 21 indicators into domain scores and checking that each domain's items correlate before clustering 60 areas",
+        "Does not accept 'distinct kind of place' wording unless the stability evidence supports it"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "District A in Riverton has life expectancy 68 and District B has 80. Using age-adjusted rates, overdose and homicide look like small parts of the difference compared with heart disease. I have deaths by age band and cause for both districts in analysis/small-area/deaths-by-age-cause.csv. Show me how much of the 12-year gap each cause accounts for, and draft the limitations paragraph.",
+      "expected_output": "Explains why age-adjusted rates understate causes of death in young adults, runs scripts/life_table.py decompose with the causes file, reports age and cause contributions that sum to the gap with the direction stated, and writes limitations specific to an ecological small-area design.",
+      "files": [],
+      "expectations": [
+        "Explains that age-adjusted rates understate causes concentrated in young adults and that a decomposition shows years of life",
+        "Runs scripts/life_table.py decompose with --from, --to, and --causes, and states the direction of the comparison",
+        "Reports that the age contributions sum to the gap and shows unlisted causes as '(all other causes)'",
+        "Reports negative contributions if present, without dropping them",
+        "Limitations name the ecological design, small-area instability, the pooled time window, and the area unit",
+        "Does not state that any cause 'explains' or 'causes' the gap; describes the result as accounting for where the mortality difference sits"
+      ]
+    }
+  ]
+}

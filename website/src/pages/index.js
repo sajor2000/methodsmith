@@ -144,7 +144,7 @@ export default function Home() {
             <ul aria-label="Included in Methodsmith">
               <li>{skillCount} skills</li>
               <li>53 specialist agents</li>
-              <li>49 reporting standards</li>
+              <li>50 reporting standards</li>
             </ul>
             <Link href={`${TOOLKIT_URL}#skills`}>Browse all skills and agents</Link>
           </div>

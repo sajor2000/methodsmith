@@ -7,7 +7,7 @@
 # Mirrors SAP frontmatter for cross-referencing. Reviewers check consistency.
 
 # study_design:
-#   classification: observational  # observational | rct | systematic-review | diagnostic-accuracy | case-report | qualitative | animal | health-economic | prediction-model | exploratory | other
+#   classification: observational  # observational | rct | systematic-review | diagnostic-accuracy | case-report | qualitative | animal | health-economic | health-estimates | prediction-model | exploratory | other
 #   ai_involvement: none           # none | ai-assisted | ai-primary | llm-based
 #   reporting_checklist: STROBE
 #   reporting_checklist_extensions: [RECORD]

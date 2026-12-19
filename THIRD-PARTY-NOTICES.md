@@ -6,7 +6,7 @@ Methodsmith is MIT-licensed. The reporting-guideline checklists bundled under `p
 
 No guideline source documents (PDFs, Word files, supplements) are redistributed. Where the effective licence of quoted text is open (CC BY, CC0, public domain), item text is quoted verbatim with attribution; where a source is restricted or unlicensed, item text is a faithful paraphrase. A mixed case (open-licence checklist inside a restricted article) follows its checklist header, quoted in full below. The "What to look for" review cues in each checklist are methodsmith's own and are not guideline content. For verbatim wording of any restricted source, consult the official publication cited in each checklist and in `docs/guideline-sources.md`.
 
-Coverage: 49 bundled checklists — 19 quote item text verbatim under open terms, 30 are faithful paraphrases or adaptations.
+Coverage: 50 bundled checklists — 20 quote item text verbatim under open terms, 30 are faithful paraphrases or adaptations.
 
 ## Summary
 
@@ -28,6 +28,7 @@ Coverage: 49 bundled checklists — 19 quote item text verbatim under open terms
 | **COREQ** | [coreq-checklist.md](https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/skills/method-review/references/coreq-checklist.md) | [10.1093/intqhc/mzm042](https://doi.org/10.1093/intqhc/mzm042) | All rights reserved / no open licence | Faithful paraphrase or adaptation |
 | **DEAL** | [deal-checklist.md](https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/skills/method-review/references/deal-checklist.md) | [10.1056/AIp2401106](https://doi.org/10.1056/AIp2401106) | All rights reserved / no open licence | Faithful paraphrase or adaptation |
 | **DECIDE-AI** | [decide-ai-checklist.md](https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/skills/method-review/references/decide-ai-checklist.md) | [10.1038/s41591-022-01772-9](https://doi.org/10.1038/s41591-022-01772-9) | CC BY-NC (non-commercial) | Faithful paraphrase or adaptation |
+| **GATHER** | [gather-checklist.md](https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/skills/method-review/references/gather-checklist.md) | [10.1371/journal.pmed.1002056](https://doi.org/10.1371/journal.pmed.1002056) | CC BY 4.0 | Quoted verbatim with attribution |
 | **GRAMMS** | [gramms-checklist.md](https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/skills/method-review/references/gramms-checklist.md) | [10.1258/jhsrp.2007.007074](https://doi.org/10.1258/jhsrp.2007.007074) | CC BY 4.0 + All rights reserved / no open licence | Faithful paraphrase or adaptation |
 | **MI-CLAIM** | [mi-claim-checklist.md](https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/skills/method-review/references/mi-claim-checklist.md) | [10.1038/s41591-020-1041-y](https://doi.org/10.1038/s41591-020-1041-y) | All rights reserved / no open licence | Faithful paraphrase or adaptation |
 | **PDSQI-9** | [pdsqi-checklist.md](https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/skills/method-review/references/pdsqi-checklist.md) | [10.1093/jamia/ocaf068](https://doi.org/10.1093/jamia/ocaf068) | All rights reserved / no open licence | Faithful paraphrase or adaptation |
@@ -133,6 +134,7 @@ Item text from these sources is paraphrased unless the entry's own statement say
 - **CONSORT** (CONSORT 2025 statement; doi:10.1136/bmj-2024-081123) — CC BY 4.0.
 - **CONSORT-ADAPTIVE** (ACE statement; doi:10.1136/bmj.m115) — CC BY 4.0.
 - **CONSORT-AI** (CONSORT-AI extension; doi:10.1016/S2589-7500(20)30218-1) — CC BY 4.0.
+- **GATHER** (GATHER statement; doi:10.1371/journal.pmed.1002056) — CC BY 4.0.
 - **PRISMA** (PRISMA 2020; doi:10.1136/bmj.n71) — CC BY 4.0.
 - **PRISMA-P** (PRISMA-P 2015; doi:10.1186/2046-4053-4-1) — CC BY 4.0.
 - **PRISMA-S** (PRISMA-S; doi:10.5195/jmla.2021.962) — CC BY 4.0.
