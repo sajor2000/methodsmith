@@ -15,6 +15,8 @@ Words sit in three places, each with its own price:
 
 **Done:** the change closes a gap you observed, each added line earns its place, the checks its risk calls for have run, and your report names what did not run.
 
+**A safety control is not yours to route around.** When closing the gap would mean getting past a disclosure floor, a data boundary, or a gate that another skill owns, leave the control as it is, write the skill to work within it, and put the decision to the maintainer in your report. "It counts units, not people" and "the guideline requires it" are reasons to ask, not reasons to relabel a value or add an exemption.
+
 ## A line earns its place
 
 Keep a line when it does one of three things: states a constraint someone could check, counters something agents do by default, or supplies a fact the agent cannot find by looking. Cut effort words ("be thorough"), restated capability, and anything the repository already says. Shorter is a side effect of this test, not the goal.
