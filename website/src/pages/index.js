@@ -1,11 +1,14 @@
 import {useState} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import ThemedImage from '@theme/ThemedImage';
 import packageWorkflow from '../../../docs/methodsmith-package-workflow.png';
 import skillMap from '../../../docs/workflow-diagram.png';
+
+const TOOLKIT_URL = 'https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/README.md';
 
 const AUDIENCES = [
   {
@@ -16,8 +19,8 @@ const AUDIENCES = [
       ['/method-power', 'sample size and power, with a script'],
       ['/method-sap', 'claims linked to ICH E9(R1) estimands'],
       ['/method-cohort', 'reproducible cohort and waterfall counts'],
+      ['/method-qc-view', 'aggregate data quality findings and decisions'],
       ['/method-table1', 'traceable baseline-characteristics table'],
-      ['/method-numbers', 'every reported number traced to the analysis'],
     ],
   },
   {
@@ -48,9 +51,9 @@ const AUDIENCES = [
 
 const TRUST = [
   ['Research use only', 'Methodsmith is not a medical device for clinical care and is not intended to diagnose, treat, or guide decisions about individual patients. Research outputs require qualified human review.', 'Read the research-use scope', '/docs/setup#research-use'],
-  ['50 reporting standards', 'Reporting guidelines, appraisal tools and templates, including CONSORT, STROBE, PRISMA, TRIPOD+AI and TARGET, encoded with their official item IDs. A test enforces routing to the newest version of each guideline.', 'Check the guideline sources', '/docs/guideline-sources'],
+  ['Reporting and appraisal', 'Reporting guidelines, appraisal tools and templates, including CONSORT, STROBE, PRISMA, TRIPOD+AI and TARGET, encoded with their official item IDs. A test enforces routing to the newest version of each guideline.', 'Check the guideline sources', '/docs/guideline-sources'],
   ['An explicit sensitive-data boundary', 'Claude Code’s pre-tool hook restricts data reads in schema-only mode and checks identifiers in supported WebSearch, WebFetch, MCP, and shell egress inputs in every mode. Other agents rely on skill instructions. These safeguards are not a sandbox or a substitute for institutional approval.', 'Read the safeguards and their limits', '/docs/setup#sensitive-data-boundary'],
-  ['53 specialist agents', 'Methods, causal inference, leakage, calibration, fairness and reproducibility reviewers are part of a broader team of research and workflow agents. Review findings are deduplicated and confidence-gated.', 'Explore the skills and agents', 'https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/README.md#agents'],
+  ['Specialist review', 'Methods, causal inference, leakage, calibration, fairness and reproducibility reviewers are part of a broader team of research and workflow agents. Review findings are deduplicated and confidence-gated.', 'Explore the agents', `${TOOLKIT_URL}#agents`],
   ['Numbers traced to the analysis', 'Manuscripts, tables and abstracts cite a registry written by the analysis code. A fail-closed gate traces each number to its SAP output, script commit and source hash. It does not read numbers inside images.', 'See how number provenance works', 'https://github.com/sajor2000/methodsmith/blob/main/docs/setup.md#numbers-locked-to-raw-data'],
 ];
 
@@ -64,6 +67,8 @@ const LOOP = [
 const INSTALL_COMMAND = 'claude plugin install methodsmith --marketplace sajor2000/methodsmith';
 
 export default function Home() {
+  const {siteConfig} = useDocusaurusContext();
+  const {skillCount} = siteConfig.customFields;
   const demo = useBaseUrl('/brand/demo.svg');
   const demoPoster = useBaseUrl('/brand/demo-poster.png');
   const tour = useBaseUrl('/media/methodsmith-tour.mp4');
@@ -82,29 +87,29 @@ export default function Home() {
   return (
     <Layout
       title="Rigorous methods, from question to paper"
-      description="Methodsmith is a plugin for Claude Code and Codex for rigorous research methods: clinical statistics, Python and ML papers, and meta-analysis.">
+      description="Methodsmith brings clinical statistics, machine learning, and meta-analysis workflows to Claude Code, Codex, and Factory Droid.">
       <main>
         <header className="ms-hero container">
           <div className="ms-hero__text">
             <Heading as="h1">Rigorous methods, from question to paper.</Heading>
             <p className="ms-hero__lead">
-              Give your coding agent the habits of a careful methods team.
-              Plan the analysis, review the methods, and trace the results
-              in R or Python. You keep the scientific decisions.
+              Plan analyses, review methods, and trace results to R or Python.
+              Your team approves the plan and signs off on the findings.
             </p>
             <p className="ms-hero__scope">
-              A research plugin for Claude Code and Codex, with workflows
-              for clinical statistics, machine learning and meta-analysis.
+              A research plugin for{' '}
+              <Link to="/docs/setup#claude-code">Claude Code</Link>,{' '}
+              <Link to="/docs/setup#codex">Codex</Link>, and{' '}
+              <Link to="/docs/setup#factory-droid">Factory Droid</Link>.
             </p>
             <div className="ms-actions">
-              <Link className="ms-button ms-button--primary" to="/docs/setup">
+              <Link className="ms-button ms-button--primary" to="/docs/setup#choose-your-install-route">
                 Set up Methodsmith
               </Link>
-              <Link className="ms-button ms-button--quiet" to="#demo">
-                See an example
+              <Link className="ms-button ms-button--quiet" to="#decide">
+                See the workflow
               </Link>
             </div>
-            <p className="ms-hero__note">Open source. MIT licensed. Your team stays accountable.</p>
           </div>
           <figure className="ms-terminal" aria-label="Getting started in Claude Code">
             <figcaption>
@@ -134,42 +139,16 @@ export default function Home() {
           </figure>
         </header>
 
-        <div className="ms-inventory container" aria-label="Included in Methodsmith">
-          <p>75 skills, 53 specialist agents, 50 reporting standards.</p>
-          <Link href="https://github.com/sajor2000/methodsmith/blob/main/plugins/methodsmith/README.md#skills">
-            Browse the full toolkit
-          </Link>
+        <div className="ms-inventory">
+          <div className="container ms-inventory__content">
+            <ul role="list" aria-label="Included in Methodsmith">
+              <li>{skillCount} skills</li>
+              <li>53 specialist agents</li>
+              <li>50 reporting standards</li>
+            </ul>
+            <Link href={`${TOOLKIT_URL}#skills`}>Browse all skills and agents</Link>
+          </div>
         </div>
-
-        <section className="ms-section container" aria-labelledby="tour">
-          <Heading as="h2" id="tour">
-            Watch the 90-second tour
-          </Heading>
-          <p className="ms-section__lead">
-            A researcher&apos;s questions, one scene each: which reporting
-            guideline applies, where to start the literature, how to sharpen the
-            question, the analysis plan, data checks in R or Python, figures and
-            tables, and the first Results draft. You make every call.
-          </p>
-          <figure className="ms-figure">
-            <video
-              controls
-              playsInline
-              preload="none"
-              poster={tourPoster}
-              width="1920"
-              height="1080"
-              aria-describedby="tour-caption">
-              <source src={tour} type="video/mp4" />
-              <a href={tour}>Download the tour video (MP4)</a>.
-            </video>
-            <figcaption id="tour-caption">
-              Silent, scripted illustration on synthetic data. Screens are
-              mock-ups of the formats the skills define, not a recording of a
-              live run.
-            </figcaption>
-          </figure>
-        </section>
 
         <section className="ms-section container" aria-labelledby="decide">
           <Heading as="h2" id="decide">
@@ -201,7 +180,70 @@ export default function Home() {
               </li>
             ))}
           </ol>
-          <p className="ms-loop__return">Validated lessons feed the next plan. Every study compounds.</p>
+          <p className="ms-loop__return">Validated lessons feed the next study’s plan.</p>
+          <p className="ms-study-record">
+            Use <code>/method-study</code> to track artifacts and hand off a study,
+            and <code>/method-revision</code> to link reviewer comments to analysis
+            changes across rounds.{' '}
+            <Link to="/docs/setup#collaborative-study-records-and-peer-review">
+              Read about these workflows and their validation status
+            </Link>.
+          </p>
+        </section>
+
+        <section className="ms-section container" aria-labelledby="audiences">
+          <Heading as="h2" id="audiences">
+            Find skills for your study
+          </Heading>
+          <p className="ms-section__lead">
+            Example skills for clinical statistics, machine learning, and meta-analysis.
+          </p>
+          <div className="ms-audiences">
+            {AUDIENCES.map(({title, lead, commands}) => (
+              <div key={title}>
+                <Heading as="h3">{title}</Heading>
+                <p>{lead}</p>
+                <ul className="ms-commands">
+                  {commands.map(([command, what]) => (
+                    <li key={command}>
+                      <code>{command}</code>
+                      <span>{what}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="ms-section container" aria-labelledby="tour">
+          <Heading as="h2" id="tour">
+            Watch the 90-second tour
+          </Heading>
+          <p className="ms-section__lead">
+            A researcher&apos;s questions, one scene each: which reporting
+            guideline applies, where to start the literature, how to sharpen the
+            question, the analysis plan, data checks in R or Python, figures and
+            tables, and the first Results draft. You make every call.
+          </p>
+          <figure className="ms-figure">
+            <video
+              controls
+              playsInline
+              preload="none"
+              poster={tourPoster}
+              width="1920"
+              height="1080"
+              aria-describedby="tour-caption">
+              <source src={tour} type="video/mp4" />
+              <a href={tour}>Download the tour video (MP4)</a>.
+            </video>
+            <figcaption id="tour-caption">
+              Silent, scripted illustration on synthetic data. Screens are
+              mock-ups of the formats the skills define, not a recording of a
+              live run.
+            </figcaption>
+          </figure>
         </section>
 
         <section className="ms-section container" aria-labelledby="demo">
@@ -232,31 +274,6 @@ export default function Home() {
           </p>
         </section>
 
-        <section className="ms-section container" aria-labelledby="audiences">
-          <Heading as="h2" id="audiences">
-            Built for three kinds of study
-          </Heading>
-          <p className="ms-section__lead">
-            75 skills in total. These are the ones each kind of study reaches for first.
-          </p>
-          <div className="ms-audiences">
-            {AUDIENCES.map(({title, lead, commands}) => (
-              <div key={title}>
-                <Heading as="h3">{title}</Heading>
-                <p>{lead}</p>
-                <ul className="ms-commands">
-                  {commands.map(([command, what]) => (
-                    <li key={command}>
-                      <code>{command}</code>
-                      <span>{what}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-
         <section className="ms-section container" aria-labelledby="trust">
           <Heading as="h2" id="trust">
             Why you can check its work
@@ -283,8 +300,7 @@ export default function Home() {
             The skill map
           </Heading>
           <p className="ms-section__lead">
-            Thirty of the 75 skills, in the order a study meets them, with the
-            guardrails that apply at every step.
+            Thirty selected skills across six stages, from framing the question to reviewing the results.
           </p>
           <details className="ms-disclosure">
             <summary>View the study lifecycle map</summary>
@@ -303,12 +319,11 @@ export default function Home() {
             Install once, set up each project
           </Heading>
           <p className="ms-section__lead">
-            Start with Claude Code or Codex. The setup guide also covers Pi,
-            OpenCode, Gemini CLI, Kiro, Qwen Code and approved offline installs.
-            Then open your study folder and run setup for that project.
+            Choose your coding agent and install route. Then open your study
+            folder and run <code>method-setup</code> to configure the project.
           </p>
           <div className="ms-actions">
-            <Link className="ms-button ms-button--primary" to="/docs/setup">
+            <Link className="ms-button ms-button--primary" to="/docs/setup#choose-your-install-route">
               Choose your install route
             </Link>
             <Link className="ms-button ms-button--quiet" href="https://github.com/sajor2000/methodsmith">
