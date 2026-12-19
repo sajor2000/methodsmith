@@ -38,9 +38,11 @@ function shutdownWorker() {
 export function registerBoundaryCleanup() {
   afterAll(() => {
     shutdownWorker()
+    const failed: string[] = []
     for (const dir of tempRoots.splice(0)) {
-      try { rmSync(dir, { recursive: true, force: true }) } catch {}
+      try { rmSync(dir, { recursive: true, force: true }) } catch { failed.push(dir) }
     }
+    if (failed.length > 0) throw new Error(`could not remove temp roots: ${failed.join(", ")}`)
   })
 }
 
