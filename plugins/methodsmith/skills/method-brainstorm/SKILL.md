@@ -116,7 +116,7 @@ If nothing obvious appears, say so and continue.
 
 **Slack context** (opt-in, Standard and Deep; never auto-dispatch):
 
-- Tools available + user asked: dispatch `method-slack-researcher` with a topic summary alongside 1.1 and fold findings into context.
+- Tools available + user asked: dispatch `method-slack-researcher` (fresh context window, not a fork of this conversation) with a topic summary alongside 1.1 and fold findings into context.
 - Tools available + not asked: "Slack tools detected. Ask me to search Slack for organizational context at any point, or include it in your next prompt."
 - No tools + asked: "Slack context was requested but no Slack tools are available. Install and authenticate the Slack plugin to enable organizational context search."
 

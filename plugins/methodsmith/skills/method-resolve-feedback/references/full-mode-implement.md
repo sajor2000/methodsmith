@@ -12,6 +12,8 @@ Previously-resolved threads (from `cross_invocation.resolved_threads`) participa
 
 ### Individual dispatch (default)
 
+Start every agent dispatched here, individual or cluster, with a fresh context window, not a fork of this conversation.
+
 **For review threads** (`review_threads`): Spawn a `method-pr-comment-resolver` agent for each new thread that is NOT already assigned to a cluster from step 3. Clustered threads are handled by cluster dispatch below -- do not dispatch them individually.
 
 Each agent receives:

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Clean Branches"
+  short_description: "Delete local branches whose upstream is gone."
+  default_prompt: "Use $method-clean-branches to prune local branches whose upstream is gone."
+policy:
+  allow_implicit_invocation: false

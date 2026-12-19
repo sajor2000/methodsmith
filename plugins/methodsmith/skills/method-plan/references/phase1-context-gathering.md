@@ -49,6 +49,8 @@ Prepare a concise planning context summary (a paragraph or two) to pass as input
 - If an origin document exists, summarize the problem frame, requirements, and key decisions from that document.
 - Otherwise use the feature description directly.
 
+Start every Phase 1 agent (local, Slack, external, flow analysis) with a fresh context window, not a fork of this conversation; the planning context summary is what they get.
+
 Run these agents in parallel:
 
 - Task method-repo-research-analyst(Scope: technology, architecture, patterns. {planning context summary})

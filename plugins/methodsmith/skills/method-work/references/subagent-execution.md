@@ -13,13 +13,19 @@ Load this when Phase 1 Step 4 chose **Serial subagents** or **Parallel subagents
 
 ## Dispatch payload
 
-Use the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi). For each unit, give the subagent:
+Use the platform's subagent primitive (`Agent`/`Task` in Claude Code, `spawn_agent` in Codex, `subagent` in Pi). Start each sub-agent with a fresh context window, not a fork of this conversation. For each unit, give the subagent:
 
 - The full plan file path (for overall context)
 - The unit's Goal, Files, Approach, Execution note, Patterns, Test scenarios, and Verification
 - Any resolved deferred questions relevant to that unit
+- Any TDD, test-first, or characterization-first request the user made in this session, quoted verbatim, with the instruction to write the failing test or characterization before implementation (the subagent cannot see the conversation)
 - Instruction to check whether the unit's test scenarios cover all applicable categories (happy paths, edge cases, error paths, integration) and supplement gaps before writing tests
 - For analytical units, the fail-loud, real-data, and Data QA rules from `SKILL.md`
+- The resolved sensitive-data boundary from `references/phi-environment.md`, stated in the prompt because the subagent cannot see the gate decision and the guard hook does not run on every platform:
+  - Every mode: never commit patient-level data to Git, issues, or public exports.
+  - `approved` or `no-sensitive-data`: `PHI authorization: confirmed`.
+  - Otherwise: `PHI authorization: not confirmed`, plus the full text of that reference's "Schema-only mode" section pasted into the prompt (it covers method-safe-run, the aggregate-table rules, and printing tables only through method-aggregate-read), plus the absolute path of each runner the guard's deny message has supplied. Each operation needs only its own runner: without the method-safe-run path the subagent must not run a data-reading script, and without the method-aggregate-read path it must not print a result table. Tell it to report the unit as blocked, with the command it could not run, when an operation it needs has no runner path or needs value-level inspection.
+- When the CLIF profile is active, the full text of `references/clif-guardrails.md` and the resolved approval state (the `POC: @<handle> approved` line, or "no POC approval"), so the subagent keeps protected paths read-only and follows the format and output rules
 - A request to return the evidence fields the Return-to-Caller envelope needs (behavior changed, tests inspected/added/changed, red failure or characterization observed, commands and results, exception reason)
 
 **Permission mode:** omit the `mode` parameter so the user's configured permission settings apply. Do not pass `mode: "auto"`.
@@ -39,11 +45,12 @@ With worktree isolation active, omit these constraints — subagents may stage, 
 
 ## After each subagent completes (serial mode)
 
-1. Review the subagent's diff — verify changes match the unit's scope and `Files:` list
-2. Run the relevant test suite to confirm the tree is healthy
-3. If tests fail, diagnose and fix before proceeding — do not dispatch dependent units on a broken tree
-4. Update the task list (do not edit the plan body — progress is carried by the commit)
-5. Dispatch the next unit
+1. If the subagent reported the unit as blocked, keep the unit incomplete even when existing tests pass, and do not dispatch units that depend on it until the blocker is resolved. Resolve it in the main agent (interactive: hand the user the command; headless: return `status: blocked` with the command), then re-dispatch the unit. Independent units may continue. The same rule applies after a parallel batch.
+2. Review the subagent's diff — verify changes match the unit's scope and `Files:` list
+3. Run the relevant test suite to confirm the tree is healthy
+4. If tests fail, diagnose and fix before proceeding — do not dispatch dependent units on a broken tree
+5. Update the task list (do not edit the plan body — progress is carried by the commit)
+6. Dispatch the next unit
 
 ## After a parallel batch (worktree-isolated mode)
 

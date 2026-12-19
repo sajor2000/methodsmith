@@ -1,0 +1,6 @@
+interface:
+  display_name: "Update"
+  short_description: "Check for methodsmith updates and print update commands."
+  default_prompt: "Use $method-update to check whether methodsmith is current."
+policy:
+  allow_implicit_invocation: false

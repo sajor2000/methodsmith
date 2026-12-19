@@ -18,7 +18,7 @@ Supplements repo-root `AGENTS.md`.
 ### Frontmatter
 - `name:` matches directory name (`^[a-z0-9-]+$`).
 - `description:` states **what** it does and **when** to use it, <= 1024 chars, quoted if containing colons, and free of raw HTML-like `<tag>` tokens (backtick-wrap instead). Enforced by `tests/frontmatter.test.ts`.
-- Set `disable-model-invocation: true` for user-only slash commands that agents or other skills must not auto-invoke (keeps always-loaded context lean).
+- Set `disable-model-invocation: true` for user-only slash commands that agents or other skills must not auto-invoke (keeps always-loaded context lean). Pair it with `policy.allow_implicit_invocation: false` in the skill's `agents/openai.yaml` (Codex ignores the frontmatter key) and register the skill in `tests/user-invocation-skills.test.ts`.
 
 ### Self-Contained File & Reference Inclusion
 - Reference only files inside the skill's own directory tree (`references/`, `assets/`, `scripts/`). Never use `../other-skill/...` or absolute paths — skills execute from the user's CWD and converters copy each skill independently.
@@ -38,7 +38,7 @@ Supplements repo-root `AGENTS.md`.
 - **Cross-platform references:** Inside pass-through `SKILL.md` files, prefer semantic wording ("load the `method-doc-review` skill") for skill cross-references; reserve `/method-*` for user-facing commands.
 - **User questions:** Use the platform's blocking question tool (`AskUserQuestion` in Claude Code — load via `ToolSearch` `select:AskUserQuestion` if deferred — `request_user_input` in Codex, `AskUser` in Droid, `question` in OpenCode, `ask_user` in Gemini and Pi via `pi-ask-user`) with a numbered-list chat fallback. Keep <= 4 self-contained, user-intent, consistent-voice, third-person ("the agent") options with front-loaded distinguishing words and explicit artifact targets (no "still working" no-op options; teach first-time mechanics in the stem; use a numbered list only for 5+ irreducible options); keep matching routing blocks verbatim when renaming labels.
 - **Task tracking:** Describe intent and name `TaskCreate`/`TaskUpdate`/`TaskList` (Claude Code) and `update_plan` (Codex); never reference `TodoWrite`/`TodoRead`.
-- **Sub-agents:** Name `Agent`/`Task` (Claude Code), `spawn_agent` (Codex), `subagent` (Pi via `pi-subagents`), preferring parallel dispatch with sequential fallback and plugin `method-*` agents over platform built-ins. Pass file paths over contents (except small <50-line schemas). Omit `mode` unless a specific mode (e.g., `plan`) is required.
+- **Sub-agents:** Name `Agent`/`Task` (Claude Code), `spawn_agent` (Codex), `subagent` (Pi via `pi-subagents`), preferring parallel dispatch with sequential fallback and plugin `method-*` agents over platform built-ins. Pass file paths over contents (except small <50-line schemas). Omit `mode` unless a specific mode (e.g., `plan`) is required. In the file that owns each dispatch instruction (`SKILL.md` or the reference it points to), say to start the sub-agent with a fresh context window, not a fork: some harnesses (Codex) fork the parent conversation by default, and a fork inherits the context the sub-agent was meant to escape. Register that file in `tests/subagent-fresh-context.test.ts`.
 - **Local config (`.methodsmith/config.local.yaml`):** Pre-resolve only repo root via `!` (`git rev-parse --show-toplevel`), read with the native file-read tool, fall back to the main checkout in linked worktrees, and use defaults when absent.
 
 ## Adding or Changing Components

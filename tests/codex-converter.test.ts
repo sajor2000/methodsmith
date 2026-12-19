@@ -2,7 +2,7 @@ import { describe, expect, spyOn, test } from "bun:test"
 import { promises as fs } from "fs"
 import os from "os"
 import path from "path"
-import { convertClaudeToCodex } from "../src/converters/claude-to-codex"
+import { convertClaudeToCodex, hasCodexImplicitInvocationOptOut } from "../src/converters/claude-to-codex"
 import { parseFrontmatter } from "../src/utils/frontmatter"
 import type { ClaudePlugin } from "../src/types/claude"
 
@@ -105,6 +105,59 @@ describe("convertClaudeToCodex", () => {
     )
 
     warnSpy.mockRestore()
+  })
+
+  test("agents-only: no warning when a manual-only skill ships the Codex opt-out", async () => {
+    const skillDir = await fs.mkdtemp(path.join(os.tmpdir(), "method-codex-optout-"))
+    await fs.mkdir(path.join(skillDir, "agents"))
+    await fs.writeFile(
+      path.join(skillDir, "agents", "openai.yaml"),
+      "policy:\n  allow_implicit_invocation: false # manual only\n",
+    )
+    const warnSpy = spyOn(console, "warn").mockImplementation(() => { })
+
+    convertClaudeToCodex(
+      {
+        ...fixturePlugin,
+        skills: [
+          {
+            name: "manual-only-skill",
+            description: "Manual only",
+            sourceDir: skillDir,
+            skillPath: path.join(skillDir, "SKILL.md"),
+            disableModelInvocation: true,
+          },
+        ],
+      },
+      { agentMode: "subagent", inferTemperature: false, permissions: "none" },
+    )
+
+    expect(warnSpy).not.toHaveBeenCalled()
+
+    warnSpy.mockRestore()
+    await fs.rm(skillDir, { recursive: true, force: true })
+  })
+
+  test("hasCodexImplicitInvocationOptOut reads only a top-level policy key set to false", async () => {
+    const cases: Array<[string, boolean]> = [
+      ["policy:\n  allow_implicit_invocation: false\n", true],
+      ["interface:\n  display_name: X\npolicy:\n  allow_implicit_invocation: false", true],
+      ["policy: { allow_implicit_invocation: false }\n", true],
+      ["policy:\r\n  allow_implicit_invocation: false\r\n", true],
+      ["policy:\n  allow_implicit_invocation: true\n", false],
+      ["policy:\n  sub:\n    allow_implicit_invocation: false\n", false],
+      ["policy:\n  allow_implicit_invocation: \"false\"\n", false],
+      ["interface:\n  display_name: X\n", false],
+      ["policy: [unclosed\n", false],
+    ]
+    for (const [yaml, expected] of cases) {
+      const skillDir = await fs.mkdtemp(path.join(os.tmpdir(), "method-codex-optout-"))
+      await fs.mkdir(path.join(skillDir, "agents"))
+      await fs.writeFile(path.join(skillDir, "agents", "openai.yaml"), yaml)
+      expect({ yaml, optOut: hasCodexImplicitInvocationOptOut(skillDir) }).toEqual({ yaml, optOut: expected })
+      await fs.rm(skillDir, { recursive: true, force: true })
+    }
+    expect(hasCodexImplicitInvocationOptOut(path.join(os.tmpdir(), "method-codex-optout-missing"))).toBe(false)
   })
 
   test("agents-only: no manual-invocation warning when no skill disables model invocation", () => {

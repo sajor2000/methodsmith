@@ -14,7 +14,7 @@ Phase 1 agents depend on user-supplied substance here.
 
 ## Phase 1 elsewhere dispatch (parallel, foreground)
 
-1. **User-context synthesis** — general-purpose sub-agent on the cheapest capable model. Read the Phase 0.4 intake plus rich-prompt material and return a summary mirroring the codebase-scan shape: topic shape, stated constraints, user-named pain points, opportunity hooks.
+1. **User-context synthesis** — general-purpose sub-agent on the cheapest capable model. It starts with a fresh context window and cannot see this conversation, so paste the user's brief, the Phase 0.4 intake answers, and any rich-prompt material (pasted text, draft, URLs or file paths to read) into its prompt. It reads that material and returns a summary mirroring the codebase-scan shape: topic shape, stated constraints, user-named pain points, opportunity hooks.
 2. **Learnings search** — elsewhere-software only: dispatch `method-learnings-researcher` with the topic summary. Skip by default for elsewhere-non-software; engineering patterns in `docs/solutions/` rarely transfer and pollute generation.
 3. **Web research** — as in `SKILL.md` Phase 1.
 
