@@ -38,6 +38,7 @@ export const EXCLUDED_PATHS: RegExp[] = [
   /^tests\/rebrand\.test\.ts$/,
   // Seeds pre-rebrand installs; resolves current plugin paths through rewritePath.
   /^tests\/legacy-cleanup\.test\.ts$/,
+  /^tests\/migration-docs\.test\.ts$/,
   /^src\/data\/shipped-description-fingerprints\.json$/,
   /(^|\/)bun\.lock$/,
 ]

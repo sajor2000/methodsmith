@@ -129,7 +129,7 @@ PHASES = (
 
 GUARDRAILS = (
     ("ICH E9(R1)", "estimands in every SAP"),
-    ("49", "reporting checklists"),
+    ("50", "reporting checklists"),
     ("53", "specialist reviewers"),
     ("PHI-safe", "aggregate-only outputs"),
 )

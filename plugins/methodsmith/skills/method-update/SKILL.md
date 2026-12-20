@@ -1,6 +1,6 @@
 ---
 name: method-update
-description: "Checks whether methodsmith is current and prints update commands for each supported harness, including ce-datascience migration. Use when asked how to update or migrate." # rebrand:keep
+description: "Checks whether methodsmith is current and prints update commands for each supported harness, including migration from pre-5.0 installs. Use when asked how to update or migrate."
 disable-model-invocation: true
 ---
 
@@ -22,10 +22,8 @@ replacing it.
 
 ## 0. Check for an install from before 5.0
 
-<!-- rebrand:keep-start -->
-Methodsmith was named ce-datascience before 5.0, and its commands started with
-`ce-`. Run the read-only detector first:
-<!-- rebrand:keep-end -->
+Pre-5.0 installs used a different plugin id and `ce-*` commands. <!-- rebrand:keep -->
+Run the read-only detector first:
 
 ```bash
 SKILL_DIR="<absolute path of the directory containing this SKILL.md>";

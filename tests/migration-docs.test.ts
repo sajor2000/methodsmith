@@ -33,14 +33,12 @@ describe("Methodsmith docs", () => {
   })
 
   for (const doc of migrationDocs) {
-    test(`${doc} has the migration guide with a per-harness switch and the full command table`, () => {
+    test(`${doc} has the pre-5.0 upgrade guide and the full renamed-command table`, () => {
       const text = read(doc)
-      expect(text).toMatch(/^#{2,3} Moving from ce-datascience$/m) // rebrand:keep
-      expect(text).toContain("claude plugin marketplace add sajor2000/methodsmith")
-      expect(text).toContain("claude plugin install methodsmith@methodsmith")
-      expect(text).toContain("bunx github:sajor2000/methodsmith install methodsmith --to opencode")
-      expect(text).toContain("codex plugin marketplace add sajor2000/methodsmith")
-      expect(text).toContain("mv .ce-datascience .methodsmith") // rebrand:keep
+      expect(text).toMatch(/^#{2,3} Upgrading from before Methodsmith 5\.0$/m)
+      expect(text).toContain("detect-pre-rename-install.sh")
+      const retiredProductSlug = ["ce-", "datascience"].join("")
+      expect(text.toLowerCase()).not.toContain(retiredProductSlug)
       expect(text).toContain(renamedCommandsTable())
     })
   }
@@ -48,6 +46,20 @@ describe("Methodsmith docs", () => {
   for (const doc of docs) {
     test(`${doc} credits Every's Compound Engineering`, () => {
       expect(read(doc)).toMatch(/Compound Engineering[\s\S]{0,200}Every|Every[\s\S]{0,200}Compound Engineering/)
+    })
+  }
+
+  const brandingSurfaces = [
+    "README.md",
+    "plugins/methodsmith/README.md",
+    "website/src/pages/index.js",
+    "docs/setup.md",
+  ]
+
+  for (const surface of brandingSurfaces) {
+    test(`${surface} does not mention the retired pre-5.0 product slug`, () => {
+      const retiredProductSlug = ["ce-", "datascience"].join("")
+      expect(read(surface).toLowerCase()).not.toContain(retiredProductSlug)
     })
   }
 })

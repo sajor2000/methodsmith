@@ -9,7 +9,7 @@ and meta-analysis. Your team keeps scientific judgment and responsibility for
 the results.
 
 **75 skills · 53 specialist agents · 50 reporting standards.** Works with Claude
-Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
+Code, Codex, Cursor, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
 > supports research workflows and is not intended to diagnose, treat, cure,
@@ -18,7 +18,7 @@ Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 > statistical, ethics, or institutional review.
 
 [Read the full setup guide](https://sajor2000.github.io/methodsmith/docs/setup) ·
-[Upgrade from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) <!-- rebrand:keep -->
+[Upgrade from before 5.0](https://sajor2000.github.io/methodsmith/docs/setup#upgrading-from-before-methodsmith-50)
 
 From a terminal with Claude Code 2.1.292 or later:
 
@@ -56,7 +56,7 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Editable Word citations (Zotero Desktop + Word plugin) | [Zotero setup for editable Word citations](https://sajor2000.github.io/methodsmith/docs/setup#zotero-setup-for-editable-word-citations) |
 | How your data is protected, and what external tools receive | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) |
 | Updating without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) and [Your own skills are safe](https://sajor2000.github.io/methodsmith/docs/setup#your-own-skills-are-safe) |
-| Moving from `ce-datascience` | [Moving from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) <!-- rebrand:keep --> |
+| Upgrading from before 5.0 | [Upgrading from before Methodsmith 5.0](https://sajor2000.github.io/methodsmith/docs/setup#upgrading-from-before-methodsmith-50) |
 | Something is not working | [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
 
 Editable Word citations via `/method-citations` require Zotero Desktop, the
@@ -76,7 +76,7 @@ Publication workflows use shared artifact registries and publication profiles so
 
 ## Platform Support
 
-The plugin is authored once and distributed across Claude Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
+The plugin is authored once and distributed across Claude Code, Codex, Cursor, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 - Claude Code loads the plugin directly from `plugins/methodsmith`.
 - Claude Code plugin commands and skills are namespaced as `/methodsmith:method-*`; install optional local aliases for bare `/method-*` demo UX.

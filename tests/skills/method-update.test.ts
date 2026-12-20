@@ -267,7 +267,7 @@ describe("method-update migration from the pre-5.0 name", () => {
         cwd: home,
         env: { PATH: process.env.PATH ?? "", HOME: home },
       })
-      expect(out).toMatch(/^No \S+ install found\. Nothing to migrate\.$/m)
+      expect(out).toBe("No pre-5.0 plugin install found. Nothing to migrate.\n")
     } finally {
       rmSync(home, { recursive: true, force: true })
     }

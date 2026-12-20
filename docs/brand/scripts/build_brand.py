@@ -280,7 +280,7 @@ def loop_strip(x0, x1, y, theme, bg, label_size=17, cmd_size=19):
     return "".join(out)
 
 
-PLUGIN_LINE = "A plugin for Claude Code and Codex"
+PLUGIN_LINE = "A plugin for Claude Code, Codex, Cursor, and Factory Droid"
 
 
 def hero(theme):
@@ -306,8 +306,8 @@ def hero(theme):
     body.append(loop_strip(250, W - 250, 408, theme, bg))
     desc = (
         "Methodsmith hallmark. Rigorous methods for statistics, machine learning, and meta-analysis, "
-        "from question to paper. Every study compounds. A plugin for Claude Code and Codex. "
-        "The loop: plan, work, review, compound, with an arrow returning from compound to plan."
+        "from question to paper. Every study compounds. A plugin for Claude Code, Codex, Cursor, and Factory Droid. "
+        "The loop: /method-plan, /method-work, /method-review, /method-compound, with learnings feeding the next plan."
     )
     return svg(W, H, "".join(body), "Methodsmith", desc, background=bg)
 
@@ -323,13 +323,13 @@ def social_card():
     body.append(text(SANS, "and meta-analysis, from question to paper. Every study compounds.", 30, 84, 310, NIGHT_MUTED))
     body.append(loop_strip(176, W - 176, 410, "dark", NIGHT, label_size=15, cmd_size=17))
     skills, agents, checklists = inventory()
-    facts = f"{skills} skills  ·  {agents} specialist reviewers  ·  {checklists} EQUATOR checklists  ·  PHI guard"
+    facts = f"{skills} skills  ·  {agents} specialist agents  ·  {checklists} reporting standards  ·  PHI guard"
     body.append(f'<line x1="84" y1="560" x2="{W - 84}" y2="560" stroke="{NIGHT_RULE}" stroke-width="1.5"/>')
     body.append(text(SANS, facts, 20, 84, 600, NIGHT_MUTED))
     body.append(text(MONO, "github.com/sajor2000/methodsmith", 18, W - 84, 600, NIGHT_TEXT, anchor="end"))
     desc = (
-        f"Methodsmith, a plugin for Claude Code and Codex: plan, work, review, compound. "
-        f"{skills} skills, {agents} reviewers, {checklists} EQUATOR checklists, PHI guard."
+        f"Methodsmith, a plugin for Claude Code, Codex, Cursor, and Factory Droid: plan, work, review, compound. "
+        f"{skills} skills, {agents} specialist agents, {checklists} reporting standards, PHI guard."
     )
     return svg(W, H, "".join(body), "Methodsmith", desc, background=NIGHT)
 

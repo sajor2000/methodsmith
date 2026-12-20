@@ -5,7 +5,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="website/static/brand/hero-dark.svg">
-  <img src="website/static/brand/hero-light.svg" width="100%" alt="The Methodsmith hallmark. Rigorous methods for statistics, machine learning, and meta-analysis, from question to paper. Every study compounds. A plugin for Claude Code, Codex, and Factory Droid. The loop: /method-plan, /method-work, /method-review, /method-compound, with learnings feeding the next plan.">
+  <img src="website/static/brand/hero-light.svg" width="100%" alt="The Methodsmith hallmark. Rigorous methods for statistics, machine learning, and meta-analysis, from question to paper. Every study compounds. A plugin for Claude Code, Codex, Cursor, and Factory Droid. The loop: /method-plan, /method-work, /method-review, /method-compound, with learnings feeding the next plan.">
 </picture>
 
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsajor2000%2Fmethodsmith%2Fmain%2Fplugins%2Fmethodsmith%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=1B1F27)](https://github.com/sajor2000/methodsmith/releases)
@@ -15,7 +15,7 @@
 
 </div>
 
-**Methodsmith** is a plugin for Claude Code, Codex, and Factory Droid that brings <!-- rebrand:keep -->
+**Methodsmith** is a plugin for Claude Code, Codex, Cursor, and Factory Droid that brings <!-- rebrand:keep -->
 the habits of a careful methods team to your coding agent. It plans the analysis
 before it runs, reviews it before anyone reads the results, and records what each
 study taught you, so the next one starts ahead. Clinical statistics, Python and ML
@@ -80,6 +80,7 @@ the work; it does not make the scientific decisions for you. See the
 | **Claude Code**, inside a running session (2.1.275+) | `/plugin install methodsmith --marketplace sajor2000/methodsmith` |
 | **Codex** | `git clone https://github.com/sajor2000/methodsmith.git ~/methodsmith` then `bash ~/methodsmith/install.sh codex` |
 | **Factory Droid** | `droid plugin marketplace add sajor2000/methodsmith` then `droid plugin install methodsmith@methodsmith --scope user` |
+| **Cursor** | [Cursor marketplace install](https://sajor2000.github.io/methodsmith/docs/setup#cursor-and-copilot) (`.cursor-plugin/marketplace.json`) |
 | **Pi** | [Pi](https://sajor2000.github.io/methodsmith/docs/setup#pi) |
 | **Gemini CLI, OpenCode, Kiro, Qwen Code** | [Pick your agent](https://sajor2000.github.io/methodsmith/docs/setup#6-pick-your-agent) |
 | **Locked-down or offline laptop** | [Locked-down laptop or team demo](https://sajor2000.github.io/methodsmith/docs/setup#locked-down-laptop-or-team-demo) |
@@ -174,7 +175,7 @@ README reviewed for that project.
 | SAP with estimands | Yes | Not stated in reviewed README | Not stated in reviewed README | Power only | Analysis plan; estimands not stated |
 | Reporting checklists | 50, item IDs, newest version only | Not stated in reviewed README | Not stated in reviewed README | Writing aids | 49 stated (guidelines and risk-of-bias tools) |
 | PHI guard hook | Claude Code only; requires Python | Not stated in reviewed README | Not stated in reviewed README | Not stated in reviewed README | De-identification skill; no hook described |
-| Hosts | Claude Code, Codex, Pi, more | 14 hosts | 16 hosts | Many | Claude Code, Codex, Cursor, Copilot |
+| Hosts | Claude Code, Codex, Cursor, Pi, and more | 14 hosts | 16 hosts | Many | Claude Code, Codex, Cursor, Copilot |
 
 “Not stated in reviewed README” means the source did not document that feature;
 it does not establish that the project lacks it. This is a comparison of
@@ -211,7 +212,7 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Optional research add-ons and editable Word citations (PubMed MCP, Paperclip, Zotero) | [Optional research add-ons](https://sajor2000.github.io/methodsmith/docs/setup#8-optional-research-add-ons) and [Zotero setup for editable Word citations](https://sajor2000.github.io/methodsmith/docs/setup#zotero-setup-for-editable-word-citations) |
 | How your data is protected, and its limits | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) and [What external tools receive](https://sajor2000.github.io/methodsmith/docs/setup#what-external-tools-receive) |
 | Updating without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) and [Your own skills are safe](https://sajor2000.github.io/methodsmith/docs/setup#your-own-skills-are-safe) |
-| Moving from `ce-datascience` | [Moving from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) | <!-- rebrand:keep -->
+| Upgrading from before 5.0 | [Upgrading from before Methodsmith 5.0](https://sajor2000.github.io/methodsmith/docs/setup#upgrading-from-before-methodsmith-50) |
 | Something is not working | [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
 
 For editable Word citations, `/method-citations` requires Zotero Desktop (open
@@ -315,7 +316,7 @@ and [What external tools receive](https://sajor2000.github.io/methodsmith/docs/s
 **R or Python?** Either. Setup detects the language, notebook format and data
 layer from the project and only asks about what it cannot infer.
 
-**Which agents does it run on?** Claude Code, Codex, and Factory Droid natively,
+**Which agents does it run on?** Claude Code, Codex, Cursor, and Factory Droid natively,
 Pi through a generated install, and others through the converter CLI. See
 [Pick your agent](https://sajor2000.github.io/methodsmith/docs/setup#6-pick-your-agent).
 
