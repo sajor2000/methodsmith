@@ -2,9 +2,9 @@
 
 Methodsmith is a plugin for Claude Code, Codex, and Factory Droid. This guide is the fastest
 path from a fresh machine to a working `methodsmith` install. Use Bash on macOS,
-Linux, WSL, or Git Bash. Use PowerShell on native Windows. Upgrading from
-ce-datascience (the plugin's name before 5.0)? See <!-- rebrand:keep -->
-[Moving from ce-datascience](#moving-from-ce-datascience). <!-- rebrand:keep -->
+Linux, WSL, or Git Bash. Use PowerShell on native Windows. Upgrading from a
+pre-5.0 install? See
+[Upgrading from before Methodsmith 5.0](#upgrading-from-before-methodsmith-50).
 
 Methodsmith builds on [Every](https://every.to)'s
 [Compound Engineering](https://github.com/EveryInc/compound-engineering-plugin)
@@ -254,45 +254,30 @@ unless you also set `FORCE_AUTOUPDATE_PLUGINS=1`.
 Not sure which command applies? Run the `method-update` skill (`/method-update` in
 Claude Code). It prints the exact command for the agent you are in.
 
-<!-- rebrand:keep-start migration-guide -->
-### Moving from ce-datascience
+### Upgrading from before Methodsmith 5.0
 
-Methodsmith is the same plugin as ce-datascience, renamed in 5.0. Every
-command and agent now starts with `method-` instead of `ce-`. A few names are
-also shorter, for example `/ce-statistical-analysis-plan` is now `/method-sap`.
+Methodsmith 5.0 renamed every shipped skill and agent to the `method-` prefix
+(for example `/ce-statistical-analysis-plan` is now `/method-sap`). The
+plan -> work -> review -> compound loop and your own skills are unchanged.
 
-**What stays the same:** your own skills and the plan -> work -> review ->
-compound loop.
+**Project state folder:** configuration now lives under `.methodsmith/`. If the
+project still has the pre-5.0 state folder, `/method-update` prints the exact
+`mv` command for this repository. Until that folder is moved, the boundary guard
+treats the project as schema-only. The folder holds PHI-boundary settings in
+`config.local.yaml`; Methodsmith does not read configuration from the retired
+folder after 5.0.
 
-**Move each project's state folder:** the per-project folder is now
-`.methodsmith/`. In every project that has a `.ce-datascience/` folder, run
-`mv .ce-datascience .methodsmith` (`/method-update` prints this command
-for the current project). The folder holds the PHI-boundary settings in `config.local.yaml`, so
-until it is moved the boundary guard treats the project as schema-only and
-says why. It never takes the mode from the old folder; it reads that folder
-only for settings that tighten the boundary (data root, identifier index, run
-outputs).
+**Plugin files:** the first Methodsmith install moves replaced plugin files into
+a `backups/` folder beside the new install. Nothing is deleted, and files you
+created are not touched.
 
-**What the switch does:** the first Methodsmith install moves the old plugin's
-files to a `backups/` folder next to the new install. Nothing is deleted, and
-files you created are not touched.
-
-To see what is installed on your machine, run `/method-update` after
-installing Methodsmith, or run the same read-only checker from a checkout. It
-prints exactly the commands below for each harness it finds:
+Run `/method-update` after installing Methodsmith, or the read-only detector from
+a checkout. It prints uninstall, install, state-folder, and renamed-command
+steps for each harness it finds — nothing is changed automatically:
 
 ```bash
 bash plugins/methodsmith/skills/method-update/scripts/detect-pre-rename-install.sh
 ```
-
-| Harness | Switch to Methodsmith |
-|---|---|
-| Claude Code | `claude plugin uninstall ce-datascience@ce-datascience-plugin`, then `claude plugin marketplace remove ce-datascience-plugin`, `claude plugin marketplace add sajor2000/methodsmith`, `claude plugin install methodsmith@methodsmith`. If you used `--aliases`, re-run `bash install.sh claude --aliases`. |
-| Codex | `codex plugin marketplace remove ce-datascience-plugin`, then `codex plugin marketplace add sajor2000/methodsmith` and `bunx github:sajor2000/methodsmith install methodsmith --to codex`. Open `/plugins` and install Methodsmith. |
-| OpenCode | `bunx github:sajor2000/methodsmith install methodsmith --to opencode` |
-| Pi | `bunx github:sajor2000/methodsmith install methodsmith --to pi --pi-home ~/.pi/agent` |
-| Gemini CLI, Kiro | `bunx github:sajor2000/methodsmith install methodsmith --to gemini --output .` (or `--to kiro`) in each workspace |
-| Qwen Code | `qwen extensions uninstall ce-datascience`, then `qwen extensions install sajor2000/methodsmith:methodsmith` |
 
 The old `/ce-*` commands no longer work; use the new names. The deprecated
 `/ce-*` aliases that 5.x wrote with `--aliases` are removed the next time you
@@ -301,7 +286,6 @@ run `bash install.sh claude --aliases`.
 <details>
 <summary>Every renamed command</summary>
 
-<!-- rebrand:keep-end -->
 <!-- rebrand:keep-start renamed-commands -->
 | Before 5.0 | Methodsmith |
 |---|---|

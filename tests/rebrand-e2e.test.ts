@@ -220,13 +220,13 @@ describe(`6. migration from a ${OLD_PLUGIN} 4.1.0 install`, () => {
     const detector = path.join(pluginDir, "skills", "method-update", "scripts", "detect-pre-rename-install.sh")
     const report = run(["bash", detector])
     expect(report.status).toBe(0)
-    expect(report.out).toContain("Found a ce-datascience install") // rebrand:keep
+    expect(report.out).toContain("Found a pre-5.0 plugin install")
     expect(report.out).toContain("bunx github:sajor2000/methodsmith install methodsmith --to opencode")
     expect(report.out).toContain("/method-plan")
 
     expect(run(["bun", "run", cli, "install", pluginDir, "--to", "opencode"]).status).toBe(0)
     const after = run(["bash", detector])
-    expect(after.out).toContain("No ce-datascience install found") // rebrand:keep
+    expect(after.out).toContain("No pre-5.0 plugin install found")
   }, SLOW)
 })
 

@@ -18,7 +18,7 @@ Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 > statistical, ethics, or institutional review.
 
 [Read the full setup guide](https://sajor2000.github.io/methodsmith/docs/setup) ·
-[Upgrade from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) <!-- rebrand:keep -->
+[Upgrade from before 5.0](https://sajor2000.github.io/methodsmith/docs/setup#upgrading-from-before-methodsmith-50)
 
 From a terminal with Claude Code 2.1.292 or later:
 
@@ -56,7 +56,7 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Editable Word citations (Zotero Desktop + Word plugin) | [Zotero setup for editable Word citations](https://sajor2000.github.io/methodsmith/docs/setup#zotero-setup-for-editable-word-citations) |
 | How your data is protected, and what external tools receive | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) |
 | Updating without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) and [Your own skills are safe](https://sajor2000.github.io/methodsmith/docs/setup#your-own-skills-are-safe) |
-| Moving from `ce-datascience` | [Moving from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) <!-- rebrand:keep --> |
+| Upgrading from before 5.0 | [Upgrading from before Methodsmith 5.0](https://sajor2000.github.io/methodsmith/docs/setup#upgrading-from-before-methodsmith-50) |
 | Something is not working | [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
 
 Editable Word citations via `/method-citations` require Zotero Desktop, the

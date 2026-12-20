@@ -21,7 +21,7 @@ qwen_dir="$HOME/.qwen/extensions"
 
 section() {
   if [ "$found" -eq 0 ]; then
-    echo "Found a $OLD install. Methodsmith is the same plugin under its 5.0 name."
+    echo "Found a pre-5.0 plugin install. Methodsmith 5.0+ uses the methodsmith plugin id and method-* commands."
     echo "Your own skills are never removed: the new install backs up only files the old plugin wrote."
   fi
   found=1
@@ -102,14 +102,14 @@ if [ "$has_old_state" -eq 1 ] && [ ! -d "$project_root/.methodsmith" ]; then
 fi
 
 if [ "$found" -eq 0 ] && [ "$has_old_state" -eq 0 ]; then
-  echo "No $OLD install found. Nothing to migrate."
+  echo "No pre-5.0 plugin install found. Nothing to migrate."
   exit 0
 fi
 
 if [ "$legacy_state" -eq 1 ]; then
   [ "$found" -eq 1 ] && echo
   echo "## Project state folder"
-  echo "This project still has .$OLD/, which Methodsmith no longer reads. Until it is moved, the"
+  echo "This project still has the pre-5.0 state folder (.$OLD/), which Methodsmith no longer reads. Until it is moved, the"
   echo "boundary guard treats the project as schema-only and the data helpers refuse to run."
   echo "Move it (it keeps the PHI-boundary settings in config.local.yaml):"
   echo "mv \"$project_root/.$OLD\" \"$project_root/.methodsmith\""

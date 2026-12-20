@@ -99,7 +99,8 @@ export default function Home() {
             <p className="ms-hero__scope">
               A research plugin for{' '}
               <Link to="/docs/setup#claude-code">Claude Code</Link>,{' '}
-              <Link to="/docs/setup#codex">Codex</Link>, and{' '}
+              <Link to="/docs/setup#codex">Codex</Link>,{' '}
+              <Link to="/docs/setup#cursor-and-copilot">Cursor</Link>, and{' '}
               <Link to="/docs/setup#factory-droid">Factory Droid</Link>.
             </p>
             <div className="ms-actions">

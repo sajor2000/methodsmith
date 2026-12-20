@@ -1,6 +1,6 @@
 # Methodsmith rebrand tooling
 
-Renames ce-datascience to Methodsmith (plugin `methodsmith`, prefix `method-`).
+One-time rebrand script: rewrites historical ce-datascience paths to Methodsmith (plugin `methodsmith`, prefix `method-`).
 
 - `src/data/rebrand-mapping.json` is the only source of truth: every skill, agent, and plugin
   script, plus extra ids, names that must stay `ce-*` (`keep`), and upstream

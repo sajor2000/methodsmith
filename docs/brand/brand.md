@@ -1,6 +1,7 @@
 # Methodsmith brand guide
 
-Methodsmith is a plugin for Claude Code and Codex for rigorous research methods:
+Methodsmith is a research plugin for Claude Code, Codex, Cursor, Factory Droid,
+Pi, and other supported agents, for rigorous research methods:
 clinical statistics, Python and machine-learning papers, and meta-analysis, from
 question to paper. It is a plugin, not an app: the brand appears in plugin
 directories, on GitHub, on the docs site and in the terminal, so every asset is

@@ -80,6 +80,7 @@ the work; it does not make the scientific decisions for you. See the
 | **Claude Code**, inside a running session (2.1.275+) | `/plugin install methodsmith --marketplace sajor2000/methodsmith` |
 | **Codex** | `git clone https://github.com/sajor2000/methodsmith.git ~/methodsmith` then `bash ~/methodsmith/install.sh codex` |
 | **Factory Droid** | `droid plugin marketplace add sajor2000/methodsmith` then `droid plugin install methodsmith@methodsmith --scope user` |
+| **Cursor** | [Cursor marketplace install](https://sajor2000.github.io/methodsmith/docs/setup#cursor-and-copilot) (`.cursor-plugin/marketplace.json`) |
 | **Pi** | [Pi](https://sajor2000.github.io/methodsmith/docs/setup#pi) |
 | **Gemini CLI, OpenCode, Kiro, Qwen Code** | [Pick your agent](https://sajor2000.github.io/methodsmith/docs/setup#6-pick-your-agent) |
 | **Locked-down or offline laptop** | [Locked-down laptop or team demo](https://sajor2000.github.io/methodsmith/docs/setup#locked-down-laptop-or-team-demo) |
@@ -174,7 +175,7 @@ README reviewed for that project.
 | SAP with estimands | Yes | Not stated in reviewed README | Not stated in reviewed README | Power only | Analysis plan; estimands not stated |
 | Reporting checklists | 50, item IDs, newest version only | Not stated in reviewed README | Not stated in reviewed README | Writing aids | 49 stated (guidelines and risk-of-bias tools) |
 | PHI guard hook | Claude Code only; requires Python | Not stated in reviewed README | Not stated in reviewed README | Not stated in reviewed README | De-identification skill; no hook described |
-| Hosts | Claude Code, Codex, Pi, more | 14 hosts | 16 hosts | Many | Claude Code, Codex, Cursor, Copilot |
+| Hosts | Claude Code, Codex, Cursor, Pi, and more | 14 hosts | 16 hosts | Many | Claude Code, Codex, Cursor, Copilot |
 
 “Not stated in reviewed README” means the source did not document that feature;
 it does not establish that the project lacks it. This is a comparison of
@@ -211,7 +212,7 @@ The [setup guide](https://sajor2000.github.io/methodsmith/docs/setup) is the sin
 | Optional research add-ons and editable Word citations (PubMed MCP, Paperclip, Zotero) | [Optional research add-ons](https://sajor2000.github.io/methodsmith/docs/setup#8-optional-research-add-ons) and [Zotero setup for editable Word citations](https://sajor2000.github.io/methodsmith/docs/setup#zotero-setup-for-editable-word-citations) |
 | How your data is protected, and its limits | [Sensitive-data boundary](https://sajor2000.github.io/methodsmith/docs/setup#sensitive-data-boundary) and [What external tools receive](https://sajor2000.github.io/methodsmith/docs/setup#what-external-tools-receive) |
 | Updating without losing your own skills | [Keep Methodsmith updated](https://sajor2000.github.io/methodsmith/docs/setup#keep-methodsmith-updated) and [Your own skills are safe](https://sajor2000.github.io/methodsmith/docs/setup#your-own-skills-are-safe) |
-| Moving from `ce-datascience` | [Moving from ce-datascience](https://sajor2000.github.io/methodsmith/docs/setup#moving-from-ce-datascience) | <!-- rebrand:keep -->
+| Upgrading from before 5.0 | [Upgrading from before Methodsmith 5.0](https://sajor2000.github.io/methodsmith/docs/setup#upgrading-from-before-methodsmith-50) |
 | Something is not working | [Troubleshooting](https://sajor2000.github.io/methodsmith/docs/setup#troubleshooting) |
 
 For editable Word citations, `/method-citations` requires Zotero Desktop (open
