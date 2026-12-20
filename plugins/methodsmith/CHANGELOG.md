@@ -5,6 +5,42 @@ release pull requests. Canonical current release notes are the repository's
 [GitHub Releases](https://github.com/sajor2000/ce-datascience/releases) and
 open release PRs. Do not hand-add entries from feature or documentation work.
 
+## [5.5.0](https://github.com/sajor2000/methodsmith/compare/methodsmith-v5.4.1...methodsmith-v5.5.0) (2026-12-20)
+
+
+### Features
+
+* exploratory research state and OpenScientist / Matt Pocock patterns ([#184](https://github.com/sajor2000/methodsmith/issues/184)) ([8669f96](https://github.com/sajor2000/methodsmith/commit/8669f96a625e88a82c194782a3b5f6d5a2cc3b5a))
+* Factory Droid install path, study lifecycle skills, release validation gates ([#176](https://github.com/sajor2000/methodsmith/issues/176)) ([e993792](https://github.com/sajor2000/methodsmith/commit/e993792b06e7ebbff7d92fe20289c3d636c70502))
+* **qc-view:** add data-QC viewer skill for tables, figures, and decisions ([913e284](https://github.com/sajor2000/methodsmith/commit/913e284dfac95191dbb8af2a48fa2be856d9e99b))
+* **qc-view:** add data-QC viewer skill with aggregate-only tables, figures, and decision records ([f3ca697](https://github.com/sajor2000/methodsmith/commit/f3ca697442fce0eda55b5cb56b03546ff1b94b25))
+* **small-area:** add a skill for area-level population-health studies ([#195](https://github.com/sajor2000/methodsmith/issues/195)) ([2e3c0f5](https://github.com/sajor2000/methodsmith/commit/2e3c0f58c382c8d002eddd7e46aeaced88d20c18))
+* **table1:** add cluster-level rows for cluster-randomized trials ([#201](https://github.com/sajor2000/methodsmith/issues/201)) ([427b705](https://github.com/sajor2000/methodsmith/commit/427b705168f4b2900afff5033db548056603e584))
+
+
+### Bug Fixes
+
+* **citations:** compare paired DOI/PMID authors and coerce numeric PMIDs ([c2ae91e](https://github.com/sajor2000/methodsmith/commit/c2ae91eed18eb4ac67509e9ad65f5b0befb4cc8c))
+* **citations:** harden Zotero citation workflows ([3a50424](https://github.com/sajor2000/methodsmith/commit/3a504247d19ed3dca00ba3addc8fc4e9d110dbd4))
+* **citations:** harden Zotero citation workflows ([e2475d7](https://github.com/sajor2000/methodsmith/commit/e2475d724ea891a8aefb626c4b5e9380a7eda03b))
+* **citations:** stage Word edits in macOS container to avoid sandbox dialogs ([#205](https://github.com/sajor2000/methodsmith/issues/205)) ([da2c14c](https://github.com/sajor2000/methodsmith/commit/da2c14cf527ab07e2f3d2c1817534e3bca7e0f6c))
+* **clif:** CLIF 2.1/3.0 skills aligned to clifpy 3.0.1 and consortium patterns ([#206](https://github.com/sajor2000/methodsmith/issues/206)) ([5f53b58](https://github.com/sajor2000/methodsmith/commit/5f53b58d3a2255879d05c527af42f76049860134))
+* **docs:** retire ce-datascience branding; align README and site with current plugin ([#204](https://github.com/sajor2000/methodsmith/issues/204)) ([0705fe1](https://github.com/sajor2000/methodsmith/commit/0705fe1e62b7ce62527ed5af4f7268847770695e))
+* **docs:** untrack node_modules symlink, use public setup URLs, move worked examples into setup guide ([8593c27](https://github.com/sajor2000/methodsmith/commit/8593c27957e3cab0d46c8133e9360e35b121bba4))
+* **fabric:** address review on Direct Lake security scope, Foundry gates, marimo export and run guidance ([e442950](https://github.com/sajor2000/methodsmith/commit/e442950af3e294cd0b51265257da9ce69320a3f3))
+* **fabric:** refresh Fabric and marimo skills; adopt upstream marimo and Foundry guidance ([1d21db9](https://github.com/sajor2000/methodsmith/commit/1d21db9f4cac373f99c90a815ef6fa8245fae6ad))
+* **hooks:** route Write through the data-boundary guard so run-state protection applies ([2742f47](https://github.com/sajor2000/methodsmith/commit/2742f477262358c50bc0d5acb00da6d3a77a9fe8))
+* **hooks:** route Write through the data-boundary guard, tidy repo hygiene ([3beebc2](https://github.com/sajor2000/methodsmith/commit/3beebc281073141308977a21794479e8ccb6eef0))
+* **marimo:** sanitize before convert, source review for output-free exports, batch export flag, Direct Lake flavor wording ([9234484](https://github.com/sajor2000/methodsmith/commit/92344846979ab68ec1900255ed7c444991f5dba1))
+* **model-choice:** align ML and prediction skills with Van Calster 2025, TRIPOD+AI, and TRIPOD-LLM ([#186](https://github.com/sajor2000/methodsmith/issues/186)) ([02d34c2](https://github.com/sajor2000/methodsmith/commit/02d34c2591c411137a6ef3213f33d7628d0ba253))
+* **numbers:** flag a count registered as an estimate to get past the disclosure floor ([#203](https://github.com/sajor2000/methodsmith/issues/203)) ([af04b14](https://github.com/sajor2000/methodsmith/commit/af04b14c61f731420726c309d2a3c9ed51d34ffa))
+* **qc-view:** gate identifier columns on classification, suppress small totals, keep text sentinels, UTC-safe dates, skip without pandas ([c8cb1d6](https://github.com/sajor2000/methodsmith/commit/c8cb1d664f2936f8677e843e467730998527cf82))
+* **qc-view:** list the new command in the migration tables ([820f842](https://github.com/sajor2000/methodsmith/commit/820f842b5f82981841367c016388a7a9a46c7173))
+* **skills:** call other skills with one phrase ([#192](https://github.com/sajor2000/methodsmith/issues/192)) ([59280d6](https://github.com/sajor2000/methodsmith/commit/59280d6322a27823e3c77e200c56bf608b7740c4))
+* **skills:** drop the repeated "Use when" line from the Skill Value block ([#193](https://github.com/sajor2000/methodsmith/issues/193)) ([b02e223](https://github.com/sajor2000/methodsmith/commit/b02e2239435b7d31c501f2e36a68508e32d87070))
+* **skills:** keep user-only skills manual in Codex and start sub-agents with a fresh context ([#189](https://github.com/sajor2000/methodsmith/issues/189)) ([4574411](https://github.com/sajor2000/methodsmith/commit/4574411228c88a858d14c3681b43dda29cf30982))
+* **work:** stop after three failed attempts on one unit ([#194](https://github.com/sajor2000/methodsmith/issues/194)) ([58d0594](https://github.com/sajor2000/methodsmith/commit/58d05942c2cdbabf50622d1701592a5f80e1db49))
+
 ## [5.4.1](https://github.com/sajor2000/methodsmith/compare/methodsmith-v5.4.0...methodsmith-v5.4.1) (2026-10-22)
 
 
