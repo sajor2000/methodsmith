@@ -140,7 +140,9 @@ To override: include `POC: @<github-handle> approved` (or `--poc-approved`) in t
 4. **Preliminary results report:** methods summary, results summary, aggregated Table 1, and two primary figures before consortium release.
 5. **Share:** the PI releases the project to sites, which return only `output/final_no_phi/`.
 
-For a full repository audit against these rules, load the `method-clif-audit` skill.
+For cross-domain examples and reusable consortium patterns (synthetic data, ML
+federation, sepsis/respiratory idioms), read `project-patterns.md`. For a full
+repository audit against these rules, load the `method-clif-audit` skill.
 
 ## 9b. Staged data loading
 
@@ -209,7 +211,8 @@ Some consortium projects use Python for data wrangling and R for statistical mod
 - CLIF GitHub (main): https://github.com/Common-Longitudinal-ICU-data-Format/CLIF
 - CLIF WORKFLOW.md: https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/blob/main/WORKFLOW.md
 - mCIDE directory: https://github.com/Common-Longitudinal-ICU-data-Format/CLIF/tree/main/mCIDE
-- **clifpy** (official Python client, PyPI: `python3 -m pip install --upgrade clifpy`; uv projects: `uv add clifpy`): https://github.com/Common-Longitudinal-ICU-data-Format/clifpy — examples in `examples/`, docs at https://common-longitudinal-icu-data-format.github.io/clifpy/
+- **clifpy** (official Python client, PyPI `3.0.1` as of 2026-12; `python3 -m pip install --upgrade clifpy`; uv: `uv add clifpy`): https://github.com/Common-Longitudinal-ICU-data-Format/clifpy — examples in `examples/`, docs at https://common-longitudinal-icu-data-format.github.io/clifpy/
+- **CLIFForge** (`sajor2000/clif-forge`): empirical synthetic CLIF 2.1 datasets for CI, teaching, and public demos
 - **CLIF-Project-Template** (Python and R skeleton with `code/`, `config/`, `guides/`, `output/`, `utils/`, and a buddy-test report template): https://github.com/Common-Longitudinal-ICU-data-Format/CLIF-Project-Template
 - CLIF-MIMIC pipeline (MIMIC -> CLIF): https://github.com/Common-Longitudinal-ICU-data-Format/CLIF-MIMIC
 - CLIF Lighthouse (validation tool; the repository is now `CLIF-Lighthouse-Deprecated`, superseded by CLIF-TableOne and `clifpy` DQA even though some site pages still mention it): https://github.com/Common-Longitudinal-ICU-data-Format/CLIF-Lighthouse-Deprecated

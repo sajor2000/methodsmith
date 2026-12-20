@@ -40,9 +40,10 @@ generation.
   hand mapping: `crrt_therapy` to `renal_replacement_therapy`, `ecmo_mcs` to
   `mcs`, the `key_icu_orders` and `intake_output` splits, and singular `_unit`
   columns.
-- `clifpy` validates 3.0 with a quoted `clif_version: "3.0"`, but its SOFA,
-  SOFA-2 respiratory, and waterfall heuristics still compare against 2.1
-  spellings. Route 3.0 analytic code through the `method-clifpy` skill.
+- `clifpy` validates 3.0 with a quoted `clif_version: "3.0"`. On `clifpy` 3.0.1,
+  SOFA-2 normalizes device categories for both families; legacy SOFA and parts of
+  the respiratory waterfall still assume 2.1 spellings. Route analytic code through
+  the `method-clifpy` skill and pin an exact package version in `uv.lock`.
 - When a v3 project lacks its authoritative mCIDE source, report that validation
   is deferred and ask for the source. This plugin has no bundled v3 schema or
   vocabulary cache, so it does not certify v3 category validation. Do not

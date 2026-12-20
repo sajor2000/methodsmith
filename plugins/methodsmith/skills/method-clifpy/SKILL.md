@@ -14,9 +14,9 @@ argument-hint: "[task, file, or clifpy function name]"
 - **Do not do:** Do not write `clifpy` calls from memory, copy examples from the upstream README or validation guide without checking them, or reimplement a capability `clifpy` already ships.
 - **Interaction:** Check repo, config, and chat first. Ask one decision-changing question at a time with the blocking question tool; without one, give numbered choices and wait.
 
-The references were verified against `clifpy` GitHub commit `c4a1eeb` (2026-10-14),
-diffed against the published 2.1.0 package, and checked against the
-public docs at `https://common-longitudinal-icu-data-format.github.io/clifpy/`.
+The references were verified against `clifpy` GitHub commit `edcfef4`
+(PyPI `3.0.1`, 2026-12-10) and checked against the public docs at
+`https://common-longitudinal-icu-data-format.github.io/clifpy/`.
 `https://clif-icu.com/` remains authoritative for the data dictionary and mCIDE.
 
 ## Workflow
@@ -91,22 +91,24 @@ dose outside SOFA-2, CRRT episode fill, encounter-block keys for `compute_ase`,
 
 ## Version rule for analytics
 
-`clif_version` changes only the validation schema. Legacy SOFA, `compute_sofa_polars`,
-SOFA-2's respiratory rules, and the waterfall heuristics still compare against
-CLIF 2.1 spellings. On 3.0 data, ventilated patients can silently miss
-respiratory SOFA points and room-air or HFNC rules never fire. For a 3.0 project,
-either confirm the installed version fixed this or map the affected
-`device_category` values to the 2.1 spellings for the analytic call only, record
-the mapping, and never write the mapped values back as CLIF data. In-memory
-mapping works for functions that take a frame (legacy `compute_sofa`, the
-waterfall). SOFA-2 and `compute_sofa_polars` read tables from files, so give
-them a mapped copy of `respiratory_support` in a temporary dataset directory in
-the approved restricted area, with its own config pointing there. Create and
-delete it in one `try`/`finally` block so a failed or cancelled run still
-removes it, and confirm the directory no longer exists before reporting the
-run complete. On the published 2.1.0 package, validate 3.0 data with table
-classes (`Table.from_file(..., clif_version="3.0")`); `ClifOrchestrator` has no
-`clif_version` argument there.
+`clif_version` selects the validation schema only. On `clifpy` 3.0.1:
+
+- **SOFA-2** (`calculate_sofa2`, `calculate_sofa2_daily`) normalizes device and
+  mode categories to CLIF 3.0 slugs before scoring (`normalize_category_sql`).
+  Prefer SOFA-2 for new work on either 2.1 or 3.0 data.
+- **Legacy SOFA** (`compute_sofa_scores`, `compute_sofa_polars`) still keys
+  respiratory points off 2.1 literals (`IMV`, `NIPPV`, `CPAP`). Use them only
+  to reproduce SOFA-1 publications; on 3.0-native data, map categories in a
+  scratch frame or temporary Parquet directory for that call only, and never
+  write mapped values back to site CLIF tables.
+- **`RespiratorySupport.waterfall()`** uses mixed rules: IMV inference uses 3.0
+  `imv`/`nippv`, but some PEEP and FiO2 guards still compare against spaced 2.1
+  strings (`nasal cannula`, `room air`). After waterfall on 3.0-only
+  `nasal_cannula` / `room_air`, inspect device categories before SOFA-1 or
+  custom logic.
+
+Pass `clif_version` on `ClifOrchestrator` and in config (quoted YAML). Assert
+`co.<table>.schema is not None` after every load.
 
 ## Reviewing existing clifpy code
 

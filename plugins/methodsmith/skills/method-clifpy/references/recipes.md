@@ -17,8 +17,8 @@
 - 3.13 2.1 to 3.0 migration
 - 3.14 Demo data
 
-Verified against the published `clifpy` 2.1.0 package and GitHub commit `c4a1eeb`
-(2026-10-14); where they differ, the recipe follows the published package. Use synthetic or demo data, or real
+Verified against PyPI `clifpy` 3.0.1 and GitHub commit `edcfef4`
+(2026-12-10). Use synthetic or demo data, or real
 CLIF data only inside the approved sensitive-data boundary. Every recipe that
 prints or saves output keeps it aggregate; route anything row-level to the
 approved restricted area.
@@ -28,7 +28,7 @@ approved restricted area.
 ### 3.1 Load, filter, validate
 ```python
 from clifpy import ClifOrchestrator
-co = ClifOrchestrator(config_path="config/config.yaml")   # published 2.1.0: validates against CLIF 2.1
+co = ClifOrchestrator(config_path="config/config.yaml", clif_version="3.0")  # or "2.1"
 ids = [str(x) for x in cohort_ids]            # *_id columns are pandas string dtype
 co.initialize(
     tables=["hospitalization", "vitals", "labs"],
@@ -39,16 +39,8 @@ co.initialize(
 assert all(getattr(co, t).schema is not None for t in co.get_loaded_tables())
 co.validate_all()                      # returns None
 n_err = {t: len(getattr(co, t).errors) for t in co.get_loaded_tables()}   # aggregate only
-
-# CLIF 3.0 validation with the published package: use table classes, which accept clif_version.
-from clifpy import Labs
-labs30 = Labs.from_file(config_path="config/config.yaml", clif_version="3.0",
-                        filters={"hospitalization_id": ids, "lab_category": ["creatinine"]})
-labs30.validate()
 ```
-`ClifOrchestrator(clif_version=...)` exists only after the 2.1.0 release (GitHub HEAD); on the
-published 2.1.0 package it raises `TypeError`, and the orchestrator always validates against 2.1.
-Check `inspect.signature(ClifOrchestrator)` before passing it. When you project `columns=`, keep every
+Set `clif_version` in config with a quoted string (`clif_version: "3.0"`). When you project `columns=`, keep every
 `required_columns` entry of the table's schema (for example 3.0 `labs` requires `lab_order_dttm`,
 `lab_collect_dttm`, `lab_result_dttm`, `lab_order_category`, `lab_category`, `lab_value`,
 `reference_unit`), or `validate()` reports them as missing. Project columns for analysis loads, not

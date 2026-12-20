@@ -8,7 +8,7 @@
 - crosswalk and 2.1 to 3.0 migration, query
 - validator (DQA), report_generator, rule_codes, logging, demo data
 
-Verified against `clifpy` 2.1.0 (2026-10-14). R = exported at the `clifpy` root,
+Verified against `clifpy` 3.0.1 (`edcfef4`, 2026-12-10). R = exported at the `clifpy` root,
 U = exported from `clifpy.utils`. Citations are `path:line` in the clifpy repository.
 
 ## Utilities

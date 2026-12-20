@@ -97,3 +97,4 @@ repository. Refuse a path inside it: the audit never modifies the audited repo.
 
 - `references/audit-checklist.md` — check IDs CA-01 to CA-95 across version, structure, environment, config, clifpy usage, timezone, outputs and disclosure, reproducibility, and code health, with block/warning rules. Read at step 4.
 - `references/detection-patterns.md` — `rg` and `git` patterns for each check, including reimplementation and anti-pattern signatures seen across consortium repos. Read at steps 3-5.
+- For benchmark patterns from public consortium repos (disclosure gates, domain idioms, synthetic data), load the `method-clif` skill and read its project-patterns reference when grading CA-61 and reimplementation findings.

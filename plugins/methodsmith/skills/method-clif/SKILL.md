@@ -175,11 +175,11 @@ Consumers (other `method-*` skills) parse `active=true` to switch to CLIF behavi
 
 When the user is writing CLIF analysis code, surface canonical recipes from the upstream code-of-record packages:
 
-- **Python users** (`__CE_LANG__ primary=python`): load `references/clifpy-recipes.md` — core recipes verified against `Common-Longitudinal-ICU-data-Format/clifpy` 2.1.0 (uv projects use `uv add clifpy`; otherwise `python3 -m pip install --upgrade clifpy`). Covers `ClifOrchestrator` setup, schema validation, wide datasets, outlier handling, stitching, medication unit conversion, SOFA, and the data-quality assessment (DQA) pattern. For any other `clifpy` call, SOFA-2, ASE, timezone handling, 3.0 migration, or a review of existing `clifpy` code, load the `method-clifpy` skill.
+- **Python users** (`__CE_LANG__ primary=python`): load `references/clifpy-recipes.md` — core recipes verified against `Common-Longitudinal-ICU-data-Format/clifpy` 3.0.1 (uv projects use `uv add clifpy`; otherwise `python3 -m pip install --upgrade clifpy`). Covers `ClifOrchestrator` setup, schema validation, wide datasets, outlier handling, stitching, medication unit conversion, SOFA-2, and the data-quality assessment (DQA) pattern. For any other `clifpy` call, legacy SOFA, ASE, timezone handling, 3.0 migration, or a review of existing `clifpy` code, load the `method-clifpy` skill.
 - **R users** (`__CE_LANG__ primary=r`): load `references/r-template-recipes.md` — recipes drawn from `Common-Longitudinal-ICU-data-Format/CLIF-Project-Template` (R) and the canonical `code/templates/R/` layout. Covers `renv` bootstrap, `arrow::open_dataset()` reads, cohort → QC → outlier handling → analysis, and the separate intermediate/final output paths.
 - **`__CE_LANG__ primary=both`** or `unknown`: surface both files so the agent can choose.
 
-For a new consortium project or a structural check of a template-derived repository, load the `method-clif-template` skill. For a full audit of a CLIF project repository (environment pins, config, `clifpy` usage, timezone, output disclosure, reproducibility), load the `method-clif-audit` skill. This skill remains the CLIF version, vocabulary, and protected-path guardrail.
+For a new consortium project or a structural check of a template-derived repository, load the `method-clif-template` skill. For cross-domain layout, federated idioms, and lessons from public CLIF research repos, load `references/project-patterns.md`. For a full audit of a CLIF project repository (environment pins, config, `clifpy` usage, timezone, output disclosure, reproducibility), load the `method-clif-audit` skill. This skill remains the CLIF version, vocabulary, and protected-path guardrail.
 
 For formal site-to-lead effect pooling, model-output synthesis, or a literature
 meta-analysis, load the `method-clif-meta-analysis` skill. A shared CLIF schema does not establish
@@ -195,3 +195,4 @@ Read each file at the step that names it (backtick paths, loaded on demand):
 - `references/poc-table.md` — CLIF table / mCIDE subdirectory to responsible POC (name and GitHub handle), for the protected-path guardrail. Names and handles only; no contact addresses are cached.
 - `references/clifpy-recipes.md` — Core Python recipes (ClifOrchestrator, wide dataset, outliers, stitching, units, SOFA, DQA). Load when generating Python CLIF code; load the `method-clifpy` skill for the full verified API.
 - `references/r-template-recipes.md` — R recipes (arrow, cohort, QC, meta-analysis, propensity, federated). Load when generating R CLIF code.
+- `references/project-patterns.md` — Federated layout, disclosure gates, domain example repos, and `clifpy` stack idioms from the consortium. Load when scoping a multi-site study or comparing to public CLIF projects.
