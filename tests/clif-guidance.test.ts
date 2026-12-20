@@ -256,7 +256,7 @@ describe("CLIF guidance", () => {
 
     expectContainsAll(combined, [
       "references/project-patterns.md",
-      "clifpy==3.0.1",
+      "locks `clifpy` at 3.0.1",
       "sajor2000/clif-forge",
       "BUDDY_TEST_REPORT.md",
       "calculate_sofa2",

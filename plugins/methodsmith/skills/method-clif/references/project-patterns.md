@@ -21,7 +21,7 @@ Never substitute demo data for site validation of disclosure rules or estimator 
 ## Federated project layout (copy this)
 
 - Initialize from `CLIF-Project-Template`: `code/` (numbered 01-04), `config/config.json` (gitignored), `guides/`, `utils/`, `output/intermediate_phi/`, `output/final_no_phi/`.
-- Pin Python with `uv.lock` and an exact `clifpy` version (current consortium examples use `clifpy==3.0.1`; older repos still resolve 0.2-0.5 — treat stale pins as a migration task).
+- Pin Python with `uv.lock` and an exact `clifpy` version (for example FLAIR locks `clifpy` at 3.0.1; older repos still resolve 0.2-0.5 — treat stale pins as a migration task).
 - Ship code via PR; each site runs locally and returns only `output/final_no_phi/` under the small-cell rule (`n >= 11` patients per reported cell unless a stricter DUA applies).
 - Require `BUDDY_TEST_REPORT.md` from an independent site before consortium distribution.
 - Name shared artifacts `{SITE_ID}_{descriptor}.{ext}` with the site prefix first.
