@@ -87,7 +87,7 @@ export default function Home() {
   return (
     <Layout
       title="Rigorous methods, from question to paper"
-      description="Methodsmith brings clinical statistics, machine learning, and meta-analysis workflows to Claude Code, Codex, and Factory Droid.">
+      description="Methodsmith brings clinical statistics, machine learning, and meta-analysis workflows to Claude Code, Codex, Cursor, and Factory Droid.">
       <main>
         <header className="ms-hero container">
           <div className="ms-hero__text">

@@ -4,8 +4,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="website/static/brand/hero-dark.png">
-  <img src="website/static/brand/hero-light.svg" width="100%" alt="The Methodsmith hallmark. Rigorous methods for statistics, machine learning, and meta-analysis, from question to paper. Every study compounds. A plugin for Claude Code, Codex, and Factory Droid. The loop: /method-plan, /method-work, /method-review, /method-compound, with learnings feeding the next plan.">
+  <source media="(prefers-color-scheme: dark)" srcset="website/static/brand/hero-dark.svg">
+  <img src="website/static/brand/hero-light.svg" width="100%" alt="The Methodsmith hallmark. Rigorous methods for statistics, machine learning, and meta-analysis, from question to paper. Every study compounds. A plugin for Claude Code, Codex, Cursor, and Factory Droid. The loop: /method-plan, /method-work, /method-review, /method-compound, with learnings feeding the next plan.">
 </picture>
 
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsajor2000%2Fmethodsmith%2Fmain%2Fplugins%2Fmethodsmith%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=1B1F27)](https://github.com/sajor2000/methodsmith/releases)
@@ -15,7 +15,7 @@
 
 </div>
 
-**Methodsmith** is a plugin for Claude Code, Codex, and Factory Droid that brings <!-- rebrand:keep -->
+**Methodsmith** is a plugin for Claude Code, Codex, Cursor, and Factory Droid that brings <!-- rebrand:keep -->
 the habits of a careful methods team to your coding agent. It plans the analysis
 before it runs, reviews it before anyone reads the results, and records what each
 study taught you, so the next one starts ahead. Clinical statistics, Python and ML
@@ -316,7 +316,7 @@ and [What external tools receive](https://sajor2000.github.io/methodsmith/docs/s
 **R or Python?** Either. Setup detects the language, notebook format and data
 layer from the project and only asks about what it cannot infer.
 
-**Which agents does it run on?** Claude Code, Codex, and Factory Droid natively,
+**Which agents does it run on?** Claude Code, Codex, Cursor, and Factory Droid natively,
 Pi through a generated install, and others through the converter CLI. See
 [Pick your agent](https://sajor2000.github.io/methodsmith/docs/setup#6-pick-your-agent).
 

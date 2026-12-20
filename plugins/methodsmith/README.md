@@ -9,7 +9,7 @@ and meta-analysis. Your team keeps scientific judgment and responsibility for
 the results.
 
 **75 skills · 53 specialist agents · 50 reporting standards.** Works with Claude
-Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
+Code, Codex, Cursor, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 > **Research use only; not a medical device for clinical care.** Methodsmith
 > supports research workflows and is not intended to diagnose, treat, cure,
@@ -76,7 +76,7 @@ Publication workflows use shared artifact registries and publication profiles so
 
 ## Platform Support
 
-The plugin is authored once and distributed across Claude Code, Codex, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
+The plugin is authored once and distributed across Claude Code, Codex, Cursor, Factory Droid, Pi, Gemini CLI, OpenCode, Kiro, and Qwen Code.
 
 - Claude Code loads the plugin directly from `plugins/methodsmith`.
 - Claude Code plugin commands and skills are namespaced as `/methodsmith:method-*`; install optional local aliases for bare `/method-*` demo UX.

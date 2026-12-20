@@ -60,7 +60,7 @@ class PackageWorkflow(Scene):
             "Use the route that matches your coding assistant and local policy.",
         )
         steps = (
-            ("Choose a route", ("Claude Code, Codex, or Pi", "standard or locked-down"), PHASES[0][2]),
+            ("Choose a route", ("Claude Code, Codex, Cursor, or Pi", "standard or locked-down"), PHASES[0][2]),
             ("Install", ("the plugin or an", "approved local package"), PHASES[1][2]),
             ("Set up", ("method-setup", "once per project"), PHASES[2][2]),
             ("Work", ("method-workflow", "recommends the next skill"), PHASES[3][2]),
