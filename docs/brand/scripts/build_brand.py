@@ -280,7 +280,7 @@ def loop_strip(x0, x1, y, theme, bg, label_size=17, cmd_size=19):
     return "".join(out)
 
 
-PLUGIN_LINE = "A plugin for Claude Code and Codex"
+PLUGIN_LINE = "A plugin for Claude Code, Codex, Cursor, and Factory Droid"
 
 
 def hero(theme):
@@ -328,7 +328,7 @@ def social_card():
     body.append(text(SANS, facts, 20, 84, 600, NIGHT_MUTED))
     body.append(text(MONO, "github.com/sajor2000/methodsmith", 18, W - 84, 600, NIGHT_TEXT, anchor="end"))
     desc = (
-        f"Methodsmith, a plugin for Claude Code, Codex, and Factory Droid: plan, work, review, compound. "
+        f"Methodsmith, a plugin for Claude Code, Codex, Cursor, and Factory Droid: plan, work, review, compound. "
         f"{skills} skills, {agents} specialist agents, {checklists} reporting standards, PHI guard."
     )
     return svg(W, H, "".join(body), "Methodsmith", desc, background=NIGHT)
