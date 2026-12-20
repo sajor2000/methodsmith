@@ -7,26 +7,22 @@
 - 2.1 `ClifOrchestrator`
 - 2.2 Table classes
 
-Verified against GitHub commit `c4a1eeb` of `Common-Longitudinal-ICU-data-Format/clifpy`
-(2026-10-14; reports version 2.1.0) and diffed against the published `clifpy` 2.1.0 wheel.
-The published wheel differs in three ways: `ClifOrchestrator` has no `clif_version` argument
-(the orchestrator always validates against 2.1), the 24 CLIF 3.0-only table classes (`Mcs`,
-`Input`, `Output`, and the rest) are absent, and `check_medication_dose_units` is absent.
-Everything else below matches. Citations are `path:line` in the GitHub repository. Utility functions are in
-`utilities-reference.md`. Re-check with `inspect.signature` when the project pins
-another version.
+Verified against GitHub commit `edcfef4` of `Common-Longitudinal-ICU-data-Format/clifpy`
+(PyPI `3.0.1`, 2026-12-10). Citations are `path:line` in that repository. Utility
+functions are in `utilities-reference.md`. Re-check with `inspect.signature` when
+the project pins an older release (locks still resolve `0.2.x`–`0.5.x` in legacy repos).
 
 ## 1. Package facts and config file
 
 | Item | Value | Source |
 |---|---|---|
-| Version | `2.1.0`. `clifpy.__version__` comes from `importlib.metadata` and reads `"unknown"` in an uninstalled checkout | `pyproject.toml:9`, `clifpy/__init__.py:80-84` |
+| Version | `3.0.1` on PyPI. `clifpy.__version__` comes from `importlib.metadata` and reads `"unknown"` in an uninstalled checkout | `pyproject.toml:9`, `clifpy/__init__.py:80-84` |
 | Python | declared `>=3.9`, but **in practice 3.10+**: `utils/unit_converter.py` uses PEP 604 annotations (`pd.DataFrame \| duckdb.DuckDBPyRelation`, e.g. L287, L522, L760) without `from __future__ import annotations`, so the module raises `TypeError` on import under 3.9 **[verified: PEP 604 `type \| type` annotation fails on CPython 3.9.23]**. It is imported lazily by the orchestrator's dose-conversion methods (`clif_orchestrator.py:1161,1256`) and by SOFA-2 CV (`utils/sofa2/_cv.py:92`) | `pyproject.toml:24` |
 | Core deps | `pandas==2.3.3` (exact pin), `duckdb>=1.0.0`, `polars>=1.33.1`, `pyarrow`, `pytz`, `pyyaml`, `psutil`, `tqdm`, `matplotlib`, `seaborn`, `reportlab`, `toml`. `pytest`, `build`, and `twine` are also *runtime* deps | `pyproject.toml:25-41` |
 | Engines | pandas is the user-facing frame. DuckDB does loading, the wide pivot, SOFA, SOFA-2, ASE, and units. Polars does outlier handling, comorbidity, and the DQA backend (`_ACTIVE_BACKEND='polars'` if importable, else `'duckdb'`, `utils/validator.py:59`) | |
 | Install | `uv add clifpy` (or `python3 -m pip install --upgrade clifpy` in a non-uv environment). Docs mention `clifpy[docs]`, but **no `docs` extra exists** (only a `dev` dependency-group) | `docs/user-guide/installation.md`, `pyproject.toml:58-71` |
 | CLIF versions | `SUPPORTED_CLIF_VERSIONS = ("2.1", "3.0")`, `DEFAULT_CLIF_VERSION = "2.1"` | `schemas/__init__.py:27,30` |
-| Schema dirs | `clifpy/schemas/2.1/*.yaml` (18 tables) and `clifpy/schemas/3.0/*.yaml` (40 tables). `ecmo_mcs` maps to `mcs_schema.yaml` under 3.0 (`_SCHEMA_NAME_OVERRIDES`, `schemas/__init__.py:36-40`). Version-agnostic files: `validation_rules.yaml`, `outlier_config.yaml`, `wide_tables_config.yaml`, `crosswalks/clif_2.1_to_3.0.yaml` | |
+| Schema dirs | `clifpy/schemas/2.1/*.yaml` (18 tables) and `clifpy/schemas/3.0/*.yaml` (41 table YAML files). `ecmo_mcs` / `EcmoMcs` map to `mcs` under 3.0. `crrt_therapy` coexists with `renal_replacement_therapy` in 3.0. Version-agnostic: `validation_rules.yaml`, `outlier_config.yaml`, `wide_tables_config.yaml`, `crosswalks/clif_2.1_to_3.0.yaml` | |
 | Version selection | resolution order is explicit `clif_version=` arg, then config `clif_version`, then `"2.1"` (`clif_orchestrator.py:235`, `tables/base_table.py:241`). It applies to the **schema used for validation only**. Analytics utilities (SOFA, SOFA-2, ASE, waterfall, outliers) take no version argument and hard-code 2.1 vocabulary (`pitfalls.md`, item 4) | |
 | Changelog | None at the root. `dev/docs/changelog.md` is stale (last entry 0.0.1, "CLIF 2.0"). For change history, rely on the docs and code | |
 
@@ -51,7 +47,7 @@ clif_version: "3.0"                     # QUOTE IT (see `pitfalls.md`, item 2)
 
 ## 2. Public API inventory
 
-The root re-exports from `clifpy/__init__.py` are listed in `__all__` (L87-165): `data`, all 42 table
+The root re-exports from `clifpy/__init__.py` are listed in `__all__`: `data`, all 43 table
 classes, `ClifOrchestrator`, `stitch_encounters`, `process_resp_support_waterfall`, `create_wide_dataset`,
 `convert_wide_to_hourly`, `calculate_cci`, `apply_outlier_handling`, `get_outlier_summary`, `load_config`,
 `load_data`, `setup_logging`, `get_logger`, `calculate_sofa2`, `calculate_sofa2_daily`, `SOFA2Config`,
@@ -73,8 +69,8 @@ ClifOrchestrator(config_path=None, data_directory=None, filetype=None, timezone=
                  clif_version=None)
 ```
 Side effects in the constructor: it creates `output_directory` (default `<cwd>/output`) and calls `setup_logging(output_directory)`,
-which **resets the `clifpy` logger handlers** (`clif_orchestrator.py:244`, `logging_config.py:114`). All 42 table
-attributes start as `None`. `wide_df=None` and `encounter_mapping=None`. `TABLE_CLASSES` (L63-108) maps names to classes.
+which **resets the `clifpy` logger handlers** (`clif_orchestrator.py:244`, `logging_config.py:114`). All table
+attributes start as `None`. `wide_df=None` and `encounter_mapping=None`. `TABLE_CLASSES` maps names to classes (2.1 + 3.0).
 
 | Method | Signature | Returns | Purpose / side effects |
 |---|---|---|---|
@@ -93,19 +89,20 @@ attributes start as `None`. `wide_df=None` and `encounter_mapping=None`. `TABLE_
 | `convert_dose_units_for_intermittent_meds` | same signature | same | Same behavior for `medication_admin_intermittent` (L1283) |
 | `compute_sofa_scores` | `(wide_df=None, cohort_df=None, extremal_type='worst', id_name='encounter_block', fill_na_scores_with_zero=True, remove_outliers=True, create_new_wide_df=True)` | `DataFrame` | Legacy SOFA (`recipes.md` 3.7). With the default `create_new_wide_df=True` it **rebuilds and overwrites `co.wide_df`** (L1380) and also stores `co.wide_df_sofa`. Stores `co.sofa_df`. **Default `id_name='encounter_block'` triggers stitching.** `remove_outliers` only nulls values in the SOFA wide copy (the docstring claims it overwrites table dfs; it does not) |
 
-`load_table`'s return annotation lists only the 2.1 classes. All 42 work.
+`load_table`'s return annotation lists only the 2.1 classes; all registered names work.
 
 ### 2.2 Table classes (`clifpy/tables/`)
 
 Every class subclasses `BaseTable`. The table name is the snake_case of the class name.
-CLIF 2.1+3.0: `Patient, Hospitalization, Adt, Labs, Vitals, MedicationAdminContinuous,
+Shared 2.1/3.0: `Patient, Hospitalization, Adt, Labs, Vitals, MedicationAdminContinuous,
 MedicationAdminIntermittent, PatientAssessments, RespiratorySupport, Position, HospitalDiagnosis,
 MicrobiologyCulture, MicrobiologySusceptibility, MicrobiologyNonculture, CrrtTherapy,
-PatientProcedures, CodeStatus, EcmoMcs` (EcmoMcs loads the `mcs` schema under 3.0).
-CLIF 3.0 only (stub classes, constructor only): `Mcs, IntermittentDialysis, Input, Output,
+PatientProcedures, CodeStatus, EcmoMcs` (`EcmoMcs` reads `mcs` schema when `clif_version="3.0"`).
+CLIF 3.0 additions (load/validate when present): `Mcs, RenalReplacementTherapy, Input, Output,
 InvasiveHemodynamics, ConsultOrders, MiscIcuOrders, MedicationOrders, PatientDiagnosis,
-PlaceBasedIndex, Provider, TherapyDetails, Transfusion, ClinicalTrial, ClinicalNotesFacts,
-ValidatedDiagnosis, ModelRegistry, Scores, Radiology, Line, Drain, Airway, PatientAttributes, EdEncounter`.
+PlaceBasedIndex, TreatmentTeam, ProviderType, TherapyDetails, Transfusion, ClinicalTrial,
+ClinicalNotesFacts, ValidatedDiagnosis, ModelRegistry, Scores, ChestXray, Line, Drain, Airway,
+PatientAttributes, EdEncounter`.
 
 **Constructor**: `Table(data_directory=None, filetype=None, timezone="UTC", output_directory=None, data=None, clif_version=None)`.
 Direct construction does **not** load a file and does not tz-convert `data`. Output defaults to `<cwd>/output`.

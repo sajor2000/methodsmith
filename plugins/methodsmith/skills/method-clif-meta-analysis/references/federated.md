@@ -6,7 +6,9 @@ Agree a protocol/SAP, analysis code commit, CLIF/mCIDE family, cohort and
 phenotype definitions, UTC time origin, exposure contrast, outcome horizon,
 variable units, factor references, transformation and missing-data rules before
 distribution. A shared schema alone does not establish comparable estimands.
-Schema migration is a separate decision, not part of meta-analysis.
+Schema migration is a separate decision, not part of meta-analysis. For template
+layout, `{SITE_ID}_` output naming, and buddy-test gates, load the
+`method-clif` skill and read its project-patterns reference.
 
 The site runs the same local analysis and validates extraction, cohort counts,
 model convergence, separation, events per fitted model, uncertainty, and

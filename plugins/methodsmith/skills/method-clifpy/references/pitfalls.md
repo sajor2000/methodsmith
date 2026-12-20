@@ -10,8 +10,9 @@
 - PHI exposure surfaces (items 32-35)
 - Upstream docs and README defects (items 36-40)
 
-Verified against `clifpy` 2.1.0 (2026-10-14). Citations are `path:line` in the
-clifpy repository. Re-check an item before relying on it with another version.
+Verified against `clifpy` 3.0.1 (GitHub `edcfef4`, 2026-12-10). Citations are
+`path:line` in the clifpy repository. Re-check an item before relying on it with
+another version.
 
 
 
@@ -19,11 +20,11 @@ clifpy repository. Re-check an item before relying on it with another version.
 1. The default is **2.1**. Data in 3.0 format loaded without `clif_version="3.0"` is validated against 2.1 vocabulary.
 2. **An unquoted YAML `clif_version: 3.0` is parsed as a float.** The float is passed through unchanged (`clif_orchestrator.py:235`), and `load_schema` raises `ValueError`. `BaseTable._load_schema` catches that error (`base_table.py:152-167`), so `schema=None`. `validate()` then does **nothing**, and `isvalid()` returns `True`. The same silent pass happens for any typo (for example `"3"`). Always quote the value, and assert `co.<table>.schema is not None`.
 3. If you pass `data_directory`, `filetype`, and `timezone` together, the config file is ignored, including its `clif_version` and `output_directory` (`config.py:203`).
-4. **Analytics hard-code CLIF 2.1 category spellings:**
-   - Legacy SOFA: `DEVICE_RANK_DICT` uses `'IMV','High Flow NC','Room Air',...` and `sofa_resp` uses `IN ('IMV','NIPPV','CPAP')` (`sofa.py:35-46,172-173`). The same applies to `sofa_polars.py:56-66`. On 3.0 data (`imv`) or after the waterfall (which lowercases), ventilated patients never score 3 or 4 on the respiratory component.
-   - SOFA-2 resp lowercases but compares against `'room air'`, `'nasal cannula'`, and `'high flow nc'` (`sofa2/_resp.py:266,268,279`). Under 3.0 (`room_air`, `nasal_cannula`, `hfnc`), FiO2 imputation for room air and nasal cannula, and HFNC "advanced support", silently do not fire.
-   - The waterfall heuristics compare against `"nasal cannula"`, `"room air"`, and `"trach collar"` (`waterfall.py:246,317,337`), with the same effect on 3.0 data.
-   - The ASE IMV logic uses `LOWER(device_category)='imv'`, which works for both versions.
+4. **Version-sensitive analytics (3.0.1):**
+   - **SOFA-2** (`calculate_sofa2`): normalizes device/mode values to CLIF 3.0 slugs via `normalize_category_sql` (`sofa2/_utils.py:197`), including abbreviations such as `High Flow NC` -> `hfnc`. Prefer SOFA-2 on mixed or 3.0-native data.
+   - **Legacy SOFA** (`compute_sofa_scores`, `compute_sofa_polars`): still use `'IMV'/'NIPPV'/'CPAP'` in SQL and polars (`sofa.py:172-173`, `sofa_polars.py:59,913`). On 3.0-only literals (`imv`), respiratory points can be wrong unless categories are mapped for that call only.
+   - **Waterfall** (`waterfall.py`): IMV/NIPPV inference uses 3.0 slugs (`imv`, `nippv`), but PEEP/FiO2 guards still compare to spaced 2.1 strings (`"nasal cannula"`, `"room air"`, `"trach collar"`). Pure 3.0 `nasal_cannula` / `room_air` rows can skip those guards.
+   - **ASE** IMV logic uses `LOWER(device_category)='imv'` and works for both families.
 5. `EcmoMcs` under 3.0 loads the `mcs` schema, but `outlier_config.yaml` has only an `ecmo_mcs` key, and the SOFA-2 ECMO loader reads the file `clif_ecmo_mcs.*` (`sofa2/_core.py:66`).
 
 **Mutation and silent behavior**

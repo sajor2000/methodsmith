@@ -14,8 +14,8 @@ Use these current `clifpy` patterns with synthetic/demo data, or with real CLIF
 data when the saved sensitive-data boundary `phi_environment.mode` is `approved`
 (schema-only projects run these recipes locally and return aggregates). Source:
 `https://clif-icu.com/`, the current `clifpy` user guide, and
-`Common-Longitudinal-ICU-data-Format/clifpy`, verified against `clifpy` 2.1.0
-(2026-10-14). For the full verified API, pitfalls, SOFA-2, ASE, timezones, and
+`Common-Longitudinal-ICU-data-Format/clifpy`, verified against `clifpy` 3.0.1
+(`edcfef4`, 2026-12-10). For the full verified API, pitfalls, SOFA-2, ASE, timezones, and
 2.1 to 3.0 migration, load the `method-clifpy` skill. Recheck the API before
 upgrading an existing locked project.
 
@@ -29,7 +29,7 @@ needs before calling `validate_all()`. IDs are strings.
 ```python
 from clifpy import ClifOrchestrator
 
-co = ClifOrchestrator(config_path="config/config.json")  # published 2.1.0 validates against CLIF 2.1
+co = ClifOrchestrator(config_path="config/config.json", clif_version="2.1")  # or "3.0"
 ids = [str(x) for x in cohort_ids]
 co.initialize(
     tables=["hospitalization", "vitals", "labs"],
@@ -46,9 +46,10 @@ co.validate_all()   # returns None; errors are in co.<table>.errors
 ```
 
 Category examples here are CLIF 2.1 spellings; CLIF 3.0 values are lowercase
-snake_case. An unquoted YAML `clif_version: 3.0` silently disables validation. On
-the published `clifpy` 2.1.0, `ClifOrchestrator` has no `clif_version` argument;
-validate 3.0 data with table classes (`Labs.from_file(..., clif_version="3.0")`).
+snake_case. An unquoted YAML `clif_version: 3.0` silently disables validation.
+Pass `clif_version` on the orchestrator or in config (quoted). Legacy repos pinned
+below 2.1.0 may lack orchestrator `clif_version`; use `Table.from_file(...,
+clif_version="3.0")` there after checking `inspect.signature`.
 
 ## 2. Create a wide dataset, then aggregate only if needed
 

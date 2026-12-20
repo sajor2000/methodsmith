@@ -213,8 +213,15 @@ describe("CLIF guidance", () => {
     // Legacy SOFA needs all four pressors in mcg/kg/min, including dobutamine.
     expect(recipes).toContain("dobutamine")
     expect(recipes).not.toContain("Python >=3.9")
-    expectContainsAll(clifpySkill, ["calculate_sofa2", "Python 3.10", "schema is not None", "method-clif-audit"])
-    expectContainsAll(pitfalls, ["clif_version: 3.0", "BinderException", "sample IDs"])
+    expectContainsAll(clifpySkill, [
+      "calculate_sofa2",
+      "Python 3.10",
+      "schema is not None",
+      "method-clif-audit",
+      "clifpy` 3.0.1",
+      "normalize_category_sql",
+    ])
+    expectContainsAll(pitfalls, ["clif_version: 3.0", "BinderException", "sample IDs", "clifpy` 3.0.1"])
   })
 
   test("routes full CLIF repository audits and uses one small-cell rule", async () => {
@@ -237,6 +244,27 @@ describe("CLIF guidance", () => {
     // The CLIF repository removed these directories; they are no longer protected paths.
     expect(rules).not.toContain("- `outlier-handling/**`")
     expect(rules).not.toContain("outlier-thresholds/    #")
+  })
+
+  test("documents consortium project patterns and current clifpy pin", async () => {
+    const [patterns, clifSkill, recipes] = await Promise.all([
+      readClif("references/project-patterns.md"),
+      readClif("SKILL.md"),
+      readClif("references/clifpy-recipes.md"),
+    ])
+    const combined = [patterns, clifSkill, recipes].join("\n")
+
+    expectContainsAll(combined, [
+      "references/project-patterns.md",
+      "locks `clifpy` at 3.0.1",
+      "sajor2000/clif-forge",
+      "BUDDY_TEST_REPORT.md",
+      "calculate_sofa2",
+      "FLAIR",
+      "CLIF_sepsis",
+    ])
+    expect(combined).not.toContain("published 2.1.0")
+    expect(combined).toContain("clif_version")
   })
 
   test("setup workflow exposes CLIF-aware package and uv defaults", async () => {
