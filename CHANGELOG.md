@@ -6,6 +6,50 @@ requests. For the current release status and notes, use the repository's
 open release PRs; do not hand-add release entries from feature or documentation
 work.
 
+## [5.5.0](https://github.com/sajor2000/methodsmith/compare/cli-v5.4.1...cli-v5.5.0) (2026-12-20)
+
+
+### Features
+
+* exploratory research state and OpenScientist / Matt Pocock patterns ([#184](https://github.com/sajor2000/methodsmith/issues/184)) ([8669f96](https://github.com/sajor2000/methodsmith/commit/8669f96a625e88a82c194782a3b5f6d5a2cc3b5a))
+* Factory Droid install path, study lifecycle skills, release validation gates ([#176](https://github.com/sajor2000/methodsmith/issues/176)) ([e993792](https://github.com/sajor2000/methodsmith/commit/e993792b06e7ebbff7d92fe20289c3d636c70502))
+* **qc-view:** add data-QC viewer skill for tables, figures, and decisions ([913e284](https://github.com/sajor2000/methodsmith/commit/913e284dfac95191dbb8af2a48fa2be856d9e99b))
+* **qc-view:** add data-QC viewer skill with aggregate-only tables, figures, and decision records ([f3ca697](https://github.com/sajor2000/methodsmith/commit/f3ca697442fce0eda55b5cb56b03546ff1b94b25))
+* **skill-authoring:** add a contributor skill for writing methodsmith skills ([#198](https://github.com/sajor2000/methodsmith/issues/198)) ([2bc10d9](https://github.com/sajor2000/methodsmith/commit/2bc10d92020e2755f3bff6d9a0f62e8c98c2bed7))
+* **small-area:** add a skill for area-level population-health studies ([#195](https://github.com/sajor2000/methodsmith/issues/195)) ([2e3c0f5](https://github.com/sajor2000/methodsmith/commit/2e3c0f58c382c8d002eddd7e46aeaced88d20c18))
+* **table1:** add cluster-level rows for cluster-randomized trials ([#201](https://github.com/sajor2000/methodsmith/issues/201)) ([427b705](https://github.com/sajor2000/methodsmith/commit/427b705168f4b2900afff5033db548056603e584))
+
+
+### Bug Fixes
+
+* **citations:** compare paired DOI/PMID authors and coerce numeric PMIDs ([c2ae91e](https://github.com/sajor2000/methodsmith/commit/c2ae91eed18eb4ac67509e9ad65f5b0befb4cc8c))
+* **citations:** harden Zotero citation workflows ([3a50424](https://github.com/sajor2000/methodsmith/commit/3a504247d19ed3dca00ba3addc8fc4e9d110dbd4))
+* **citations:** harden Zotero citation workflows ([e2475d7](https://github.com/sajor2000/methodsmith/commit/e2475d724ea891a8aefb626c4b5e9380a7eda03b))
+* **citations:** stage Word edits in macOS container to avoid sandbox dialogs ([#205](https://github.com/sajor2000/methodsmith/issues/205)) ([da2c14c](https://github.com/sajor2000/methodsmith/commit/da2c14cf527ab07e2f3d2c1817534e3bca7e0f6c))
+* **cli:** collapse repeated ask_user entries and fold batch-wide fields in the Pi guard ([#187](https://github.com/sajor2000/methodsmith/issues/187)) ([35b85c9](https://github.com/sajor2000/methodsmith/commit/35b85c9bd65a5a000c2399e6410ff22cd8c44975))
+* **clif:** CLIF 2.1/3.0 skills aligned to clifpy 3.0.1 and consortium patterns ([#206](https://github.com/sajor2000/methodsmith/issues/206)) ([5f53b58](https://github.com/sajor2000/methodsmith/commit/5f53b58d3a2255879d05c527af42f76049860134))
+* **cli:** keep skill scripts executable on every harness and add a shipped-plugin harness smoke test ([#185](https://github.com/sajor2000/methodsmith/issues/185)) ([04be76e](https://github.com/sajor2000/methodsmith/commit/04be76e4af2b415fbe48d2b521d8fe01e42b816a))
+* **cli:** remove the alias installer's temp directory and isolate test temp files ([#200](https://github.com/sajor2000/methodsmith/issues/200)) ([8479790](https://github.com/sajor2000/methodsmith/commit/847979069a2153f2d82ff53b14d93c102ec5f362))
+* **docs:** retire ce-datascience branding; align README and site with current plugin ([#204](https://github.com/sajor2000/methodsmith/issues/204)) ([0705fe1](https://github.com/sajor2000/methodsmith/commit/0705fe1e62b7ce62527ed5af4f7268847770695e))
+* **docs:** untrack node_modules symlink, use public setup URLs, move worked examples into setup guide ([8593c27](https://github.com/sajor2000/methodsmith/commit/8593c27957e3cab0d46c8133e9360e35b121bba4))
+* **evals:** tolerate coarse file timestamps, and give R tests a realistic timeout ([#202](https://github.com/sajor2000/methodsmith/issues/202)) ([e152c6c](https://github.com/sajor2000/methodsmith/commit/e152c6cbb1d3e0a6a7bae2107d588ca2ef11c726))
+* **fabric:** address review on Direct Lake security scope, Foundry gates, marimo export and run guidance ([e442950](https://github.com/sajor2000/methodsmith/commit/e442950af3e294cd0b51265257da9ce69320a3f3))
+* **fabric:** refresh Fabric and marimo skills; adopt upstream marimo and Foundry guidance ([1d21db9](https://github.com/sajor2000/methodsmith/commit/1d21db9f4cac373f99c90a815ef6fa8245fae6ad))
+* **hooks:** route Write through the data-boundary guard so run-state protection applies ([2742f47](https://github.com/sajor2000/methodsmith/commit/2742f477262358c50bc0d5acb00da6d3a77a9fe8))
+* **hooks:** route Write through the data-boundary guard, tidy repo hygiene ([3beebc2](https://github.com/sajor2000/methodsmith/commit/3beebc281073141308977a21794479e8ccb6eef0))
+* **model-choice:** align ML and prediction skills with Van Calster 2025, TRIPOD+AI, and TRIPOD-LLM ([#186](https://github.com/sajor2000/methodsmith/issues/186)) ([02d34c2](https://github.com/sajor2000/methodsmith/commit/02d34c2591c411137a6ef3213f33d7628d0ba253))
+* **numbers:** flag a count registered as an estimate to get past the disclosure floor ([#203](https://github.com/sajor2000/methodsmith/issues/203)) ([af04b14](https://github.com/sajor2000/methodsmith/commit/af04b14c61f731420726c309d2a3c9ed51d34ffa))
+* **pi:** fingerprint ask_user failures from tool_execution_start, not the argument-less end event ([c554b01](https://github.com/sajor2000/methodsmith/commit/c554b018c302b4aa1bbfac70eae64d364964fb69))
+* **pi:** let the model correct a conflicting ask_user batch; abort only on an identical repeat ([43cd884](https://github.com/sajor2000/methodsmith/commit/43cd884661dac740406194ca26f7279cf492a304))
+* **pi:** prevent ask_user batch errors and retry loops ([8228341](https://github.com/sajor2000/methodsmith/commit/8228341d675560ca159b1c30f3eed49af9ed8499))
+* **qc-view:** gate identifier columns on classification, suppress small totals, keep text sentinels, UTC-safe dates, skip without pandas ([c8cb1d6](https://github.com/sajor2000/methodsmith/commit/c8cb1d664f2936f8677e843e467730998527cf82))
+* **qc-view:** list the new command in the migration tables ([820f842](https://github.com/sajor2000/methodsmith/commit/820f842b5f82981841367c016388a7a9a46c7173))
+* **qc-view:** map the new skill in the rebrand table ([46d4e29](https://github.com/sajor2000/methodsmith/commit/46d4e29e7c7a4e2c54b4978f4a06d84842038e3f))
+* **skills:** call other skills with one phrase ([#192](https://github.com/sajor2000/methodsmith/issues/192)) ([59280d6](https://github.com/sajor2000/methodsmith/commit/59280d6322a27823e3c77e200c56bf608b7740c4))
+* **skills:** drop the repeated "Use when" line from the Skill Value block ([#193](https://github.com/sajor2000/methodsmith/issues/193)) ([b02e223](https://github.com/sajor2000/methodsmith/commit/b02e2239435b7d31c501f2e36a68508e32d87070))
+* **skills:** keep user-only skills manual in Codex and start sub-agents with a fresh context ([#189](https://github.com/sajor2000/methodsmith/issues/189)) ([4574411](https://github.com/sajor2000/methodsmith/commit/4574411228c88a858d14c3681b43dda29cf30982))
+* **work:** stop after three failed attempts on one unit ([#194](https://github.com/sajor2000/methodsmith/issues/194)) ([58d0594](https://github.com/sajor2000/methodsmith/commit/58d05942c2cdbabf50622d1701592a5f80e1db49))
+
 ## [5.4.1](https://github.com/sajor2000/methodsmith/compare/cli-v5.4.0...cli-v5.4.1) (2026-10-22)
 
 
