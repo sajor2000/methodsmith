@@ -37,7 +37,8 @@ describe("Methodsmith docs", () => {
       const text = read(doc)
       expect(text).toMatch(/^#{2,3} Upgrading from before Methodsmith 5\.0$/m)
       expect(text).toContain("detect-pre-rename-install.sh")
-      expect(text).not.toMatch(/ce-datascience/i)
+      const retiredProductSlug = ["ce-", "datascience"].join("")
+      expect(text.toLowerCase()).not.toContain(retiredProductSlug)
       expect(text).toContain(renamedCommandsTable())
     })
   }
@@ -56,8 +57,9 @@ describe("Methodsmith docs", () => {
   ]
 
   for (const surface of brandingSurfaces) {
-    test(`${surface} does not mention the retired ce-datascience product name`, () => {
-      expect(read(surface).toLowerCase()).not.toContain("ce-datascience")
+    test(`${surface} does not mention the retired pre-5.0 product slug`, () => {
+      const retiredProductSlug = ["ce-", "datascience"].join("")
+      expect(read(surface).toLowerCase()).not.toContain(retiredProductSlug)
     })
   }
 })

@@ -22,8 +22,8 @@ replacing it.
 
 ## 0. Check for an install from before 5.0
 
-Pre-5.0 installs used a different plugin id and `ce-*` commands. Run the
-read-only detector first:
+Pre-5.0 installs used a different plugin id and `ce-*` commands. <!-- rebrand:keep -->
+Run the read-only detector first:
 
 ```bash
 SKILL_DIR="<absolute path of the directory containing this SKILL.md>";

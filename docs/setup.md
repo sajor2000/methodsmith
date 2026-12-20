@@ -257,7 +257,8 @@ Claude Code). It prints the exact command for the agent you are in.
 ### Upgrading from before Methodsmith 5.0
 
 Methodsmith 5.0 renamed every shipped skill and agent to the `method-` prefix
-(for example `/ce-statistical-analysis-plan` is now `/method-sap`). The
+(for example `/ce-statistical-analysis-plan` is now `/method-sap`). <!-- rebrand:keep -->
+The
 plan -> work -> review -> compound loop and your own skills are unchanged.
 
 **Project state folder:** configuration now lives under `.methodsmith/`. If the
@@ -279,9 +280,11 @@ steps for each harness it finds — nothing is changed automatically:
 bash plugins/methodsmith/skills/method-update/scripts/detect-pre-rename-install.sh
 ```
 
+<!-- rebrand:keep-start migration-ce-commands -->
 The old `/ce-*` commands no longer work; use the new names. The deprecated
 `/ce-*` aliases that 5.x wrote with `--aliases` are removed the next time you
 run `bash install.sh claude --aliases`.
+<!-- rebrand:keep-end -->
 
 <details>
 <summary>Every renamed command</summary>
