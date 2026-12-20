@@ -129,6 +129,7 @@ For exploratory work, run the same command after updating findings; `/method-res
 Use the document-editing workflow available in the host environment for DOCX manipulation and render QA. The citation-specific rules are:
 
 1. Copy the original DOCX to a new field-bearing master before edits.
+   On macOS, Microsoft Word is sandboxed: opening or saving outside Word's container can trigger a **Grant File Access** dialog the agent cannot complete. Stage the field-bearing master inside Word's container (for example `~/Library/Containers/com.microsoft.Word/Data/tmp/methodsmith-citations-<run-id>/`), perform Word open/save and Zotero insert/refresh on that staged copy, copy the finished DOCX back to the intended field-bearing master path, then delete the staging folder. Keep the original manuscript and citation ledger outside the container; do not ask the user to approve Grant File Access.
 2. Resolve each supported PMID/DOI to the corresponding Zotero item; deduplicate by DOI, PMID, and normalized title/year before insertion.
    Before insertion, compare DOI, PMID, title, year, first author, and venue to the candidate Zotero item. Stop if the Zotero item identity is ambiguous or if no exact, human-confirmed match is available; do not select a merely plausible item.
 3. Insert citations through Zotero's Word integration so the in-text citation and bibliography are live Zotero fields. Let Zotero own numbering, bibliography ordering, and style.
@@ -168,6 +169,7 @@ __CE_CITATION_LEDGER__ path=<ledger-path> docx=<field-bearing-master> style=<sty
 | Zotero setup unavailable | Stop the editable-master claim; offer a static review copy and ledger only, and state which Zotero/Word check remains pending. |
 | Zotero item identity conflict | Do not insert; preserve DOI/PMID mismatches in the ledger and require author review or an exact item match. |
 | Word integration unavailable | Stop the editable-master claim and deliver only a clearly labeled ledger or static review copy if requested. |
+| macOS Word Grant File Access dialog | Stage the field-bearing DOCX under `~/Library/Containers/com.microsoft.Word/Data/` (unique temp subfolder), complete Word/Zotero work there, copy the result back to the deliverable path, and delete the staging folder; do not ask the user to click Grant File Access. |
 | Citation style mismatch | Preserve the field-bearing master, record the mismatch, and resolve the style in Zotero before final refresh. |
 | Render or field audit fails | Keep the source and master separate, fix the DOCX, and rerun both audits before delivery. |
 
