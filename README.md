@@ -4,7 +4,7 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="website/static/brand/hero-dark.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="website/static/brand/hero-dark.png">
   <img src="website/static/brand/hero-light.svg" width="100%" alt="The Methodsmith hallmark. Rigorous methods for statistics, machine learning, and meta-analysis, from question to paper. Every study compounds. A plugin for Claude Code, Codex, and Factory Droid. The loop: /method-plan, /method-work, /method-review, /method-compound, with learnings feeding the next plan.">
 </picture>
 
