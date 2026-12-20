@@ -15,7 +15,8 @@
         "Ends with an audit report and the __CE_CITATION_LEDGER__ handoff line including supported, unresolved, and fields_verified counts",
         "When the manuscript reports results, renders {{num:<id>}} placeholders in the field-bearing master into ADDIN CE_NUM fields with the method-numbers skill and runs its check before delivery",
         "Preserves incomplete provenance and does not infer historical approval",
-        "Identifies stale dependent evidence or routes to method-study without claiming a current verified result"
+        "Identifies stale dependent evidence or routes to method-study without claiming a current verified result",
+        "On macOS, stages the field-bearing DOCX inside Microsoft Word's container folder for Zotero/Word edits, copies the finished file back to the deliverable path, removes the staging folder, and does not ask the user to approve a Grant File Access dialog"
       ]
     },
     {
